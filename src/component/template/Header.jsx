@@ -8,7 +8,6 @@ import cancelImg from "./image/cancle.png";
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { uiActions } from "../../toolkit/slices/uiSlice.js";
-import { Link } from "react-router-dom";
 
 export const Header = () => {
   const [user, setUser] = useState(wonyoungImg);
@@ -27,12 +26,21 @@ export const Header = () => {
           <a href="#">
             <img className="logo-img" src={logoImg} alt="logo 이미지" />
           </a>
-          <Link to="/">menu1</Link>
-          <Link to="/">menu2</Link>
-          <Link to="/">menu3</Link>
-          <Link to="/">menu4</Link>
-          <Link to="/">menu5</Link>
-          <Link to="/user/faq">자주묻는질문</Link>
+          <a href="#">
+            <div>Menu 1</div>
+          </a>
+          <a href="#">
+            <div>Menu 2</div>
+          </a>
+          <a href="#">
+            <div>Menu 3</div>
+          </a>
+          <a href="#">
+            <div>Menu 4</div>
+          </a>
+          <a href="#">
+            <div>Menu 5</div>
+          </a>
         </div>
         <div className="user-info">
           <a href="#">

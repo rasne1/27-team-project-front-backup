@@ -1,12 +1,24 @@
 export const FaqSidebar = ({ selectCategory, setSelectCategory }) => {
-  const categoryList = ["로그인 관련", "설문 관련", "교육관련"];
+  const categoryList = [
+    { id: 1, name: "로그인 관련" },
+    { id: 2, name: "설문 관련" },
+    { id: 3, name: "교육 관련" },
+  ];
 
   return (
-    <div>
+    <div className="faq-category-box">
       {categoryList.map((category) => (
-        <button key={category} onClick={() => setSelectCategory(category)}>
-          {category}
-        </button>
+        <div
+          key={category.id}
+          className={
+            selectCategory === category.id
+              ? "faq-category active"
+              : "faq-category"
+          }
+          onClick={() => setSelectCategory(category.id)}
+        >
+          {category.name}
+        </div>
       ))}
     </div>
   );
