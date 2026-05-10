@@ -45,7 +45,7 @@ const UserList = () => {
       <section>
         <div>
           <div className="user-list-section">
-            <select defaultValue="10">
+            <select defaultValue={10}>
               <option value="10">10개씩 보기</option>
               <option value="30">30개씩 보기</option>
               <option value="50">50개씩 보기</option>
