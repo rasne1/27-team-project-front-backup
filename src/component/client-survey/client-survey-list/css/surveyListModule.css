@@ -137,6 +137,17 @@
   color: #1c83e8;
 }
 
+.status-badge.complete {
+  background-color: #eaffea;
+  border-color: #b2ffa8;
+  color: #1ce82d;
+}
+
+.status-badge.canceled {
+  background-color: #ffeaea;
+  border-color: #ffa8a8;
+  color: red;
+}
 /* 버튼 */
 .action-button {
   width: 5.25rem;

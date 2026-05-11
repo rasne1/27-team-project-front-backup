@@ -4,7 +4,7 @@ import SurveyTableArea from "./SurveyTableArea";
 
 const ContentArea = ({ surveys }) => {
   return (
-    <section className="content-area">
+    <section className="content">
       <SearchArea />
       <SurveyTableArea surveys={surveys} />
       <InfoBox />
