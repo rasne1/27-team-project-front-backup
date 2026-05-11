@@ -1,4 +1,8 @@
-export const FaqRegisterList = ({ faqList, selectCategory }) => {
+export const FaqRegisterList = ({
+  faqList,
+  selectCategory,
+  RegisterClickHandler,
+}) => {
   return (
     <>
       {faqList
@@ -7,6 +11,9 @@ export const FaqRegisterList = ({ faqList, selectCategory }) => {
         })
         .map((faq) => (
           <div className="faq-item" key={faq.id}>
+            <button onClick={() => RegisterClickHandler(faq.id)}>
+              등록해제
+            </button>
             <div>{faq.question}</div>
 
             <div>{faq.answer}</div>

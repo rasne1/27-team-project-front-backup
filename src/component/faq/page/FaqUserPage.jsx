@@ -1,10 +1,7 @@
 import { useState } from "react";
-
 import "../../template/css/faq.css";
-
 import { FaqSidebar } from "../FaqSidebar";
 import { FaqSearch } from "../FaqSearch";
-
 import { FaqList } from "../FaqList";
 
 const FaqUserPage = () => {
