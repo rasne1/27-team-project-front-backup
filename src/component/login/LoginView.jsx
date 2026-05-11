@@ -4,7 +4,7 @@ import naverLogo from './image/naver_logo.png';
 import googleLogo from './image/google_logo.png';
 import githubLogo from './image/github_logo.png';
 
-import { loginPageActions } from '../../../toolkit/slices/loginPageSlice';
+import { loginPageActions } from '../../toolkit/slices/loginPageSlice';
 import { useDispatch } from 'react-redux';
 import { Link } from 'react-router-dom';
 

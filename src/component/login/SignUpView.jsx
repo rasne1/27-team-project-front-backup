@@ -1,7 +1,7 @@
 import styles from './css/LoginModal.module.css';
 import spsLogo from './image/SPS_logo.png';
 
-import { loginPageActions } from '../../../toolkit/slices/loginPageSlice';
+import { loginPageActions } from '../../toolkit/slices/loginPageSlice';
 import { useDispatch } from 'react-redux';
 
 export const SignUpView = () => {

@@ -1,11 +1,11 @@
 import styles from './css/LoginModal.module.css';
 import { useDispatch, useSelector } from 'react-redux';
-import { loginPageActions } from '../../../toolkit/slices/loginPageSlice';
 
 import { FindIdView } from './FindIdView';
 import { FindPasswordView } from './FindPasswordView';
 import { SignUpView } from './SignUpView';
 import { LoginView } from './LoginView';
+import { loginPageActions } from '../../toolkit/slices/loginPageSlice';
 
 export const LoginModal = () => {
   const { isOpen, view } = useSelector((state) => state.login);
