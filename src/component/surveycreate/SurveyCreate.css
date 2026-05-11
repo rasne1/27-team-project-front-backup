@@ -9,6 +9,9 @@ body {
   color: #333;
   font-size: 14px;
 }
+span {
+  margin: 0;
+}
 
 /* ── 페이지 ── */
 .create-page {
@@ -36,6 +39,10 @@ body {
   gap: 6px;
   padding: 0 20px;
 }
+.header-field > .btn {
+  background-color: #4a6cf7;
+  color: #fff;
+}
 
 .header-field:first-child {
   padding-left: 0;
@@ -58,7 +65,6 @@ body {
   border-radius: 5px;
   padding: 6px 10px;
   font-size: 13px;
-  font-family: inherit;
   color: #333;
 }
 
@@ -67,7 +73,6 @@ body {
   border-radius: 5px;
   padding: 6px 10px;
   font-size: 13px;
-  font-family: inherit;
   color: #333;
   background: #fff;
 }
@@ -183,7 +188,7 @@ body {
   gap: 16px;
   flex-wrap: wrap;
 }
-.answer-textarea{
+.answer-textarea {
   width: 80%;
   height: 100px;
 }
@@ -241,7 +246,7 @@ body {
 
 /* ── 공통 버튼 ── */
 .btn {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   padding: 7px 16px;
@@ -295,4 +300,7 @@ body {
   background: #4a6cf7;
   color: #fff;
   padding: 9px 28px;
+}
+.btn:hover {
+  opacity: 0.85;
 }

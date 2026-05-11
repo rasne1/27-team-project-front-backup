@@ -10,6 +10,16 @@ body {
   color: #333;
   font-size: 14px;
 }
+table {
+  border: 1px solid #ccc;
+}
+table > thead {
+  border: 1px solid #ccc;
+  background-color: #bbb;
+}
+td {
+  border: 1px solid #ccc;
+}
 
 /* ── 페이지 레이아웃 ── */
 .page {
@@ -133,7 +143,6 @@ body {
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  cursor: default;
 }
 
 .option-text-input {
@@ -160,17 +169,14 @@ body {
 
 /* ── 공통 버튼 ── */
 .btn {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   padding: 8px 18px;
   border-radius: 5px;
   font-size: 13px;
   font-weight: 500;
-  cursor: pointer;
-  border: 1px solid transparent;
-  font-family: inherit;
-  transition: opacity 0.15s;
+  border: 1px solid;
 }
 
 .btn:hover {

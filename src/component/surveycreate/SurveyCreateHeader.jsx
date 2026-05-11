@@ -1,7 +1,7 @@
 const fieldOption = ["a", "b", "c", "d", "e"];
 
 const SurveyCreateHeader = ({ surveyInfo, onSurveyInfoChange }) => {
-  const { name, field, startDate, endDate, expectedDate } = surveyInfo;
+  const { name, field, startDate, endDate, expectedTime } = surveyInfo;
 
   return (
     <div className="create-header">
@@ -59,8 +59,8 @@ const SurveyCreateHeader = ({ surveyInfo, onSurveyInfoChange }) => {
         <span className="field-label">예상 완료 시간</span>
         <input
           className="field-input date-input"
-          type="date"
-          value={expectedDate}
+          type="time"
+          value={expectedTime}
           onChange={(e) => onSurveyInfoChange("expectedDate", e.target.value)}
         />
       </div>
