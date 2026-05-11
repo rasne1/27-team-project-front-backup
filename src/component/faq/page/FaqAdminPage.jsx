@@ -41,6 +41,17 @@ const FaqAdminPage = () => {
     setFaqList((prev) => [...prev, newFaq]);
   };
 
+  const onRegisterClickHandler = (id) => {
+    setFaqList((prev) =>
+      prev.map((faq) =>
+        faq.id === id
+          ? { ...faq, display: faq.display === "Y" ? "N" : "Y" }
+          : faq,
+      ),
+    );
+    console.log(faqList);
+  };
+
   return (
     <div className="faq-admin-page">
       {/* 왼쪽 */}
@@ -49,7 +60,12 @@ const FaqAdminPage = () => {
         <FaqWrite selectCategory={selectCategory} addFaq={addFaq} />
         <div className="faq-admin-list">
           <div>FAQ 목록들</div>
-          <FaqAdminList faqList={faqList} selectCategory={selectCategory} />
+          <FaqAdminList
+            faqList={faqList}
+            setFaqList={setFaqList}
+            selectCategory={selectCategory}
+            RegisterClickHandler={onRegisterClickHandler}
+          />
         </div>
       </div>
 
@@ -64,7 +80,11 @@ const FaqAdminPage = () => {
         <div className="faq-admin-register">
           <div>등록된 FAQ 목록</div>
 
-          <FaqRegisterList faqList={faqList} selectCategory={selectCategory} />
+          <FaqRegisterList
+            faqList={faqList}
+            selectCategory={selectCategory}
+            RegisterClickHandler={onRegisterClickHandler}
+          />
         </div>
       </div>
     </div>
