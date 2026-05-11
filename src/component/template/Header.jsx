@@ -8,11 +8,14 @@ import cancelImg from './image/cancle.png';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { uiActions } from '../../toolkit/slices/uiSlice.js';
+import { Link } from 'react-router-dom';
+import { generatePath } from '../../utils/routerUtils.jsx';
 import { loginPageActions } from '../../toolkit/slices/loginPageSlice.js';
 
 export const Header = () => {
   const [user, setUser] = useState(wonyoungImg);
   const asideToggle = useSelector((state) => state.ui.asideToggle);
+  const menuList = useSelector((state) => state.ui.menu);
   const dispatch = useDispatch();
 
   const onClickMenuHandler = () => {
@@ -24,33 +27,29 @@ export const Header = () => {
     dispatch(loginPageActions.openModal());
   };
 
+  const rootItem = menuList.find(
+    (item) => item.parentId === null || item.parentId === '',
+  );
+  const topMenu = rootItem
+    ? menuList.filter((item) => item.parentId === rootItem.id)
+    : [];
+
   // TODO 환경변수로 관리하도록 리펙토링
   return (
     <>
       <header>
         <div className="main-nav">
-          <a href="#">
+          <Link to="/">
             <img className="logo-img" src={logoImg} alt="logo 이미지" />
-          </a>
-          <a href="#">
-            <div>Menu 1</div>
-          </a>
-          <a href="#">
-            <div>Menu 2</div>
-          </a>
-          <a href="#">
-            <div>Menu 3</div>
-          </a>
-          <a href="#">
-            <div>Menu 4</div>
-          </a>
-          <a href="#">
-            <div>Menu 5</div>
-          </a>
+          </Link>
+          {topMenu.map((menu) => (
+            <Link key={menu.id} to={`/${generatePath(menu.name)}`}>
+              <div>{menu.name}</div>
+            </Link>
+          ))}
         </div>
         <div className="user-info">
           <a href="#" onClick={onClickLoginHandler}>
-            {/* 저작권 https://www.flaticon.com/kr/free-icons/ */}
             {!user ? (
               <img className="user-img" src={userImg} alt="user 이미지" />
             ) : (
@@ -62,15 +61,12 @@ export const Header = () => {
             <div>19:59</div>
           </div>
           <a href="#">
-            {/* 저작권 https://www.flaticon.com/kr/free-icons/- */}
             <img className="logout-img" src={logoutImg} alt="logout 이미지" />
           </a>
-          {/* 저작권 https://www.flaticon.com/kr/free-icons/- */}
           <div onClick={onClickMenuHandler}>
             {!asideToggle ? (
               <img className="menu-img" src={menuImg} alt="menu 이미지" />
             ) : (
-              // 저작권 https://www.flaticon.com/kr/free-icons/
               <img className="cancel-img" src={cancelImg} alt="cancle 이미지" />
             )}
           </div>
