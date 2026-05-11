@@ -5,6 +5,7 @@ import { FaqSidebar } from "../FaqSidebar";
 import { FaqWrite } from "../FaqWrite";
 import { FaqAdminList } from "../FaqAdminList";
 import { FaqRegisterList } from "../FaqRegisterList";
+import { FaqModal } from "../FaqModal";
 
 const FaqAdminPage = () => {
   const [selectCategory, setSelectCategory] = useState(1);
@@ -12,6 +13,10 @@ const FaqAdminPage = () => {
   const [editFaq, setEditFaq] = useState(null);
 
   const [isOpen, setIsOpen] = useState(false);
+
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const [parentEnvId, setParentEnvId] = useState("0200");
 
   const [faqList, setFaqList] = useState([
     {
@@ -36,6 +41,16 @@ const FaqAdminPage = () => {
       display: "Y",
     },
   ]);
+
+  const [categoryList, setCategoryList] = useState([
+    { id: 1, name: "로그인 관련" },
+    { id: 2, name: "설문 관련" },
+    { id: 3, name: "교육 관련" },
+  ]);
+
+  const addCategory = (newCategory) => {
+    setCategoryList((prev) => [...prev, newCategory]);
+  };
 
   const addFaq = (newFaq) => {
     setFaqList((prev) => [...prev, newFaq]);
@@ -92,7 +107,17 @@ const FaqAdminPage = () => {
             selectCategory={selectCategory}
             setSelectCategory={setSelectCategory}
             isAdmin={true}
+            categoryList={categoryList}
+            openModal={() => setModalOpen(true)}
           />
+          {modalOpen && (
+            <FaqModal
+              parentEnvId={parentEnvId}
+              addCategory={addCategory}
+              categoryList={categoryList}
+              closeModal={() => setModalOpen(false)}
+            />
+          )}
         </div>
         <div className="faq-admin-register">
           <div>등록된 FAQ 목록</div>

@@ -36,17 +36,33 @@ export const FaqWrite = ({
 
     if (editFaq) {
       updateFaq(faqData);
+
+      setEditFaq(null);
+
+      questionRef.current.value = "";
+
+      answerRef.current.value = "";
+
+      setIsOpen(false);
     } else {
       addFaq(faqData);
+
+      questionRef.current.value = "";
+
+      answerRef.current.value = "";
     }
+
+    setEditFaq(null);
+  };
+
+  const onCloseButtonClickHandler = () => {
+    setIsOpen(false);
+
+    setEditFaq(null);
 
     questionRef.current.value = "";
 
     answerRef.current.value = "";
-
-    setEditFaq(null);
-
-    setIsOpen(false);
   };
 
   return (
@@ -60,9 +76,9 @@ export const FaqWrite = ({
       {isOpen && (
         <div className="faq-write-form">
           <div className="faq-write-header">
-            <h3>FAQ 작성</h3>
+            <h3>{editFaq ? "FAQ 수정" : "FAQ 작성"}</h3>
 
-            <button onClick={() => setIsOpen(false)}>X</button>
+            <button onClick={onCloseButtonClickHandler}>X</button>
           </div>
 
           <div className="faq-write-body">
