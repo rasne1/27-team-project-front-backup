@@ -1,17 +1,17 @@
 import { useState } from "react";
-
 import "../../template/css/faq.css";
-
 import { FaqSearch } from "../FaqSearch";
 import { FaqSidebar } from "../FaqSidebar";
-
 import { FaqWrite } from "../FaqWrite";
-
 import { FaqAdminList } from "../FaqAdminList";
 import { FaqRegisterList } from "../FaqRegisterList";
 
 const FaqAdminPage = () => {
   const [selectCategory, setSelectCategory] = useState(1);
+
+  const [editFaq, setEditFaq] = useState(null);
+
+  const [isOpen, setIsOpen] = useState(false);
 
   const [faqList, setFaqList] = useState([
     {
@@ -41,6 +41,12 @@ const FaqAdminPage = () => {
     setFaqList((prev) => [...prev, newFaq]);
   };
 
+  const updateFaq = (faqData) => {
+    setFaqList((prev) =>
+      prev.map((faq) => (faq.id === faqData.id ? faqData : faq)),
+    );
+  };
+
   const onRegisterClickHandler = (id) => {
     setFaqList((prev) =>
       prev.map((faq) =>
@@ -57,14 +63,24 @@ const FaqAdminPage = () => {
       {/* 왼쪽 */}
       <div className="faq-admin-left">
         <FaqSearch />
-        <FaqWrite selectCategory={selectCategory} addFaq={addFaq} />
+        <FaqWrite
+          selectCategory={selectCategory}
+          addFaq={addFaq}
+          editFaq={editFaq}
+          setEditFaq={setEditFaq}
+          updateFaq={updateFaq}
+          isOpen={isOpen}
+          setIsOpen={setIsOpen}
+        />
         <div className="faq-admin-list">
           <div>FAQ 목록들</div>
           <FaqAdminList
+            setEditFaq={setEditFaq}
             faqList={faqList}
             setFaqList={setFaqList}
             selectCategory={selectCategory}
             RegisterClickHandler={onRegisterClickHandler}
+            setIsOpen={setIsOpen}
           />
         </div>
       </div>
@@ -75,6 +91,7 @@ const FaqAdminPage = () => {
           <FaqSidebar
             selectCategory={selectCategory}
             setSelectCategory={setSelectCategory}
+            isAdmin={true}
           />
         </div>
         <div className="faq-admin-register">

@@ -1,4 +1,4 @@
-export const FaqSidebar = ({ selectCategory, setSelectCategory }) => {
+export const FaqSidebar = ({ selectCategory, setSelectCategory, isAdmin }) => {
   const categoryList = [
     { id: 1, name: "로그인 관련" },
     { id: 2, name: "설문 관련" },
@@ -7,6 +7,9 @@ export const FaqSidebar = ({ selectCategory, setSelectCategory }) => {
 
   return (
     <div className="faq-category-box">
+      {isAdmin && (
+        <button className="faq-category-add-button">분야 추가</button>
+      )}
       {categoryList.map((category) => (
         <div
           key={category.id}

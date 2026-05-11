@@ -1,33 +1,50 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-export const FaqWrite = ({ selectCategory, addFaq }) => {
-  const [isOpen, setIsOpen] = useState(false);
-
+export const FaqWrite = ({
+  selectCategory,
+  addFaq,
+  setEditFaq,
+  editFaq,
+  updateFaq,
+  isOpen,
+  setIsOpen,
+}) => {
   const questionRef = useRef();
 
   const answerRef = useRef();
+
+  useEffect(() => {
+    if (editFaq) {
+      questionRef.current.value = editFaq.question;
+
+      answerRef.current.value = editFaq.answer;
+    }
+  }, [editFaq]);
 
   const onSaveButtonClickHandler = () => {
     const question = questionRef.current.value;
 
     const answer = answerRef.current.value;
 
-    const newFaq = {
-      id: Date.now(),
-
+    const faqData = {
+      id: editFaq ? editFaq.id : Date.now(),
       envId: selectCategory,
-
       question,
       answer,
-
-      display: "N",
+      display: editFaq ? editFaq.display : "N",
     };
 
-    addFaq(newFaq);
+    if (editFaq) {
+      updateFaq(faqData);
+    } else {
+      addFaq(faqData);
+    }
 
     questionRef.current.value = "";
 
     answerRef.current.value = "";
+
+    setEditFaq(null);
 
     setIsOpen(false);
   };
