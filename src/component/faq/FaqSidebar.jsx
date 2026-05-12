@@ -1,12 +1,19 @@
-export const FaqSidebar = ({ selectCategory, setSelectCategory }) => {
-  const categoryList = [
-    { id: 1, name: "로그인 관련" },
-    { id: 2, name: "설문 관련" },
-    { id: 3, name: "교육 관련" },
-  ];
+import { useSelector } from "react-redux";
 
+export const FaqSidebar = ({
+  selectCategory,
+  setSelectCategory,
+  isAdmin,
+  openModal,
+}) => {
+  const categoryList = useSelector((state) => state.category.categoryList);
   return (
     <div className="faq-category-box">
+      {isAdmin && (
+        <button className="faq-category-add-button" onClick={openModal}>
+          분야 추가
+        </button>
+      )}
       {categoryList.map((category) => (
         <div
           key={category.id}
