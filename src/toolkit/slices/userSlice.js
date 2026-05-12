@@ -16,9 +16,9 @@ export const userSlice = createSlice({
 export const userActions = userSlice.actions;
 
 export const userThunks = {
-  refresh() {
+  refresh(searchKeyword) {
     return async (dispatcher) => {
-      const userList = await fetchUser();
+      const userList = await fetchUser(searchKeyword);
 
       dispatcher(userActions.setUsers(userList.body));
 

@@ -4,6 +4,14 @@ import { userThunks } from "../../../toolkit/slices/userSlice";
 
 const UserList = () => {
   const [showPopup, setShowPopup] = useState();
+  const [searchKeyword, setSearchKeyword] = useState({
+    usrId: "",
+    usrCompanyName: "",
+    usrName: "",
+    startDate: "",
+    endDate: "",
+    usrEmail: "",
+  });
   const users = useSelector((store) => store.user.users);
   const storeDispatcher = useDispatch();
 
@@ -11,6 +19,14 @@ const UserList = () => {
     storeDispatcher(userThunks.refresh());
   }, [storeDispatcher]);
 
+  const onChangeSearchKeywordHandler = (event) => {
+    const { name, value } = event.target;
+    setSearchKeyword((prevData) => ({ ...prevData, [name]: value }));
+  };
+  const onSearchSubmitHandler = (event) => {
+    event.preventDefault();
+    storeDispatcher(userThunks.refresh(searchKeyword));
+  };
   const closeButtonClickHandler = () => {
     setShowPopup();
   };
@@ -21,35 +37,62 @@ const UserList = () => {
 
   return (
     <>
-      <section>
-        <div className="user-search-section">
+      <form onSubmit={onSearchSubmitHandler}>
+        <section>
           <p>{users.length}명의 회원이 검색되었습니다.</p>
-          <span>회사 아이디</span>
-          <input placeholder="회사 아이디를 입력하세요." />
-
-          <span>회사명</span>
-          <input placeholder="회사명을 입력하세요." />
-
-          <span>회원명</span>
-          <input placeholder="회원명을 입력하세요." />
-        </div>
-
-        <div>
-          <span>등록 기간</span>
-          <span>
-            <input type="date" />
-            <span>-</span>
-            <input type="date" />
-          </span>
-
-          <span>회원 이메일</span>
-          <input placeholder="이메일을 입력하세요." />
-        </div>
-
-        <div>
-          <button type="button">검색</button>
-        </div>
-      </section>
+          <div className="user-search-section">
+            <span>회사 아이디</span>
+            <input
+              name="usrId"
+              value={searchKeyword.usrId}
+              onChange={onChangeSearchKeywordHandler}
+              placeholder="회사 아이디를 입력하세요."
+            />
+            <span>회사명</span>
+            <input
+              name="usrCompanyName"
+              value={searchKeyword.usrCompanyName}
+              onChange={onChangeSearchKeywordHandler}
+              placeholder="회사명을 입력하세요."
+            />
+            <span>회원명</span>
+            <input
+              name="usrName"
+              value={searchKeyword.usrName}
+              onChange={onChangeSearchKeywordHandler}
+              placeholder="회원명을 입력하세요."
+            />
+          </div>
+          <div>
+            <span>등록 기간</span>
+            <span>
+              <input
+                name="startDate"
+                value={searchKeyword.startDate}
+                onChange={onChangeSearchKeywordHandler}
+                type="date"
+              />
+              <span>-</span>
+              <input
+                name="endDate"
+                value={searchKeyword.endDate}
+                onChange={onChangeSearchKeywordHandler}
+                type="date"
+              />
+            </span>
+            <span>회원 이메일</span>
+            <input
+              name="usrEmail"
+              value={searchKeyword.usrEmail}
+              onChange={onChangeSearchKeywordHandler}
+              placeholder="이메일을 입력하세요."
+            />
+          </div>
+          <div>
+            <button type="submit">검색</button>
+          </div>
+        </section>
+      </form>
       <section>
         <div>
           <div className="user-list-section">

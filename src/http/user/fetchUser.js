@@ -1,6 +1,9 @@
-const fetchUser = async () => {
+const fetchUser = async (searchKeyword) => {
   try {
-    const fetchResult = await fetch("http://localhost:8080/api/user/list");
+    const queryString = new URLSearchParams(searchKeyword).toString();
+    const fetchResult = await fetch(
+      `http://localhost:8080/api/user/list?${queryString}`,
+    );
     // const fetchResult = await fetch("http://20.41.124.28/api/user/list");
     const userList = await fetchResult.json();
 
