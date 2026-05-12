@@ -28,7 +28,7 @@ const UserLoginHistoryList = () => {
               <option value="fail">실패</option>
               <option value="locked">잠김</option>
             </select>
-            <button>검색</button>
+            <button>검색</button>
           </div>
         </div>
       </section>

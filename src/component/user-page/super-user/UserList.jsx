@@ -1,7 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { userThunks } from "../../../toolkit/slices/userSlice";
 
 const UserList = () => {
   const [showPopup, setShowPopup] = useState();
+  const users = useSelector((store) => store.user.users);
+  const storeDispatcher = useDispatch();
+
+  useEffect(() => {
+    storeDispatcher(userThunks.refresh());
+  }, [storeDispatcher]);
 
   const closeButtonClickHandler = () => {
     setShowPopup();
@@ -15,7 +23,7 @@ const UserList = () => {
     <>
       <section>
         <div className="user-search-section">
-          <p>n명의 회원이 검색되었습니다.</p>
+          <p>{users.length}명의 회원이 검색되었습니다.</p>
           <span>회사 아이디</span>
           <input placeholder="회사 아이디를 입력하세요." />
 
@@ -67,7 +75,7 @@ const UserList = () => {
             <thead>
               <tr>
                 <th>
-                  <input type="checkbox" name="" id="" />
+                  <input type="checkbox" />
                 </th>
                 {/* TODO: 회사명 정렬 */}
                 <th>순번</th>
@@ -82,23 +90,22 @@ const UserList = () => {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td colSpan={10}>조회된 회원이 없습니다.</td>
-              </tr>
-              <tr>
-                <td>
-                  <input type="checkbox" name="" id="" />
-                </td>
-                <td>1</td>
-                <td>testuser</td>
-                <td>kt ds</td>
-                <td>김유저</td>
-                <td>testuser@ktds.co.kr</td>
-                <td>2023-01-12</td>
-                <td>2025-11-14</td>
-                <td>김유저</td>
-                <td>-</td>
-              </tr>
+              {users.map((user, index) => (
+                <tr key={user.usrId}>
+                  <td>
+                    <input type="checkbox" value={user.usrId} />
+                  </td>
+                  <td>{index + 1}</td>
+                  <td>{user.usrId}</td>
+                  <td>{user.usrCompanyName}</td>
+                  <td>{user.usrName}</td>
+                  <td>{user.usrEmail}</td>
+                  <td>{user.usrRegistDate}</td>
+                  <td>{user.usrModifyDate || "-"}</td>
+                  <td>-</td>
+                  <td>-</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>

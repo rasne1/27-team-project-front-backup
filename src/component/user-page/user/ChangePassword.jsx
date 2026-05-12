@@ -1,4 +1,8 @@
 const ChangePassword = () => {
+  const closeButtonClickHandler = () => {
+    window.close();
+  };
+
   return (
     <>
       <div>
@@ -17,7 +21,9 @@ const ChangePassword = () => {
         />
       </div>
       <div>
-        <button type="button">취소</button>
+        <button type="button" onClick={closeButtonClickHandler}>
+          취소
+        </button>
         <button type="button">확인</button>
       </div>
     </>

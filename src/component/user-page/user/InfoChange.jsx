@@ -1,4 +1,7 @@
 const InfoChange = () => {
+  const closeButtonClickHandler = () => {
+    window.close();
+  };
   return (
     <>
       <h2>{} 변경</h2>
@@ -11,7 +14,7 @@ const InfoChange = () => {
         <input type="text" placeholder="변경할 {회원명/회사명}을 입력하세요." />
       </div>
       <div>
-        <button>취소</button>
+        <button onClick={closeButtonClickHandler}>취소</button>
         <button>변경</button>
       </div>
     </>
