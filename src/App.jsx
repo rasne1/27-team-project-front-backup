@@ -1,8 +1,7 @@
-import {ToolkitProvider} from "./toolkit/ToolkitProvider.jsx";
-import {RouterAppProvider} from "./router/RouterAppProvider.jsx";
+import { ToolkitProvider } from "./toolkit/ToolkitProvider.jsx";
+import { RouterAppProvider } from "./router/RouterAppProvider.jsx";
 
 function App() {
-
   return (
     <ToolkitProvider>
       <RouterAppProvider/>
@@ -10,4 +9,4 @@ function App() {
   )
 }
 
-export default App
+export default App;

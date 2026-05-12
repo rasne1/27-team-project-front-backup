@@ -131,8 +131,6 @@
   margin-bottom: 20px;
 }
 
-/* 작성 버튼 */
-
 .faq-write-button-box {
   margin-bottom: 20px;
 }
@@ -151,8 +149,6 @@
   cursor: pointer;
 }
 
-/* 작성 폼 */
-
 .faq-write-form {
   padding: 20px;
 
@@ -162,8 +158,6 @@
 
   background-color: #fafafa;
 }
-
-/* 헤더 */
 
 .faq-write-header {
   display: flex;
@@ -175,8 +169,6 @@
   margin-bottom: 20px;
 }
 
-/* 닫기 버튼 */
-
 .faq-write-close {
   border: none;
 
@@ -184,8 +176,6 @@
 
   cursor: pointer;
 }
-
-/* 입력 영역 */
 
 .faq-write-body {
   display: flex;
@@ -212,8 +202,6 @@
   resize: none;
 }
 
-/* 등록 버튼 */
-
 .faq-submit-button {
   padding: 12px;
 
@@ -226,4 +214,29 @@
   color: white;
 
   cursor: pointer;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+
+  width: 100vw;
+  height: 100vh;
+
+  background-color: rgba(0, 0, 0, 0.4);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 999;
+}
+
+.modal-container {
+  width: 400px;
+  background-color: white;
+
+  border-radius: 12px;
+  padding: 24px;
 }
