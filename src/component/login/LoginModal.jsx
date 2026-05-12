@@ -6,11 +6,14 @@ import { FindPasswordView } from './FindPasswordView';
 import { SignUpView } from './SignUpView';
 import { LoginView } from './LoginView';
 import { loginPageActions } from '../../toolkit/slices/loginPageSlice';
+import { NotFoundUserView } from './NotFoundUserView';
+import { FoundIdView } from './FoundIdView';
+import { FoundPasswordView } from './FoundPasswordView';
 
 export const LoginModal = () => {
   const { isOpen, view } = useSelector((state) => state.login);
 
-  const loginDispatch = useDispatch();
+  const dispatch = useDispatch();
 
   if (!isOpen) {
     return <></>;
@@ -24,6 +27,12 @@ export const LoginModal = () => {
         return <FindPasswordView />;
       case 'SIGN_UP':
         return <SignUpView />;
+      case 'NOT_FOUND_USER':
+        return <NotFoundUserView />;
+      case 'FOUND_ID':
+        return <FoundIdView />;
+      case 'FOUND_PWD':
+        return <FoundPasswordView />;
       default:
         return <LoginView />;
     }
@@ -32,14 +41,14 @@ export const LoginModal = () => {
   return (
     <div
       className={styles.overlay}
-      onClick={() => loginDispatch(loginPageActions.closeModal())}
+      onClick={() => dispatch(loginPageActions.closeModal())}
     >
       <div className={styles.card} onClick={(event) => event.stopPropagation()}>
         {renderContent()}
       </div>
       <button
         className={styles.closeBtn}
-        onClick={() => loginDispatch(loginPageActions.closeModal())}
+        onClick={() => dispatch(loginPageActions.closeModal())}
       >
         ×
       </button>

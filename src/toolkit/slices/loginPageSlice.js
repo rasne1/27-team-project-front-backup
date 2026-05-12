@@ -4,7 +4,9 @@ export const loginPageSlice = createSlice({
   name: 'login-slice',
   initialState: {
     isOpen: false, // 디폴트는 닫힘
-    view: 'LOGIN', // LOGIN, FIND_ID, FIND_PW, SIGN_UP
+    view: 'LOGIN',
+    // LOGIN, FIND_ID, FIND_PW, SIGN_UP
+    // NOT_FOUND_USER, FOUND_ID, FOUND_PWD
   },
   reducers: {
     openModal: (state) => {

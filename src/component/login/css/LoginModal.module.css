@@ -82,6 +82,53 @@
   text-align: left;
 }
 
+.notFoundUser {
+  font-size: 1.25rem;
+  margin: 8rem 2rem;
+  text-align: center;
+  color: #0077b6;
+}
+
+.idResultWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.foundId {
+  font-size: 1rem;
+  margin: 0 2rem;
+  margin-top: 4rem;
+  text-align: center;
+  color: #0077b6;
+}
+
+.foundIdResult {
+  display: inline-block;
+  padding: 0.5rem 3rem;
+  font-size: 1rem;
+  background-color: #6d7db2;
+  margin: 0 2rem;
+  margin-bottom: 4rem;
+  text-align: center;
+  border-radius: 0.5rem;
+  color: #fff;
+}
+
+.pwdResultWrapper {
+  margin: 3rem 0;
+}
+
+.foundPassword {
+  font-size: 1.25rem;
+  margin: 0.25rem 2rem;
+
+  text-align: center;
+  color: #0077b6;
+}
+
 .inputGroup {
   margin-bottom: 0.9375rem;
 }
