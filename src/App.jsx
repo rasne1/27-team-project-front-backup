@@ -1,8 +1,6 @@
 import { ToolkitProvider } from "./toolkit/ToolkitProvider.jsx";
 import { RouterAppProvider } from "./router/RouterAppProvider.jsx";
-import SurveyCreate from "./component/surveycreate/SurveyCreate.jsx";
-import SurveyPage from "./component/survey/SurveyPage.jsx";
-import SurveyMember from "./component/surveymember/SurveyMember.jsx";
+import SurveyAnswerList from "./component/surveyanswer/SurveyAnswerList.jsx";
 
 function App() {
   // return (
@@ -10,9 +8,7 @@ function App() {
   //     <RouterAppProvider/>
   //   </ToolkitProvider>
   // )
-  // return <SurveyCreate />;
-  // return <SurveyPage />;
-  return <SurveyMember />;
+  return <SurveyAnswerList />;
 }
 
 export default App;
