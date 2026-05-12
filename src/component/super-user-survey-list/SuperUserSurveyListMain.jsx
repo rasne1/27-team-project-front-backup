@@ -1,4 +1,4 @@
-import "./css/index.css";
+import "./css/superUserSurveyModule.css";
 import Pagination from "./Pagination.jsx";
 import TableArea from "./TableArea.jsx";
 import TopArea from "./TopArea.jsx";
