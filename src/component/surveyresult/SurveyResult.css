@@ -1,0 +1,101 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #f5f6f8;
+  color: #333;
+  font-size: 14px;
+}
+.result-page {
+  max-width: 760px;
+  margin: 40px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.result-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.result-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+.result-survey-name {
+  font-size: 14px;
+  color: #333;
+}
+.result-field {
+  font-size: 14px;
+  font-weight: 600;
+}
+.result-total {
+  font-size: 14px;
+  color: #333;
+}
+
+.result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.result-item {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 20px 24px;
+  background: #fff;
+}
+
+.result-item-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.chart-wrapper {
+  max-height: 280px;
+  position: relative;
+}
+
+.input-answer-list {
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  padding: 12px 16px;
+  position: relative;
+}
+
+.input-answer-list ul {
+  list-style: disc;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.input-answer-list li {
+  font-size: 13px;
+  color: #333;
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 8px;
+  right: 12px;
+  font-size: 11px;
+  color: #aaa;
+}
