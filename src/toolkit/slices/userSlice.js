@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { fetchUser } from "../../http/user/fetchUser";
+import { fetchUser, fetchUserInfo } from "../../http/user/fetchUser";
 
 export const userSlice = createSlice({
   name: "userSlice",
@@ -31,9 +31,10 @@ export const userThunks = {
       }
     };
   },
+
   refreshUserInfo(usrId) {
     return async (dispatcher) => {
-      const userInfo = await fetchUser(usrId);
+      const userInfo = await fetchUserInfo(usrId);
 
       dispatcher(userActions.setUser(userInfo.body));
 
