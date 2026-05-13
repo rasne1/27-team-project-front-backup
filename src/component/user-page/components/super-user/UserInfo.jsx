@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchUserInfo } from "../../../../http/user/fetchUser";
+import { userFetchInfo } from "../../../../http/user/userFetch";
 import { useParams } from "react-router-dom";
 
 const UserInfo = () => {
@@ -9,7 +9,7 @@ const UserInfo = () => {
 
   useEffect(() => {
     const loadUserInfo = async () => {
-      const userResult = await fetchUserInfo(userId);
+      const userResult = await userFetchInfo(userId);
       if (!userResult.errors) {
         setUserInfo(userResult.body);
       } else {
