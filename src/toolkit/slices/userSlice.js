@@ -1,14 +1,18 @@
 import { createSlice } from "@reduxjs/toolkit";
-import fetchUser from "../../http/user/fetchUser";
+import { fetchUser } from "../../http/user/fetchUser";
 
 export const userSlice = createSlice({
   name: "userSlice",
   initialState: {
     users: [],
+    user: null,
   },
   reducers: {
     setUsers: (state, action) => {
       state.users = action.payload;
+    },
+    setUser: (state, action) => {
+      state.user = action.payload;
     },
   },
 });
@@ -24,6 +28,17 @@ export const userThunks = {
 
       if (userList.errors) {
         alert(userList.errors);
+      }
+    };
+  },
+  refreshUserInfo(usrId) {
+    return async (dispatcher) => {
+      const userInfo = await fetchUser(usrId);
+
+      dispatcher(userActions.setUser(userInfo.body));
+
+      if (userInfo.errors) {
+        alert(userInfo.errors);
       }
     };
   },

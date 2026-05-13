@@ -1,7 +1,26 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { fetchUserInfo } from "../../../../http/user/fetchUser";
+import { useParams } from "react-router-dom";
 
 const UserInfo = () => {
+  const { userId } = useParams();
   const [showPopup, setShowPopup] = useState();
+  const [userInfo, setUserInfo] = useState();
+
+  useEffect(() => {
+    const loadUserInfo = async () => {
+      const userResult = await fetchUserInfo(userId);
+      if (!userResult.errors) {
+        setUserInfo(userResult.body);
+      } else {
+        alert(userResult.errors);
+      }
+    };
+    loadUserInfo();
+  }, [userId]);
+  if (!userInfo) {
+    return <div>불러오는 중...</div>;
+  }
 
   const closeButtonClickHandler = () => {
     setShowPopup();
@@ -16,36 +35,40 @@ const UserInfo = () => {
       <section>
         <div>
           <span>회사 아이디</span>
-          <span>testuser</span>
+          <span>{userInfo.usrId}</span>
 
           <span>회사명</span>
-          <span>kt ds</span>
+          <span>{userInfo.usrCompanyName}</span>
         </div>
         <div>
           <span>회원명</span>
-          <span>김유저</span>
+          <span>{userInfo.usrName}</span>
 
           <span>회원 이메일</span>
-          <span>testuser@ktds.co.kr</span>
+          <span>
+            {" "}
+            <span>{userInfo.usrEmail}</span>
+          </span>
         </div>
         <div>
           <span>최초 등록일</span>
-          <span>2023-01-12</span>
+          <span>{userInfo.usrRegistDate}</span>
 
           <span>마지막 수정일</span>
-          <span>2025-11-14</span>
+          <span>{userInfo.usrModifyDate || "-"}</span>
         </div>
-        {/* TODO: 삭제된 계정일 때만 노출 */}
-        <div>
-          <span>삭제일</span>
-          <span>2026-02-18</span>
+        {userInfo.usrStatus !== "ACTIVE" && (
+          <div>
+            <span>삭제일</span>
+            <span>2026-02-18</span>
 
-          <span>삭제 사유</span>
-          <span>사용자 요청에 의한 삭제</span>
-        </div>
+            <span>삭제 사유</span>
+            <span>사용자 요청에 의한 삭제</span>
+          </div>
+        )}
       </section>
       <section>
-        <div>비밀번호 변경이력</div>
+        <span>비밀번호 변경이력</span>
         <table>
           <thead>
             <tr>

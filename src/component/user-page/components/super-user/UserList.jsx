@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { userThunks } from "../../../toolkit/slices/userSlice";
+import { userThunks } from "../../../../toolkit/slices/userSlice";
+import { Link } from "react-router-dom";
 
 const UserList = () => {
   const [showPopup, setShowPopup] = useState();
@@ -130,6 +131,8 @@ const UserList = () => {
                 <th>마지막 수정일</th>
                 <th>등록자</th>
                 <th>마지막 수정자</th>
+                {/* TODO: css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
+                <th>계정 상태</th>
               </tr>
             </thead>
             <tbody>
@@ -139,7 +142,9 @@ const UserList = () => {
                     <input type="checkbox" value={user.usrId} />
                   </td>
                   <td>{index + 1}</td>
-                  <td>{user.usrId}</td>
+                  <td>
+                    <Link to={`/user/${user.usrId}`}>{user.usrId}</Link>
+                  </td>
                   <td>{user.usrCompanyName}</td>
                   <td>{user.usrName}</td>
                   <td>{user.usrEmail}</td>
@@ -147,6 +152,8 @@ const UserList = () => {
                   <td>{user.usrModifyDate || "-"}</td>
                   <td>-</td>
                   <td>-</td>
+                  {/* TODO: css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
+                  <td>{user.usrStatus}</td>
                 </tr>
               ))}
             </tbody>
