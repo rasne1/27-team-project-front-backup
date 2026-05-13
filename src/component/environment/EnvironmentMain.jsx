@@ -103,6 +103,33 @@ function ENVMain() {
     setParentList(updatedList);
   };
 
+  const deleteParent = (id) => {
+    const filteredParent = parentList.filter((item) => item.id !== id);
+
+    const filteredChild = childList.filter((item) => item.parentId !== id);
+
+    setParentList(filteredParent);
+    setChildList(filteredChild);
+
+    if (selectedParent === id) {
+      setSelectedParent("");
+      setSelectedChild("");
+    }
+  };
+
+  const updateParent = (id, newName) => {
+    const updatedList = parentList.map((item) =>
+      item.id === id
+        ? {
+            ...item,
+            name: newName,
+          }
+        : item,
+    );
+
+    setParentList(updatedList);
+  };
+
   const addChild = (newChild) => {
     const updatedList = [...childList, newChild].sort(
       (a, b) => Number(a.id) - Number(b.id),
@@ -153,6 +180,8 @@ function ENVMain() {
           selectedParent={selectedParent}
           setSelectedParent={setSelectedParent}
           addParent={addParent}
+          deleteParent={deleteParent}
+          updateParent={updateParent}
         />
 
         <div className="right-panel">
