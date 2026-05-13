@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchUserInfo } from "../../../../http/user/fetchUser";
+import { userFetchInfo } from "../../../../http/user/userFetch";
 import { useParams } from "react-router-dom";
 
 const UserInfo = () => {
@@ -9,7 +9,7 @@ const UserInfo = () => {
 
   useEffect(() => {
     const loadUserInfo = async () => {
-      const userResult = await fetchUserInfo(userId);
+      const userResult = await userFetchInfo(userId);
       if (!userResult.errors) {
         setUserInfo(userResult.body);
       } else {
@@ -21,6 +21,8 @@ const UserInfo = () => {
   if (!userInfo) {
     return <div>불러오는 중...</div>;
   }
+  const usrStatus = userInfo.usrStatus?.trim();
+  const isDeletedUser = usrStatus !== "ACTIVE";
 
   const closeButtonClickHandler = () => {
     setShowPopup();
@@ -57,7 +59,7 @@ const UserInfo = () => {
           <span>마지막 수정일</span>
           <span>{userInfo.usrModifyDate || "-"}</span>
         </div>
-        {userInfo.usrStatus !== "ACTIVE" && (
+        {isDeletedUser && (
           <div>
             <span>삭제일</span>
             <span>2026-02-18</span>
