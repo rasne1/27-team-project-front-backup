@@ -4,7 +4,7 @@ const countOption = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const ScaleOptions = ({ question, onScaleCountChange, onScaleLabelChange }) => {
   const { id, scaleCount, scaleLabels = [] } = question;
 
-   return (
+  return (
     <div className="question-sub">
       <div className="sub-field">
         <span className="sub-label">척도 항목 수</span>
@@ -14,7 +14,9 @@ const ScaleOptions = ({ question, onScaleCountChange, onScaleLabelChange }) => {
           onChange={(e) => onScaleCountChange(id, Number(e.target.value))}
         >
           {countOption.map((n) => (
-            <option key={n} value={n}>{n}</option>
+            <option key={n} value={n}>
+              {n}
+            </option>
           ))}
         </select>
       </div>
@@ -44,7 +46,6 @@ const InputOptions = ({ question, onQuestionChange }) => {
     <div className="question-sub">
       <input
         className="answer-textarea"
-       
         value={answerText}
         onChange={(e) => onQuestionChange(id, "answerText", e.target.value)}
       />
@@ -52,7 +53,12 @@ const InputOptions = ({ question, onQuestionChange }) => {
   );
 };
 
-const SelectOptions = ({ question, onOptionAdd, onOptionChange,onOptionDelete }) => {
+const SelectOptions = ({
+  question,
+  onOptionAdd,
+  onOptionChange,
+  onOptionDelete,
+}) => {
   const { id, options } = question;
 
   return (
@@ -60,7 +66,7 @@ const SelectOptions = ({ question, onOptionAdd, onOptionChange,onOptionDelete })
       <div className="options-col">
         {options.map((opt, idx) => (
           <div key={idx} className="option-row">
-            <input type="checkbox"/>
+            <input type="checkbox" />
             <input
               className="sub-input option-input"
               type="text"
@@ -76,10 +82,7 @@ const SelectOptions = ({ question, onOptionAdd, onOptionChange,onOptionDelete })
             </button>
           </div>
         ))}
-        <button
-          className="btn btn-option-add"
-          onClick={() => onOptionAdd(id)}
-        >
+        <button className="btn btn-option-add" onClick={() => onOptionAdd(id)}>
           선택값 추가
         </button>
       </div>
@@ -115,7 +118,9 @@ const SurveyQuestionItem = ({
             onChange={(e) => onQuestionTypeChange(id, e.target.value)}
           >
             {questionType.map((t) => (
-              <option key={t} value={t}>{t}</option>
+              <option key={t} value={t}>
+                {t}
+              </option>
             ))}
           </select>
 
@@ -128,7 +133,6 @@ const SurveyQuestionItem = ({
           />
 
           <div className="question-actions">
-            <button className="btn btn-edit">수정</button>
             <button
               className="btn btn-delete"
               onClick={() => onQuestionDelete(id)}
@@ -139,11 +143,17 @@ const SurveyQuestionItem = ({
         </div>
 
         {type === "척도형" && (
-          <ScaleOptions question={question} onScaleCountChange={onScaleCountChange}
-            onScaleLabelChange={onScaleLabelChange} />
+          <ScaleOptions
+            question={question}
+            onScaleCountChange={onScaleCountChange}
+            onScaleLabelChange={onScaleLabelChange}
+          />
         )}
         {type === "입력형" && (
-          <InputOptions question={question} onQuestionChange={onQuestionChange} />
+          <InputOptions
+            question={question}
+            onQuestionChange={onQuestionChange}
+          />
         )}
         {type === "선택형" && (
           <SelectOptions
