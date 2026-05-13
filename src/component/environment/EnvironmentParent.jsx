@@ -5,9 +5,14 @@ function ENVParent({
   selectedParent,
   setSelectedParent,
   addParent,
+  deleteParent,
+  updateParent,
 }) {
   const [id, setId] = useState("");
   const [name, setName] = useState("");
+
+  const [editingId, setEditingId] = useState(null);
+  const [editName, setEditName] = useState("");
 
   const handleAdd = () => {
     if (!id && !name) {
@@ -41,6 +46,18 @@ function ENVParent({
 
     setId("");
     setName("");
+  };
+
+  const startEdit = (item) => {
+    setEditingId(item.id);
+    setEditName(item.name);
+  };
+
+  const saveEdit = (id) => {
+    updateParent(id, editName);
+
+    setEditingId(null);
+    setEditName("");
   };
 
   return (
@@ -82,6 +99,7 @@ function ENVParent({
             <tr>
               <th>환경 변수 ID</th>
               <th>환경 변수명</th>
+              <th>관리</th>
             </tr>
           </thead>
 
@@ -93,7 +111,54 @@ function ENVParent({
                 onClick={() => setSelectedParent(item.id)}
               >
                 <td>{item.id}</td>
-                <td>{item.name}</td>
+
+                <td>
+                  {editingId === item.id ? (
+                    <input
+                      type="text"
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                    />
+                  ) : (
+                    item.name
+                  )}
+                </td>
+
+                <td>
+                  <div className="icon-group">
+                    {editingId === item.id ? (
+                      <button
+                        className="icon-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          saveEdit(item.id);
+                        }}
+                      >
+                        💾
+                      </button>
+                    ) : (
+                      <button
+                        className="icon-btn"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          startEdit(item);
+                        }}
+                      >
+                        ✏️
+                      </button>
+                    )}
+
+                    <button
+                      className="icon-btn icon-delete"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteParent(item.id);
+                      }}
+                    >
+                      🗑
+                    </button>
+                  </div>
+                </td>
               </tr>
             ))}
           </tbody>
