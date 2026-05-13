@@ -1,16 +1,16 @@
-import {configureStore} from '@reduxjs/toolkit';
-import {userSlice} from './slices/userSlice.js';
-import {Provider} from 'react-redux';
-import {uiSlice} from './slices/uiSlice.js';
-import {loginPageSlice} from './slices/loginPageSlice.js';
-import {categorySlice} from "./slices/categorySlice.js";
+import { configureStore } from "@reduxjs/toolkit";
+import { userSlice } from "./slices/userSlice.js";
+import { Provider } from "react-redux";
+import { uiSlice } from "./slices/uiSlice.js";
+import { loginPageSlice } from "./slices/loginPageSlice.js";
+import { faqSlice } from "./slices/faqSlice.js";
 
 const toolkitStore = configureStore({
   reducer: {
     ui: uiSlice.reducer,
     user: userSlice.reducer,
     login: loginPageSlice.reducer,
-    category: categorySlice.reducer,
+    faq: faqSlice.reducer,
   },
 });
 
