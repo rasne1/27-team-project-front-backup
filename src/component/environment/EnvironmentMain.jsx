@@ -1,15 +1,16 @@
 import { useState } from "react";
 
-import ENVParent from "./ENVParent.jsx";
-import ENVChild from "./ENVChild.jsx";
-import ENVAddchild from "./ENVAddchild.jsx";
+import ENVParent from "./EnvironmentParent.jsx";
+import ENVChild from "./EnvironmentChild.jsx";
+import ENVAddchild from "./EnvironmentAddchild.jsx";
 
-import "./ENV.css";
+import "./Environment.css";
 
 function ENVMain() {
-  const [selectedParent, setSelectedParent] = useState("0100");
+  const [selectedParent, setSelectedParent] = useState();
+  const [selectedChild, setSelectedChild] = useState("");
 
-  const parentList = [
+  const [parentList, setParentList] = useState([
     {
       id: "0100",
       name: "설문 유형",
@@ -18,9 +19,9 @@ function ENVMain() {
       id: "0200",
       name: "문의 유형",
     },
-  ];
+  ]);
 
-  const childList = [
+  const [childList, setChildList] = useState([
     {
       id: "0101",
       name: "척도형",
@@ -57,7 +58,6 @@ function ENVMain() {
       modDate: "2026-07-11 09:05:37",
       parentId: "0100",
     },
-
     {
       id: "0201",
       name: "이메일 문의",
@@ -94,7 +94,42 @@ function ENVMain() {
       modDate: "2026-07-11 09:05:37",
       parentId: "0200",
     },
-  ];
+  ]);
+
+  const addParent = (newParent) => {
+    const updatedList = [...parentList, newParent].sort(
+      (a, b) => Number(a.id) - Number(b.id),
+    );
+    setParentList(updatedList);
+  };
+
+  const addChild = (newChild) => {
+    const updatedList = [...childList, newChild].sort(
+      (a, b) => Number(a.id) - Number(b.id),
+    );
+    setChildList(updatedList);
+  };
+
+  const deleteChild = (id) => {
+    const filtered = childList.filter((item) => item.id !== id);
+
+    setChildList(filtered);
+  };
+
+  const updateChild = (id, newName) => {
+    const updatedList = childList.map((item) =>
+      item.id === id
+        ? {
+            ...item,
+            name: newName,
+            modifier: "수정자",
+            modDate: new Date().toLocaleString(),
+          }
+        : item,
+    );
+
+    setChildList(updatedList);
+  };
 
   const filteredChildList = childList.filter(
     (item) => item.parentId === selectedParent,
@@ -117,15 +152,26 @@ function ENVMain() {
           parentList={parentList}
           selectedParent={selectedParent}
           setSelectedParent={setSelectedParent}
+          addParent={addParent}
         />
 
         <div className="right-panel">
           <ENVChild
             selectedParentName={selectedParentName}
             filteredChildList={filteredChildList}
+            deleteChild={deleteChild}
+            updateChild={updateChild}
+            selectedChild={selectedChild}
+            setSelectedChild={setSelectedChild}
           />
 
-          <ENVAddchild selectedParentName={selectedParentName} />
+          <ENVAddchild
+            selectedParentName={selectedParentName}
+            selectedParent={selectedParent}
+            addChild={addChild}
+            childList={childList}
+            setSelectedChild={setSelectedChild}
+          />
         </div>
       </div>
     </div>
