@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./css/inquiryview.css";
 import AnswerDetail from "./answerdetail/AnswerDetail";
 import AnswerBox from "./answerbox/AnswerBox";
-import FileUpload from "./fileupload/FileUpload";
+import FileUpload from "../../questions/components/FileUpload";
 
 function SurveyAnswer() {
   const [userInfo] = useState({

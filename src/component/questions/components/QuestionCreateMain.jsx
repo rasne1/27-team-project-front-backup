@@ -1,6 +1,6 @@
 import { useState } from "react";
-import UserInfo from "./userinfo/UserInfo";
-import FileUpload from "./fileupload/FileUpload";
+import UserInfo from "./UserInfo";
+import FileUpload from "./FileUpload";
 import "./css/inquiry.css";
 
 function SurveyCreate() {
