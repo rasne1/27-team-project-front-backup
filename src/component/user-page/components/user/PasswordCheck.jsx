@@ -1,4 +1,7 @@
 const PasswordCheck = () => {
+  const closeButtonClickHandler = () => {
+    window.close();
+  };
   return (
     <>
       <div>
@@ -12,6 +15,9 @@ const PasswordCheck = () => {
         <input type="text" placeholder="비밀번호를 입력하세요." />
       </div>
       <div>
+        <button type="button" onClick={closeButtonClickHandler}>
+          취소
+        </button>
         <button type="button">확인</button>
       </div>
     </>

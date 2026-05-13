@@ -1,4 +1,7 @@
 const WithdrawCheck = () => {
+  const closeButtonClickHandler = () => {
+    window.close();
+  };
   return (
     <>
       <section>
@@ -17,7 +20,9 @@ const WithdrawCheck = () => {
         </div>
       </section>
       <section>
-        <button type="button">취소</button>
+        <button type="button" onClick={closeButtonClickHandler}>
+          취소
+        </button>
         <button type="button">탈퇴</button>
       </section>
     </>

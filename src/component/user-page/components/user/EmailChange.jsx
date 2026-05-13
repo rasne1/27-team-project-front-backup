@@ -1,4 +1,7 @@
 const EmailChange = () => {
+  const closeButtonClickHandler = () => {
+    window.close();
+  };
   return (
     <>
       <h2>이메일 변경</h2>
@@ -11,7 +14,7 @@ const EmailChange = () => {
         <input type="text" placeholder="변경할 이메일을 입력하세요." />
       </div>
       <div>
-        <button>취소</button>
+        <button onClick={closeButtonClickHandler}>취소</button>
         <button>변경</button>
       </div>
     </>

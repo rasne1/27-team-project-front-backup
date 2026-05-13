@@ -4,9 +4,9 @@ import { RouterAppProvider } from "./router/RouterAppProvider.jsx";
 function App() {
   return (
     <ToolkitProvider>
-      <RouterAppProvider/>
+      <RouterAppProvider />
     </ToolkitProvider>
-  )
+  );
 }
 
 export default App;
