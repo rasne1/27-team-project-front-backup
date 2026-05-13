@@ -1,5 +1,7 @@
 * {
   box-sizing: border-box;
+  font-family: sans-serif;
+  font-size: 20px;
 }
 
 body {
@@ -211,4 +213,18 @@ tbody > tr:hover {
 .add-form > .blue-btn {
   height: 34px;
   padding: 0 18px;
+}
+
+.detail-row td {
+  background-color: #f8fafc;
+  padding: 20px;
+}
+
+.detail-box {
+  text-align: center;
+  line-height: 1.8;
+}
+
+.detail-box p {
+  margin: 4px 0;
 }
