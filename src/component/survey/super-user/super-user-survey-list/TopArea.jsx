@@ -1,4 +1,7 @@
 const TopArea = () => {
+  const onCreateNewSurveyClickHandler = () => {
+    alert("새설문 등록 페이지로 이동");
+  };
   return (
     <div className="top-area">
       <div className="search-area">
@@ -23,7 +26,11 @@ const TopArea = () => {
       </div>
 
       <div className="button-area">
-        <button type="button" className="register-button">
+        <button
+          type="button"
+          className="register-button"
+          onClick={onCreateNewSurveyClickHandler}
+        >
           새 설문 등록
         </button>
         <button type="button" className="excel-button">
