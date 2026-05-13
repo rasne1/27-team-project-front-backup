@@ -30,3 +30,25 @@ export const userFetchInfo = async (usrId) => {
     };
   }
 };
+
+export const userFetchDelete = async (usrId, usrDelReason) => {
+  try {
+    const fetchResult = await fetch(
+      `http://localhost:8080/api/user/${usrId}/delete`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usrDelReason }),
+      },
+    );
+
+    const result = await fetchResult.json();
+
+    return result;
+  } catch (e) {
+    return {
+      result: false,
+      error: "사용자 삭제에 실패했습니다.",
+    };
+  }
+};

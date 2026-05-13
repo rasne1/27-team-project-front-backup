@@ -1,11 +1,34 @@
 import { useEffect, useState } from "react";
-import { userFetchInfo } from "../../../../http/user/userFetch";
+import {
+  userFetchDelete,
+  userFetchInfo,
+} from "../../../../http/user/userFetch";
 import { useParams } from "react-router-dom";
 
 const UserInfo = () => {
   const { userId } = useParams();
   const [showPopup, setShowPopup] = useState();
   const [userInfo, setUserInfo] = useState();
+  const [deleteReason, setDeleteReason] = useState();
+
+  const deleteButtonClickHandler = async () => {
+    const reason = deleteReason.trim();
+    if (!reason) {
+      alert("삭제 사유를 입력하세요.");
+      return;
+    }
+
+    const deleteResult = await userFetchDelete(userId, reason);
+    if (deleteResult.errors) {
+      alert(deleteResult.errors);
+      return;
+    }
+
+    const userResult = await userFetchInfo(userId);
+    setUserInfo(userResult.body);
+    setDeleteReason("");
+    setShowPopup();
+  };
 
   useEffect(() => {
     const loadUserInfo = async () => {
@@ -47,10 +70,7 @@ const UserInfo = () => {
           <span>{userInfo.usrName}</span>
 
           <span>회원 이메일</span>
-          <span>
-            {" "}
-            <span>{userInfo.usrEmail}</span>
-          </span>
+          <span>{userInfo.usrEmail}</span>
         </div>
         <div>
           <span>최초 등록일</span>
@@ -62,10 +82,10 @@ const UserInfo = () => {
         {isDeletedUser && (
           <div>
             <span>삭제일</span>
-            <span>2026-02-18</span>
+            <span>{userInfo.usrDelDate}</span>
 
             <span>삭제 사유</span>
-            <span>사용자 요청에 의한 삭제</span>
+            <span>{userInfo.usrDelReason}</span>
           </div>
         )}
       </section>
@@ -105,16 +125,21 @@ const UserInfo = () => {
           </tbody>
         </table>
       </section>
-      <section>
-        <button
-          type="button"
-          onClick={buttonClickHandler.bind(this, "password")}>
-          비밀번호 변경
-        </button>
-        <button type="button" onClick={buttonClickHandler.bind(this, "delete")}>
-          삭제
-        </button>
-      </section>
+      {!isDeletedUser && (
+        <section>
+          <button
+            type="button"
+            onClick={buttonClickHandler.bind(this, "password")}>
+            비밀번호 변경
+          </button>
+          <button
+            type="button"
+            onClick={buttonClickHandler.bind(this, "delete")}
+            disabled={isDeletedUser}>
+            삭제
+          </button>
+        </section>
+      )}
 
       {showPopup === "password" && (
         <div>
@@ -142,7 +167,12 @@ const UserInfo = () => {
             <h2>사용자 계정 삭제</h2>
           </div>
           <div>
-            <input type="text" placeholder="삭제 사유를 입력하세요." />
+            <textarea
+              value={deleteReason}
+              maxLength={1000}
+              onChange={(event) => setDeleteReason(event.target.value)}
+              placeholder="삭제 사유를 입력하세요."
+            />
             <div className="user-caution">
               삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게
               전송됩니다.
@@ -152,7 +182,9 @@ const UserInfo = () => {
             <button type="button" onClick={closeButtonClickHandler}>
               취소
             </button>
-            <button type="button">삭제</button>
+            <button type="button" onClick={deleteButtonClickHandler}>
+              삭제
+            </button>
           </div>
         </div>
       )}
