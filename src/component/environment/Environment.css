@@ -1,12 +1,12 @@
 * {
   box-sizing: border-box;
   font-family: sans-serif;
-  font-size: 20px;
 }
 
 body {
   margin: 0;
   background-color: #f5f7fb;
+  font-size: 14px;
 }
 
 input {
@@ -64,24 +64,26 @@ span {
   font-size: 14px;
 }
 
-/* 전체 */
+/* 전체 레이아웃 */
 .content-area {
   display: flex;
   gap: 20px;
+  align-items: flex-start;
 }
 
+/* 왼쪽 패널 */
 .left-panel {
-  width: 430px;
+  width: 520px;
+  flex-shrink: 0;
 }
 
-.left-panel > .card {
-  min-height: 720px;
-}
-
+/* 오른쪽 패널 */
 .right-panel {
   flex: 1;
+  min-width: 0;
 }
 
+/* 카드 */
 .card {
   background-color: white;
   border-radius: 10px;
@@ -90,36 +92,46 @@ span {
   margin-bottom: 20px;
 }
 
+.left-panel > .card {
+  min-height: 720px;
+}
+
 .card > h2 {
   margin-top: 0;
   margin-bottom: 20px;
   font-size: 20px;
 }
 
-.top-header h2 > span {
-  color: #2563eb;
-}
-
 .card > h2 > span {
   color: #2563eb;
 }
 
+.top-header h2 > span {
+  color: #2563eb;
+}
+
+/* 상위 분류 추가 */
 .search-area {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
   gap: 14px;
-  align-items: flex-end;
+  align-items: end;
+  margin-bottom: 20px;
+  width: 100%;
 }
 
 .search-area .form-group {
-  flex: 1;
+  width: 100%;
 }
 
 .search-area .form-group > input {
   width: 100%;
 }
 
+/* 버튼 */
 .blue-btn {
   height: 34px;
+  min-width: 72px;
   border: none;
   background-color: #2563eb;
   color: white;
@@ -128,19 +140,22 @@ span {
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
-/* 유형 */
+/* 테이블 hover */
 tbody > tr:hover {
   background-color: #f8fbff;
   cursor: pointer;
 }
 
+/* 선택 row */
 .active-row {
   background-color: #eef4ff;
   border-left: 3px solid #2563eb;
 }
 
+/* 상단 헤더 */
 .top-header {
   display: flex;
   justify-content: space-between;
@@ -148,8 +163,10 @@ tbody > tr:hover {
   margin-bottom: 20px;
 }
 
+/* 검색 */
 .search-box {
   display: flex;
+  flex-shrink: 0;
 }
 
 .search-box > input {
@@ -166,6 +183,7 @@ tbody > tr:hover {
   cursor: pointer;
 }
 
+/* 수정 삭제 버튼 */
 .icon-group {
   display: flex;
   justify-content: center;
@@ -185,6 +203,7 @@ tbody > tr:hover {
   color: red;
 }
 
+/* 하위 분류 추가 */
 .add-card {
   padding-bottom: 30px;
 }
@@ -197,11 +216,12 @@ tbody > tr:hover {
 
 .form-group {
   flex: 1;
+  min-width: 0;
 }
 
 .form-group > label {
   display: block;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   font-size: 14px;
   font-weight: bold;
 }
@@ -215,6 +235,7 @@ tbody > tr:hover {
   padding: 0 18px;
 }
 
+/* 상세 정보 */
 .detail-row td {
   background-color: #f8fafc;
   padding: 20px;
