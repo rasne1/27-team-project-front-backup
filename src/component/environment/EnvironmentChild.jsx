@@ -2,7 +2,7 @@ import { useState } from "react";
 
 function ENVChild({
   selectedParentName,
-  filteredChildList,
+  childList,
   deleteChild,
   updateChild,
   selectedChild,
@@ -12,12 +12,12 @@ function ENVChild({
   const [editName, setEditName] = useState("");
 
   const startEdit = (item) => {
-    setEditingId(item.id);
-    setEditName(item.name);
+    setEditingId(item.envId);
+    setEditName(item.envName);
   };
 
-  const saveEdit = (id) => {
-    updateChild(id, editName);
+  const saveEdit = (envId) => {
+    updateChild(envId, editName);
 
     setEditingId(null);
     setEditName("");
@@ -48,35 +48,37 @@ function ENVChild({
         </thead>
 
         <tbody>
-          {filteredChildList.map((item) => (
+          {childList.map((item) => (
             <>
               <tr
-                key={item.id}
-                className={selectedChild === item.id ? "active-row" : ""}
+                key={item.envId}
+                className={selectedChild === item.envId ? "active-row" : ""}
                 onClick={() =>
-                  setSelectedChild(selectedChild === item.id ? null : item.id)
+                  setSelectedChild(
+                    selectedChild === item.envId ? null : item.envId,
+                  )
                 }
               >
-                <td>{item.id}</td>
+                <td>{item.envId}</td>
 
                 <td>
-                  {editingId === item.id ? (
+                  {editingId === item.envId ? (
                     <input
                       type="text"
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
                     />
                   ) : (
-                    item.name
+                    item.envName
                   )}
                 </td>
 
                 <td>
                   <div className="icon-group">
-                    {editingId === item.id ? (
+                    {editingId === item.envId ? (
                       <button
                         className="icon-btn"
-                        onClick={() => saveEdit(item.id)}
+                        onClick={() => saveEdit(item.envId)}
                       >
                         💾
                       </button>
@@ -91,7 +93,7 @@ function ENVChild({
 
                     <button
                       className="icon-btn icon-delete"
-                      onClick={() => deleteChild(item.id)}
+                      onClick={() => deleteChild(item.envId)}
                     >
                       🗑
                     </button>
@@ -99,14 +101,17 @@ function ENVChild({
                 </td>
               </tr>
 
-              {selectedChild === item.id && (
+              {selectedChild === item.envId && (
                 <tr className="detail-row">
                   <td colSpan="3">
                     <div className="detail-box">
-                      <p>등록자 : {item.writer}</p>
-                      <p>등록일 : {item.regDate}</p>
-                      <p>수정자 : {item.modifier}</p>
-                      <p>수정일 : {item.modDate}</p>
+                      <p>등록자 : {item.envCreateId}</p>
+
+                      <p>등록일 : {item.envCreateDate}</p>
+
+                      <p>수정자 : {item.envModifyId ?? "-"}</p>
+
+                      <p>수정일 : {item.envModifyDate ?? "-"}</p>
                     </div>
                   </td>
                 </tr>
