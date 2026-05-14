@@ -60,7 +60,7 @@ const SurveyCreate = () => {
     setSurveyData((prevData) => ({
       ...prevData,
       questions: prevData.questions.map((q) =>
-        q.id === id ? { ...q, [field]: value } : q
+        q.id === id ? { ...q, [field]: value } : q,
       ),
     }));
   };
@@ -71,7 +71,8 @@ const SurveyCreate = () => {
       questions: prevData.questions.map((q) => {
         if (q.id !== id) return q;
         const base = { id: q.id, type: newType, text: q.text };
-        if (newType === "척도형") return { ...base, scaleCount: 1, scaleLabels: ["", "", "", "", ""] };
+        if (newType === "척도형")
+          return { ...base, scaleCount: 1, scaleLabels: ["", "", "", "", ""] };
         if (newType === "입력형") return { ...base, answerText: "" };
         if (newType === "선택형") return { ...base, options: [] };
         return base;
@@ -93,14 +94,14 @@ const SurveyCreate = () => {
       }),
     }));
   };
- 
+
   const onScaleLabelChangeHandler = (id, idx, value) => {
     setSurveyData((prevData) => ({
       ...prevData,
       questions: prevData.questions.map((q) => {
         if (q.id !== id) return q;
         const newLabels = q.scaleLabels.map((label, i) =>
-          i === idx ? value : label
+          i === idx ? value : label,
         );
         return { ...q, scaleLabels: newLabels };
       }),
@@ -111,7 +112,7 @@ const SurveyCreate = () => {
     setSurveyData((prevData) => ({
       ...prevData,
       questions: prevData.questions.map((q) =>
-        q.id === id ? { ...q, options: [...q.options, ""] } : q
+        q.id === id ? { ...q, options: [...q.options, ""] } : q,
       ),
     }));
   };
@@ -122,7 +123,7 @@ const SurveyCreate = () => {
       questions: prevData.questions.map((q) => {
         if (q.id !== id) return q;
         const newOptions = q.options.map((opt, i) =>
-          i === optionIdx ? value : opt
+          i === optionIdx ? value : opt,
         );
         return { ...q, options: newOptions };
       }),
@@ -135,7 +136,7 @@ const SurveyCreate = () => {
         if (q.id !== id) return q;
         return { ...q, options: q.options.filter((_, i) => i !== optionIdx) };
       }),
-    }))
+    }));
   };
 
   const onQuestionDeleteButtonClickHandler = (id) => {
@@ -165,7 +166,7 @@ const SurveyCreate = () => {
         onQuestionAdd={onQuestionAddButtonClickHandler}
         onQuestionChange={onQuestionChangeHandler}
         onQuestionTypeChange={onQuestionTypeChangeHandler}
-         onScaleCountChange={onScaleCountChangeHandler}
+        onScaleCountChange={onScaleCountChangeHandler}
         onScaleLabelChange={onScaleLabelChangeHandler}
         onOptionAdd={onOptionAddButtonClickHandler}
         onOptionChange={onOptionChangeHandler}

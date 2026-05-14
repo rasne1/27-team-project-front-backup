@@ -15,7 +15,7 @@ const ParticipantList = ({ data, startIndex }) => {
           const isNotParticipated = !row.participated;
           return (
             <tr
-              key={row.id}
+              key={row.id || index}
               className={isNotParticipated ? "no-participate" : ""}
             >
               <td>{startIndex + index + 1}</td>
