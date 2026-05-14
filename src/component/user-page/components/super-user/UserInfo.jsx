@@ -169,7 +169,7 @@ const UserInfo = () => {
           <div>
             <textarea
               value={deleteReason}
-              maxLength={1000}
+              maxLength={100}
               onChange={(event) => setDeleteReason(event.target.value)}
               placeholder="삭제 사유를 입력하세요."
             />
