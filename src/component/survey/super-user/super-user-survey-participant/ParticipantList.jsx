@@ -1,13 +1,42 @@
-const ParticipantList = ({ data, startIndex }) => {
+const ParticipantList = ({ data, startIndex, sort, onSortButtonClick }) => {
+  const getSortIcon = (field) => {
+    if (sort.field !== field) return "⇅";
+    return sort.direction === "asc" ? "▲" : "▼";
+  };
+
   return (
     <table className="participant-table">
       <thead>
         <tr>
           <th>순번</th>
           <th>참여 회사명</th>
-          <th>회원명</th>
-          <th>설문 참여 여부</th>
-          <th>참여일시</th>
+          <th>
+            회원명
+            <button
+              className="sort-btn"
+              onClick={() => onSortButtonClick("member")}
+            >
+              {getSortIcon("member")}
+            </button>
+          </th>
+          <th>
+            설문 참여 여부
+            <button
+              className="sort-btn"
+              onClick={() => onSortButtonClick("participated")}
+            >
+              {getSortIcon("participated")}
+            </button>
+          </th>
+          <th>
+            참여일시
+            <button
+              className="sort-btn"
+              onClick={() => onSortButtonClick("date")}
+            >
+              {getSortIcon("date")}
+            </button>
+          </th>
         </tr>
       </thead>
       <tbody>
