@@ -6,7 +6,7 @@ import {
 import { useParams } from "react-router-dom";
 
 const UserInfo = () => {
-  const { userId } = useParams();
+  const { userPkId } = useParams();
   const [showPopup, setShowPopup] = useState();
   const [userInfo, setUserInfo] = useState();
   const [deleteReason, setDeleteReason] = useState("");
@@ -18,13 +18,13 @@ const UserInfo = () => {
       return;
     }
 
-    const deleteResult = await userFetchDelete(userId, reason);
+    const deleteResult = await userFetchDelete(userPkId, reason);
     if (deleteResult.errors) {
       alert(deleteResult.errors);
       return;
     }
 
-    const userResult = await userFetchInfo(userId);
+    const userResult = await userFetchInfo(userPkId);
     setUserInfo(userResult.body);
     setDeleteReason("");
     setShowPopup();
@@ -32,7 +32,7 @@ const UserInfo = () => {
 
   useEffect(() => {
     const loadUserInfo = async () => {
-      const userResult = await userFetchInfo(userId);
+      const userResult = await userFetchInfo(userPkId);
       if (!userResult.errors) {
         setUserInfo(userResult.body);
       } else {
@@ -40,7 +40,7 @@ const UserInfo = () => {
       }
     };
     loadUserInfo();
-  }, [userId]);
+  }, [userPkId]);
   if (!userInfo) {
     return <div>불러오는 중...</div>;
   }

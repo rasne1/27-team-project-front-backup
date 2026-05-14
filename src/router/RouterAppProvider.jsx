@@ -23,7 +23,7 @@ export const RouterAppProvider = () => {
           path: "user",
           children: [
             { index: true, element: <UserList /> },
-            { path: ":userId", element: <UserInfo /> },
+            { path: ":userPkId", element: <UserInfo /> },
           ],
         },
         ...routes,
