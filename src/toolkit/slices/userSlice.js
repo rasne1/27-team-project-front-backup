@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { userFetch } from "../../http/user/userFetch";
+import { userFetch } from "../../https/user/userFetch";
 
 export const userSlice = createSlice({
   name: "userSlice",
@@ -8,7 +8,7 @@ export const userSlice = createSlice({
   },
   reducers: {
     setUsers: (state, action) => {
-      state.users = action.payload;
+      state.users = Array.isArray(action.payload) ? action.payload : [];
     },
   },
 });

@@ -137,13 +137,13 @@ const UserList = () => {
             </thead>
             <tbody>
               {users.map((user, index) => (
-                <tr key={user.usrId}>
+                <tr key={user.usrPkId}>
                   <td>
-                    <input type="checkbox" value={user.usrId} />
+                    <input type="checkbox" value={user.usrPkId} />
                   </td>
                   <td>{index + 1}</td>
                   <td>
-                    <Link to={`/user/${user.usrId}`}>{user.usrId}</Link>
+                    <Link to={`/user/${user.usrPkId}`}>{user.usrId}</Link>
                   </td>
                   <td>{user.usrCompanyName}</td>
                   <td>{user.usrName}</td>

@@ -2,14 +2,14 @@ import { useEffect, useState } from "react";
 import {
   userFetchDelete,
   userFetchInfo,
-} from "../../../../http/user/userFetch";
+} from "../../../../https/user/userFetch";
 import { useParams } from "react-router-dom";
 
 const UserInfo = () => {
   const { userId } = useParams();
   const [showPopup, setShowPopup] = useState();
   const [userInfo, setUserInfo] = useState();
-  const [deleteReason, setDeleteReason] = useState();
+  const [deleteReason, setDeleteReason] = useState("");
 
   const deleteButtonClickHandler = async () => {
     const reason = deleteReason.trim();

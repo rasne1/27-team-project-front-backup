@@ -16,9 +16,11 @@ export const userFetch = async (searchKeyword) => {
   }
 };
 
-export const userFetchInfo = async (usrId) => {
+export const userFetchInfo = async (usrPkId) => {
   try {
-    const fetchResult = await fetch(`http://localhost:8080/api/user/${usrId}`);
+    const fetchResult = await fetch(
+      `http://localhost:8080/api/user/${usrPkId}`,
+    );
     // const fetchResult = await fetch("http://20.41.124.28/api/user/list");
     const user = await fetchResult.json();
 
@@ -31,10 +33,10 @@ export const userFetchInfo = async (usrId) => {
   }
 };
 
-export const userFetchDelete = async (usrId, usrDelReason) => {
+export const userFetchDelete = async (usrPkId, usrDelReason) => {
   try {
     const fetchResult = await fetch(
-      `http://localhost:8080/api/user/${usrId}/delete`,
+      `http://localhost:8080/api/user/${usrPkId}/delete`,
       {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
