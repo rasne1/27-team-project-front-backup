@@ -4,6 +4,7 @@ import { Provider } from "react-redux";
 import { uiSlice } from "./slices/uiSlice.js";
 import { loginPageSlice } from "./slices/loginPageSlice.js";
 import { faqSlice } from "./slices/faqSlice.js";
+import { questionSlice } from "./slices/questionSlice.js";
 
 const toolkitStore = configureStore({
   reducer: {
@@ -11,6 +12,7 @@ const toolkitStore = configureStore({
     user: userSlice.reducer,
     login: loginPageSlice.reducer,
     faq: faqSlice.reducer,
+    question: questionSlice.reducer,
   },
 });
 
