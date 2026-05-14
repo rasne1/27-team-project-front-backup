@@ -1,6 +1,14 @@
+import { useLocation, useNavigate } from "react-router-dom";
+
 const TopArea = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const onCreateNewSurveyClickHandler = () => {
-    alert("새설문 등록 페이지로 이동");
+    const currentPath = location.pathname;
+
+    // 예: /menu-2/EV-20260514-000003
+    navigate(`${currentPath}/surveyCreate`);
   };
   return (
     <div className="top-area">

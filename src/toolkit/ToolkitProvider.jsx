@@ -3,7 +3,7 @@ import { userSlice } from "./slices/userSlice.js";
 import { Provider } from "react-redux";
 import { uiSlice } from "./slices/uiSlice.js";
 import { loginPageSlice } from "./slices/loginPageSlice.js";
-import { categorySlice } from "./slices/categorySlice.js";
+import { faqSlice } from "./slices/faqSlice.js";
 import { questionSlice } from "./slices/questionSlice.js";
 
 const toolkitStore = configureStore({
@@ -11,7 +11,7 @@ const toolkitStore = configureStore({
     ui: uiSlice.reducer,
     user: userSlice.reducer,
     login: loginPageSlice.reducer,
-    category: categorySlice.reducer,
+    faq: faqSlice.reducer,
     question: questionSlice.reducer,
   },
 });

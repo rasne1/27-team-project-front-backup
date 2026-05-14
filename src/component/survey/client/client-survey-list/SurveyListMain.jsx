@@ -1,4 +1,4 @@
-import { BrowserRouter, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import ContentArea from "./ContentArea";
 import "./css/surveyListModule.css";
 
@@ -61,7 +61,7 @@ const surveys = [
   },
 ];
 
-const MainContent = () => {
+const SurveyListMain = () => {
   const navigate = useNavigate();
 
   const onSurveyActionClick = (survey) => {
@@ -98,12 +98,4 @@ const MainContent = () => {
   );
 };
 
-const Main = () => {
-  return (
-    <BrowserRouter>
-      <MainContent />
-    </BrowserRouter>
-  );
-};
-
-export default Main;
+export default SurveyListMain;
