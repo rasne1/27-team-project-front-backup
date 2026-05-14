@@ -4,19 +4,26 @@ import { userThunks } from "../../../../toolkit/slices/userSlice";
 import { useNavigate } from "react-router-dom";
 import { userFetchDelete } from "../../../../https/user/userFetch";
 
+const today = new Date().toISOString().slice(0, 10);
+const defaultSearchKeyword = {
+  usrId: "",
+  usrCompanyName: "",
+  usrName: "",
+  startDate: "",
+  endDate: today,
+  usrEmail: "",
+};
+
 const UserList = () => {
   const navigate = useNavigate();
   const [showPopup, setShowPopup] = useState();
-  const [searchKeyword, setSearchKeyword] = useState({
-    usrId: "",
-    usrCompanyName: "",
-    usrName: "",
-    startDate: "",
-    endDate: "",
-    usrEmail: "",
-  });
+  const [searchKeyword, setSearchKeyword] = useState(defaultSearchKeyword);
+  const [appliedSearchKeyword, setAppliedSearchKeyword] =
+    useState(defaultSearchKeyword);
 
   const users = useSelector((store) => store.user.users);
+  const pagination = useSelector((store) => store.user.pagination);
+
   const storeDispatcher = useDispatch();
   const [selectedUserPkIds, setSelectedUserPkIds] = useState([]);
   const [deleteReason, setDeleteReason] = useState("");
@@ -60,7 +67,38 @@ const UserList = () => {
   };
   const onSearchSubmitHandler = (event) => {
     event.preventDefault();
-    storeDispatcher(userThunks.refresh(searchKeyword));
+    setAppliedSearchKeyword(searchKeyword);
+    setSelectedUserPkIds([]);
+    storeDispatcher(
+      userThunks.refresh({
+        ...searchKeyword,
+        currentPage: 1,
+        pageSize: pagination.pageSize,
+      }),
+    );
+    setSelectedUserPkIds([]);
+  };
+
+  const onPageSizeChangeHandler = (event) => {
+    setSelectedUserPkIds([]);
+    storeDispatcher(
+      userThunks.refresh({
+        ...appliedSearchKeyword,
+        currentPage: 1,
+        pageSize: Number(event.target.value),
+      }),
+    );
+  };
+
+  const onPageChangeHandler = (currentPage) => {
+    setSelectedUserPkIds([]);
+    storeDispatcher(
+      userThunks.refresh({
+        ...appliedSearchKeyword,
+        currentPage,
+        pageSize: pagination.pageSize,
+      }),
+    );
   };
   const closeButtonClickHandler = () => {
     setShowPopup();
@@ -94,7 +132,13 @@ const UserList = () => {
         result?.error,
     );
 
-    await storeDispatcher(userThunks.refresh(searchKeyword));
+    await storeDispatcher(
+      userThunks.refresh({
+        ...appliedSearchKeyword,
+        currentPage: pagination.currentPage,
+        pageSize: pagination.pageSize,
+      }),
+    );
     setSelectedUserPkIds([]);
 
     if (hasError) {
@@ -110,14 +154,14 @@ const UserList = () => {
     <>
       <form onSubmit={onSearchSubmitHandler}>
         <section>
-          <p>{users.length}명의 회원이 검색되었습니다.</p>
+          <p>{pagination.totalCount}명의 회원이 검색되었습니다.</p>
           <div className="user-search-section">
-            <span>회사 아이디</span>
+            <span>아이디</span>
             <input
               name="usrId"
               value={searchKeyword.usrId}
               onChange={onChangeSearchKeywordHandler}
-              placeholder="회사 아이디를 입력하세요."
+              placeholder="아이디를 입력하세요."
             />
             <span>회사명</span>
             <input
@@ -151,7 +195,7 @@ const UserList = () => {
                 type="date"
               />
             </span>
-            <span>회원 이메일</span>
+            <span>이메일</span>
             <input
               name="usrEmail"
               value={searchKeyword.usrEmail}
@@ -167,7 +211,9 @@ const UserList = () => {
       <section>
         <div>
           <div className="user-list-section">
-            <select defaultValue={10}>
+            <select
+              value={pagination.pageSize}
+              onChange={onPageSizeChangeHandler}>
               <option value="10">10개씩 보기</option>
               <option value="30">30개씩 보기</option>
               <option value="50">50개씩 보기</option>
@@ -176,11 +222,19 @@ const UserList = () => {
           </div>
 
           <div>
-            <button type="button" disabled>
+            <button
+              type="button"
+              disabled={!pagination.hasPrevPage}
+              onClick={() => {
+                onPageChangeHandler(pagination.currentPage - 1);
+              }}>
               이전
             </button>
-            <span>1</span>
-            <button type="button" disabled>
+            <span>{pagination.currentPage}</span>
+            <button
+              type="button"
+              disabled={!pagination.hasNextPage}
+              onClick={() => onPageChangeHandler(pagination.currentPage + 1)}>
               다음
             </button>
           </div>
@@ -197,13 +251,13 @@ const UserList = () => {
                   />
                 </th>
                 <th>순번</th>
-                <th>회원 아이디</th>
+                <th>아이디</th>
                 <th>회사명</th>
                 <th>회원명</th>
-                <th>회원 이메일</th>
+                <th>이메일</th>
                 <th>등록일</th>
-                <th>마지막 수정일</th>
                 <th>등록자</th>
+                <th>마지막 수정일</th>
                 <th>마지막 수정자</th>
                 {/* TODO: css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
                 <th>계정 상태</th>
@@ -235,14 +289,14 @@ const UserList = () => {
                         disabled={user.usrStatus === "INACTIVE"}
                       />
                     </td>
-                    <td>{index + 1}</td>
+                    <td>{pagination.startRow + index + 1}</td>
                     <td>{user.usrId}</td>
                     <td>{user.usrCompanyName}</td>
                     <td>{user.usrName}</td>
                     <td>{user.usrEmail}</td>
                     <td>{user.usrRegistDate}</td>
-                    <td>{user.usrModifyDate || "-"}</td>
                     <td>-</td>
+                    <td>{user.usrModifyDate || "-"}</td>
                     <td>-</td>
                     {/* TODO: css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
                     <td>{user.usrStatus}</td>

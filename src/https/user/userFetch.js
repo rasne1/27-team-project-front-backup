@@ -11,7 +11,10 @@ export const userFetch = async (searchKeyword) => {
   } catch (e) {
     return {
       errors: "사용자 목록을 불러오지 못했습니다.",
-      body: [],
+      body: {
+        users: [],
+        pagination: { currentPage: 1, pageSize: 10, totalCount: 0 },
+      },
     };
   }
 };
