@@ -4,7 +4,7 @@ import { InquirySearch } from "../InquirySearch";
 import { InquiryTable } from "../InquiryTable";
 
 const InquiryAdminPage = () => {
-  const [inquiryList, setInquiryList] = useState([
+  const [inquiryList] = useState([
     {
       id: 1,
       categoryName: "계정 관련",
