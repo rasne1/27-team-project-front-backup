@@ -1,35 +1,19 @@
-import { useState } from "react";
-import "../../template/css/faq.css";
+import { useEffect, useState } from "react";
+import "../../faq/css/faq.css";
 import { FaqSidebar } from "../FaqSidebar";
 import { FaqSearch } from "../FaqSearch";
 import { FaqList } from "../FaqList";
+import { useDispatch } from "react-redux";
+import { faqThunks } from "../../../toolkit/slices/faqSlice";
 
 const FaqUserPage = () => {
   const [selectCategory, setSelectCategory] = useState(1);
 
-  const [faqList] = useState([
-    {
-      id: 1,
-      envId: 1,
-      question: "비밀번호 변경방법",
-      answer: "담당자에게 문의하세요",
-      display: "Y",
-    },
-    {
-      id: 2,
-      envId: 2,
-      question: "설문 방법",
-      answer: "담당자에게 문의하세요",
-      display: "Y",
-    },
-    {
-      id: 3,
-      envId: 3,
-      question: "교육 방법",
-      answer: "담당자에게 문의하세요",
-      display: "Y",
-    },
-  ]);
+  const dispatcher = useDispatch();
+
+  useEffect(() => {
+    dispatcher(faqThunks.refresh(selectCategory));
+  }, [selectCategory]);
 
   return (
     <div className="faq-user-page">
@@ -41,7 +25,7 @@ const FaqUserPage = () => {
       <div className="faq-main">
         <FaqSearch />
 
-        <FaqList faqList={faqList} selectCategory={selectCategory} />
+        <FaqList />
       </div>
     </div>
   );

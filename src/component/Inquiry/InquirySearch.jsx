@@ -1,7 +1,7 @@
 import { useSelector } from "react-redux";
 
 export const InquirySearch = () => {
-  const categoryList = useSelector((state) => state.category.categoryList);
+  const categoryList = useSelector((store) => store.faq.categoryList);
 
   return (
     <div className="inquiry-search-box">

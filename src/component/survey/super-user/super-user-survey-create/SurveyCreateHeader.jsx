@@ -51,13 +51,18 @@ const SurveyCreateHeader = ({ surveyInfo, onSurveyInfoChange }) => {
       <div className="header-divider" />
 
       <div className="header-field">
-        <span className="field-label">예상 완료 시간</span>
-        <input
-          className="field-input date-input"
-          type="time"
-          value={expectedTime}
-          onChange={(e) => onSurveyInfoChange("expectedDate", e.target.value)}
-        />
+        <span className="field-label">예상 완료 시간(분)</span>
+        <div className="duration-input-group">
+          <input
+            className="field-input duration-input"
+            type="number"
+            min="1"
+            step="1"
+            placeholder="예: 50"
+            value={expectedTime}
+            onChange={(e) => onSurveyInfoChange("expectedDate", e.target.value)}
+          />
+        </div>
       </div>
     </div>
   );
