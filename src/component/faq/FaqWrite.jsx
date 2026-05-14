@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
+import { useDispatch } from "react-redux";
+import { faqThunks } from "../../toolkit/slices/faqSlice";
 
 export const FaqWrite = ({
   selectCategory,
-  addFaq,
   setEditFaq,
   editFaq,
-  updateFaq,
   isOpen,
   setIsOpen,
 }) => {
@@ -13,11 +13,13 @@ export const FaqWrite = ({
 
   const answerRef = useRef();
 
+  const dispatcher = useDispatch();
+
   useEffect(() => {
     if (editFaq) {
-      questionRef.current.value = editFaq.question;
+      questionRef.current.value = editFaq.fqQuestion;
 
-      answerRef.current.value = editFaq.answer;
+      answerRef.current.value = editFaq.fqAnswer;
     }
   }, [editFaq]);
 
@@ -26,16 +28,10 @@ export const FaqWrite = ({
 
     const answer = answerRef.current.value;
 
-    const faqData = {
-      id: editFaq ? editFaq.id : Date.now(),
-      envId: selectCategory,
-      question,
-      answer,
-      display: editFaq ? editFaq.display : "N",
-    };
-
     if (editFaq) {
-      updateFaq(faqData);
+      dispatcher(
+        faqThunks.updateFaq(editFaq.fqId, selectCategory, question, answer),
+      );
 
       setEditFaq(null);
 
@@ -45,7 +41,7 @@ export const FaqWrite = ({
 
       setIsOpen(false);
     } else {
-      addFaq(faqData);
+      dispatcher(faqThunks.addFaq(selectCategory, question, answer));
 
       questionRef.current.value = "";
 
