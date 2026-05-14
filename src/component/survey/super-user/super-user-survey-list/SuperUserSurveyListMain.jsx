@@ -3,7 +3,7 @@ import Pagination from "./Pagination.jsx";
 import TableArea from "./TableArea.jsx";
 import TopArea from "./TopArea.jsx";
 
-const Main = () => {
+const SuperUserSurveyListMain = () => {
   return (
     <div className="wrapper">
       <TopArea />
@@ -13,4 +13,4 @@ const Main = () => {
   );
 };
 
-export default Main;
+export default SuperUserSurveyListMain;
