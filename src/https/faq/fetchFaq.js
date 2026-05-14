@@ -68,3 +68,15 @@ export const fetchDeleteFaq = async (fqId) => {
 export const fetchCategoryList = async () => {
   const fetchResult = await fetch();
 };
+
+export const fetchQuestionsList = async () => {
+  const fetchResult = await fetch(
+    `http://192.168.211.23:8080/api/admin/questions`,
+  );
+  try {
+    const faqResult = await fetchResult.json();
+    return faqResult;
+  } catch (e) {
+    return { error: "서비스 중지" };
+  }
+};
