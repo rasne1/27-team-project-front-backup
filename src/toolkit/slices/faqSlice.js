@@ -6,7 +6,7 @@ import {
   fetchFaqByCategoryId,
   fetchRegisterFaq,
   fetchUpdateFaq,
-} from "../../http/faq/fetchFaq";
+} from "../../https/faq/fetchFaq";
 
 export const faqSlice = createSlice({
   name: "faqSlice",
