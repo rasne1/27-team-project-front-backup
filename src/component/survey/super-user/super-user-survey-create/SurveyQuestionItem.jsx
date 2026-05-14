@@ -39,18 +39,8 @@ const ScaleOptions = ({ question, onScaleCountChange, onScaleLabelChange }) => {
   );
 };
 
-const InputOptions = ({ question, onQuestionChange }) => {
-  const { id, answerText } = question;
-
-  return (
-    <div className="question-sub">
-      <input
-        className="answer-textarea"
-        value={answerText}
-        onChange={(e) => onQuestionChange(id, "answerText", e.target.value)}
-      />
-    </div>
-  );
+const InputOptions = () => {
+  return <div className="question-sub"></div>;
 };
 
 const SelectOptions = ({
