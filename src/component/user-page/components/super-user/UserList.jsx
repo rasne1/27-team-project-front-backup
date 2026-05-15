@@ -166,7 +166,6 @@ const UserList = () => {
   };
 
   const maskEmail = (email) => {
-    // TODO: split by '@'
     return email.replace(
       /(...)(.*)(@.*)/,
       "$1" + "*".repeat(email.split("@")[0].length - 2) + "$3",
