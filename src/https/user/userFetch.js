@@ -1,4 +1,3 @@
-
 export const userRegistFetch = async (
   usrId,
   usrEmail,
@@ -30,8 +29,9 @@ export const userRegistFetch = async (
   } catch (error) {
     return {
       error,
-    }
-  }}
+    };
+  }
+};
 
 export const userFetch = async (searchKeyword) => {
   try {
@@ -89,7 +89,6 @@ export const userFetchDelete = async (usrPkId, usrDelReason) => {
     return {
       result: false,
       error: "사용자 삭제에 실패했습니다.",
-
     };
-  }}
-
+  }
+};

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { surveyThunks } from "../../../../toolkit/slices/surveySlice";
@@ -12,13 +12,21 @@ const TableArea = () => {
   });
   const storeDispatcher = useDispatch();
 
-  useEffect(() => {
-    storeDispatcher(surveyThunks.refresh(), [storeDispatcher]);
-  });
-
-  const getValue = (value) => {
-    value || "-";
+  const showStatus = (status) => {
+    if (status === "1") {
+      return "작성중";
+    }
+    if (status === "2") {
+      return "진행중";
+    }
+    if (status === "3") {
+      return "완료";
+    }
   };
+
+  useEffect(() => {
+    storeDispatcher(surveyThunks.refresh());
+  }, [storeDispatcher]);
 
   return (
     <div className="table-area">
@@ -59,34 +67,35 @@ const TableArea = () => {
               </td>
             </tr>
           ) : (
-            surveys.map((survey, index) => {
-              <>
-                <tr key={survey.svId} onClick={navigate.bind(this, ``)}>
+            surveys.map((survey, index) => (
+              <Fragment key={survey.svId}>
+                <tr onClick={navigate.bind(this, ``)}>
                   <td rowSpan={2}>{index + 1}</td>
                   <td rowSpan={2}>{survey.svTitle}</td>
-                  <td rowSpan={2}>설문 문항수</td>
+                  <td rowSpan={2}>-</td>
                   <td rowSpan={2}>{survey.svExpectedCompletionTime}</td>
-                  <td rowSpan={2}>{survey.svStatus}</td>
-                  <td colSpan={2}>참여율(%)</td>
-                  <td colSpan={2}>survey.svEndDate - survey.svStartDate</td>
-                  <td rowSpan={2}>상태 변경</td>
-                  <td rowSpan={2}>설문 복사</td>
-                  <td rowSpan={2}>보고서 미리보기</td>
-                  <td rowSpan={2}>답변 보기</td>
-                  <td colSpan={2}>등록</td>
-                  <td colSpan={2}>수정</td>
+                  <td rowSpan={2}>{showStatus(survey.svStatus)}</td>
+                  <td colSpan={2}>참여자 수/survey.svTrgtCount</td>
+                  <td colSpan={2}>
+                    {survey.svEndDate} ~ {survey.svStartDate}
+                  </td>
+                  <td rowSpan={2}>-</td>
+                  <td rowSpan={2}>-</td>
+                  <td rowSpan={2}>-</td>
+                  <td rowSpan={2}>-</td>
+                  <td rowSpan={2}>{survey.svCrdtDate}</td>
+                  <td rowSpan={2}>{survey.creatorId}</td>
+                  <td rowSpan={2}>{survey.svMdfyDate}</td>
+                  <td rowSpan={2}>{survey.editorId}</td>
                 </tr>
                 <tr>
-                  <td colSpan={2}>참여자 수/survey.svTrgtCount</td>
+                  <td>{survey.svTrgtCount}</td>
+                  <td>-</td>
                   <td>{survey.svStartDate}</td>
                   <td>{survey.svEndDate}</td>
-                  <td>{survey.svCrdtDate}</td>
-                  <td>{survey.creatorId}</td>
-                  <td>{survey.svMdfyDate}</td>
-                  <td>{survey.editorId}</td>
                 </tr>
-              </>;
-            })
+              </Fragment>
+            ))
           )}
         </tbody>
       </table>

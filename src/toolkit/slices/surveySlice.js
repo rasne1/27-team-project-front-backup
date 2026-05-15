@@ -10,7 +10,7 @@ export const surveySlice = createSlice({
   reducers: {
     setSurveys: (state, action) => {
       const payload = action.payload ?? {};
-      state.user = Array.isArray(payload.surveys) ? payload.surveys : [];
+      state.surveys = Array.isArray(payload.surveys) ? payload.surveys : [];
       state.pagination = { ...state.pagination, ...(payload.pagination ?? {}) };
     },
   },
