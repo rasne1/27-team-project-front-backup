@@ -14,7 +14,6 @@ import cancelImg from "./image/cancle.png";
 import {useDispatch, useSelector} from "react-redux";
 import {uiActions} from "../../toolkit/slices/uiSlice.js";
 import {Link} from "react-router-dom";
-import {generatePath} from "../../utils/routerUtils.jsx";
 import {loginPageActions} from "../../toolkit/slices/loginPageSlice.js";
 
 export const Header = () => {
@@ -48,11 +47,15 @@ export const Header = () => {
           <Link to="/">
             <img className="logo-img" src={logoImg} alt="logo 이미지" />
           </Link>
-          {topMenu.map((menu) => (
-            <Link key={menu.id} to={`/${generatePath(menu.name)}`}>
-              <div>{menu.name}</div>
-            </Link>
-          ))}
+          {/*{topMenu.map((menu) => (*/}
+          {/*  <Link key={menu.id} to={`/${generatePath(menu.name)}`}>*/}
+          {/*    <div>{menu.name}</div>*/}
+          {/*  </Link>*/}
+          {/*))}*/}
+          {/* TODO Header 여기 아래에 메뉴 등록 */}
+          <Link to="">
+            <div>메뉴</div>
+          </Link>
         </div>
         <div className="user-info">
           {!token ? (
