@@ -9,298 +9,280 @@ body {
   color: #333;
   font-size: 14px;
 }
-span {
-  margin: 0;
+
+/* ── 공통 버튼 ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  transition: opacity 0.15s;
 }
 
 /* ── 페이지 ── */
 .create-page {
-  max-width: 860px;
+  max-width: 800px;
   margin: 40px auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-}
-
-/* ── 상단 헤더 ── */
-.create-header {
-  background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 20px 24px;
-  display: flex;
-  align-items: center;
   gap: 0;
-}
-
-.header-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 0 20px;
-}
-.header-field > .btn {
-  background-color: #4a6cf7;
-  color: #fff;
-}
-
-.header-field:first-child {
-  padding-left: 0;
-}
-
-.header-divider {
-  width: 1px;
-  height: 40px;
-  background: #ddd;
-}
-
-.field-label {
-  font-size: 12px;
-  color: #888;
-  font-weight: 500;
-}
-
-.field-input {
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  padding: 6px 10px;
-  font-size: 13px;
-  color: #333;
-}
-
-.field-select {
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  padding: 6px 10px;
-  font-size: 13px;
-  color: #333;
+  border: 1px solid #ddd;
   background: #fff;
 }
 
-.date-range {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.create-title {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 16px;
+  border-bottom: 1px solid #ddd;
 }
 
-.date-input {
-  width: 130px;
+/* ── 설문 정보 ── */
+.create-info {
+  border-bottom: 1px solid #ddd;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #eee;
+}
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-input {
+  flex: 1;
+  border: none;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-family: inherit;
+  color: #333;
+  outline: none;
+}
+.info-input::placeholder {
+  color: #aaa;
+}
+
+.info-textarea {
+  flex: 1;
+  border: none;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-family: inherit;
+  color: #333;
+  outline: none;
+  resize: none;
+  min-height: 100px;
+}
+.info-textarea::placeholder {
+  color: #aaa;
 }
 
 .date-separator {
+  padding: 0 6px;
   color: #888;
-  font-size: 13px;
+}
+.date-input {
+  width: 140px;
+  flex: none;
 }
 
-/* ── 문항 구성 영역 ── */
-.question-section {
-  background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 20px 24px;
+/* ── 분야 목록 ── */
+.field-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
-.question-section-header {
+/* ── 개별 분야 ── */
+.field-item {
+  border-bottom: 1px solid #ddd;
+  padding: 16px;
+}
+
+.field-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
-.section-title {
+.field-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.field-number {
   font-size: 14px;
   font-weight: 600;
 }
 
+.field-name-input {
+  flex: 1;
+  border: none;
+  border-bottom: 1px solid #ccc;
+  padding: 6px 4px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+}
+.field-name-input:focus {
+  border-bottom-color: #4a6cf7;
+}
+.field-name-input::placeholder {
+  color: #aaa;
+}
+
+/* ── 설문 목록 ── */
 .question-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  margin-bottom: 4px;
 }
 
-/* ── 문항 카드 ── */
+/* ── 개별 설문 ── */
 .question-item {
-  display: flex;
-  gap: 0;
-  border: 1px solid #ddd;
+  border: 1px solid #eee;
   border-radius: 6px;
-  overflow: hidden;
-}
-
-.question-num {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 56px;
-  background: #4a6cf7;
-  font-size: 13px;
-  font-weight: 700;
-  color: #fff;
-}
-
-.question-body {
-  flex: 1;
-  padding: 12px 14px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  background: #fafafa;
 }
 
-.question-top {
+.question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.question-title-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex: 1;
 }
 
-.type-select {
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  padding: 5px 8px;
-  font-size: 12px;
-  background: #fff;
-  flex-shrink: 0;
+.question-number {
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .question-text-input {
   flex: 1;
   border: none;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #ccc;
   padding: 5px 4px;
   font-size: 13px;
-  color: #333;
-}
-
-.question-text-input:focus {
+  font-family: inherit;
   outline: none;
+  background: transparent;
+}
+.question-text-input:focus {
   border-bottom-color: #4a6cf7;
 }
-
-.question-actions {
-  display: flex;
-  gap: 6px;
-  flex-shrink: 0;
+.question-text-input::placeholder {
+  color: #aaa;
 }
 
-/* ── 유형별 서브 옵션 ── */
-.question-sub {
+.question-options-row {
   display: flex;
-  align-items: flex-start;
   gap: 16px;
   flex-wrap: wrap;
 }
-.answer-textarea {
-  width: 80%;
-  height: 100px;
-}
 
+/* ── 서브 옵션 ── */
+.question-sub {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
 .sub-field {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 6px;
 }
-
 .sub-label {
-  font-size: 11px;
-  color: #888;
+  font-size: 12px;
+  color: #666;
+  white-space: nowrap;
 }
 
 .sub-select {
   border: 1px solid #ccc;
   border-radius: 4px;
-  padding: 5px 8px;
+  padding: 4px 8px;
   font-size: 12px;
+  font-family: inherit;
   background: #fff;
 }
 
 .sub-input {
   border: 1px solid #ccc;
   border-radius: 4px;
-  padding: 5px 8px;
+  padding: 4px 8px;
   font-size: 12px;
-  color: #333;
-  flex-direction: row;
+  font-family: inherit;
 }
 
-.scale-name-input {
-  width: 220px;
+.scale-labels-field {
+  flex: 1;
+}
+.scale-labels-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.scale-label-input {
+  width: 90px;
+  text-align: center;
 }
 
-.options-row {
+.options-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.option-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
 }
-
 .option-input {
-  width: 90px;
-  margin: 0 0 10px 10px;
+  width: 180px;
 }
 
-/* ── 하단 버튼 ── */
+.answer-textarea {
+  width: 100%;
+  min-height: 72px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  resize: vertical;
+}
+.answer-textarea:focus {
+  outline: none;
+  border-color: #4a6cf7;
+}
+
+/* ── 하단 ── */
 .create-footer {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
-}
-
-/* ── 공통 버튼 ── */
-.btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 7px 16px;
-  border-radius: 5px;
-  font-size: 13px;
-  font-weight: 500;
-  border: 1px solid;
-}
-.btn-add {
-  background: #eef2ff;
-  color: #4a6cf7;
-  border-color: #4a6cf7;
-}
-
-.btn-edit {
-  background: #fff;
-  color: #555;
-  border-color: #ccc;
-}
-
-.btn-delete {
-  background: #fff;
-  color: #e53e3e;
-  border-color: #e53e3e;
-}
-
-.btn-option-add {
-  background: #fff;
-  color: #4a6cf7;
-  border-color: #4a6cf7;
-  font-size: 12px;
-  padding: 5px 10px;
-}
-.btn-option-delete {
-  background-color: #e53e3e;
-  border: none;
-  color: #fff;
-  font-size: 16px;
-  margin: 10px;
-  padding: 0 5px;
-}
-
-.btn-cancel {
-  background: #fff;
-  color: #555;
-  border-color: #ccc;
-  padding: 9px 28px;
-}
-
-.btn-save {
-  background: #4a6cf7;
-  color: #fff;
-  padding: 9px 28px;
-}
-.btn:hover {
-  opacity: 0.85;
+  padding: 12px 16px;
+  border-top: 1px solid #ddd;
 }
