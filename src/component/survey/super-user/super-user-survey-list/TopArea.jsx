@@ -1,12 +1,9 @@
-import { useDispatch } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
-import { surveyThunks } from "../../../../toolkit/slices/surveySlice";
 import { useState } from "react";
 
 const TopArea = ({ onSearch }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const dispatch = useDispatch();
   const [searchKeyword, setSearchKeyword] = useState({
     searchKeyword: "",
     svStatus: "",
@@ -23,12 +20,10 @@ const TopArea = ({ onSearch }) => {
 
   const onSearchSubmitHandler = (e) => {
     e.preventDefault();
-    dispatch(
-      onSearch({
-        ...searchKeyword,
-        searchKeyword: searchKeyword.searchKeyword.trim(),
-      }),
-    );
+    onSearch({
+      ...searchKeyword,
+      searchKeyword: searchKeyword.searchKeyword.trim(),
+    });
   };
 
   const onSearchChangeHandler = (e) => {
@@ -55,6 +50,7 @@ const TopArea = ({ onSearch }) => {
         <input
           type="text"
           placeholder="설문명 검색"
+          name="searchKeyword"
           value={searchKeyword.searchKeyword}
           onChange={onSearchChangeHandler}
         />

@@ -5,11 +5,7 @@ import { surveyThunks } from "../../../../toolkit/slices/surveySlice";
 
 const TableArea = () => {
   const navigate = useNavigate();
-
   const surveys = useSelector((store) => store.survey.surveys);
-  const pagination = useSelector((store) => {
-    store.survey.pagination;
-  });
   const storeDispatcher = useDispatch();
 
   const showStatus = (status) => {
