@@ -1,72 +1,68 @@
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import { faqThunks } from "../../toolkit/slices/faqSlice";
 
-export const InquiryTable = ({ inquiryList }) => {
-  const getWaitDays = (registerDate, answerDate, status) => {
-    const startDate = new Date(registerDate);
+export const InquiryTable = () => {
+  const dispatcher = useDispatch();
+  useEffect(() => {
+    dispatcher(faqThunks.questionsList());
+  }, []);
 
-    const endDate = status === "WAIT" ? new Date() : new Date(answerDate);
-
-    const diffTime = endDate.getTime() - startDate.getTime();
-
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-
-    return diffDays;
-  };
+  const { qnaList } = useSelector((store) => store.faq);
+  console.log(qnaList);
 
   return (
-    <table className="inquiry-table">
-      <thead>
-        <tr>
-          <th>순번</th>
-          <th>문의 유형</th>
-          <th>답변 상태</th>
-          <th>답변 등록 일시</th>
-          <th>답변 등록 대기일</th>
-          <th>회사</th>
-          <th>문의자</th>
-          <th>문의 등록 일시</th>
-          <th>답변 등록자</th>
-          <th>문의 제목</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        {inquiryList.map((inquiry, number) => (
-          <tr
-            key={inquiry.id}
-            className={inquiry.status === "WAIT" ? "wait-row" : ""}
-          >
-            <td>{number + 1}</td>
-
-            <td>{inquiry.categoryName}</td>
-
-            <td>{inquiry.status === "WAIT" ? "답변 대기" : "답변 완료"}</td>
-
-            <td>{inquiry.answerDate}</td>
-
-            <td>
-              {getWaitDays(
-                inquiry.registerDate,
-                inquiry.answerDate,
-                inquiry.status,
-              )}
-              일
-            </td>
-
-            <td>{inquiry.company}</td>
-
-            <td>{inquiry.writer}</td>
-
-            <td>{inquiry.registerDate}</td>
-
-            <td>{inquiry.answerWriter}</td>
-
-            <td className="inquiry-title">
-              <Link to={`/admin/inquiry/${inquiry.id}`}>{inquiry.title}</Link>
-            </td>
+    <>
+      <table className="inquiry-table">
+        <thead>
+          <tr>
+            <th>순번</th>
+            <th>문의 유형</th>
+            <th>답변 상태</th>
+            <th>답변 등록 일시</th>
+            <th>답변 등록 대기일</th>
+            <th>회사</th>
+            <th>문의자</th>
+            <th>문의 등록 일시</th>
+            <th>답변 등록자</th>
+            <th>문의 제목</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+
+        <tbody>
+          {qnaList.map((inquiry, number) => (
+            <tr
+              key={inquiry.qnaId}
+              className={inquiry.qnaState === "N" ? "wait-row" : ""}
+            >
+              <td>{number + 1}</td>
+
+              <td>{inquiry.qnaEnvName}</td>
+
+              <td>{inquiry.qnaState === "N" ? "답변 대기" : "답변 완료"}</td>
+
+              <td>{inquiry.qnaUpdateDate}</td>
+
+              <td>{inquiry.answer}일</td>
+
+              <td>{inquiry.qnaCompany}</td>
+
+              <td>{inquiry.usrId}</td>
+
+              <td>{inquiry.qnaCreateDate}</td>
+
+              <td>{inquiry.qnaManagerName}</td>
+
+              <td className="inquiry-title">
+                <Link to={`/admin/inquiry/${inquiry.qnaId}`}>
+                  {inquiry.qnaName}
+                </Link>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
   );
 };

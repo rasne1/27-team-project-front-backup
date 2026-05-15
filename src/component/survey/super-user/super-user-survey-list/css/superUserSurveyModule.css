@@ -1,0 +1,181 @@
+.wrapper {
+  width: 100%;
+  min-height: 100vh;
+  padding: 1.25rem 0.75rem;
+  box-sizing: border-box;
+  background-color: #fff;
+  font-family: Arial, sans-serif;
+  color: #222;
+}
+
+/* 상단 전체 영역 */
+.top-area {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+}
+
+/* 검색 영역 */
+.search-area {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-top: 3.125rem;
+}
+
+.filter-group,
+.date-group {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.filter-group label,
+.date-group label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* 상태 select */
+.filter-group select {
+  width: 5.5rem;
+  height: 2.125rem;
+  padding: 0 0.875rem;
+  border: 0.0625rem solid #d0d0d0;
+  border-radius: 0.5rem;
+  background-color: #fff;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+/* 설문명 검색 */
+.search-area input[type="text"] {
+  width: 14.5rem;
+  height: 2.125rem;
+  padding: 0 1rem;
+  border: 0.0625rem solid #d0d0d0;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  box-sizing: border-box;
+}
+
+.search-area input[type="text"]::placeholder {
+  color: #aaa;
+}
+
+/* 날짜 */
+.date-group input[type="date"] {
+  width: 9.375rem;
+  height: 2.125rem;
+  padding: 0 0.75rem;
+  border: 0.0625rem solid #d0d0d0;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  color: #777;
+  box-sizing: border-box;
+}
+
+.date-group span {
+  font-size: 0.875rem;
+  color: #333;
+}
+
+/* 버튼 영역 */
+.button-area {
+  display: flex;
+  gap: 0.875rem;
+  margin-right: 2.375rem;
+}
+
+.button-area button {
+  height: 2.25rem;
+  padding: 0 1.375rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+/* 새 설문 등록 버튼 */
+.register-button {
+  border: 0.0625rem solid #3f35f4;
+  background-color: #3f35f4;
+  color: #fff;
+}
+
+/* 엑셀 다운로드 버튼 */
+.excel-button {
+  border: 0.0625rem solid #5bcf75;
+  background-color: #fff;
+  color: #18a944;
+}
+
+/* 테이블 영역 */
+.table-area {
+  width: 100%;
+  height: 31.75rem;
+  border: 0.0625rem solid #cfcfcf;
+  box-sizing: border-box;
+}
+
+/* 테이블 */
+.table-area table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* 테이블 헤더 */
+.table-area thead {
+  background-color: #eeeeee;
+}
+
+.table-area th {
+  height: 2.625rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: center;
+  color: #222;
+}
+
+/* 테이블 바디 */
+.table-area td {
+  height: 2.625rem;
+  font-size: 0.8125rem;
+  text-align: center;
+  border-top: 0.0625rem solid #eee;
+}
+
+/* 데이터 없을 때 */
+.empty-row {
+  height: 26.25rem !important;
+  color: #777;
+  font-size: 0.875rem;
+}
+
+/* 페이지네이션 */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.875rem;
+  margin-top: 0.875rem;
+}
+
+.pagination button {
+  border: none;
+  background: none;
+  font-size: 0.8125rem;
+  color: #222;
+  cursor: pointer;
+  padding: 0.25rem;
+}
+
+.pagination button.active {
+  color: red;
+}
+
+.pagination span {
+  font-size: 0.8125rem;
+  color: #222;
+}
