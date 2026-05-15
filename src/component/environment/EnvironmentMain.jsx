@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 
 import EnvironmentParent from "./EnvironmentParent.jsx";
-
 import EnvironmentChild from "./EnvironmentChild.jsx";
-
 import EnvironmentAddChild from "./EnvironmentAddchild.jsx";
+
+import styles from "./css/Environment.module.css";
 
 import {
   fetchGroupList,
@@ -115,33 +115,35 @@ export default function EnvironmentMain() {
     parentList.find((item) => item.envId === selectedParent)?.envName || "";
 
   return (
-    <div className="environment-wrap">
-      <EnvironmentParent
-        parentList={parentList}
-        selectedParent={selectedParent}
-        setSelectedParent={setSelectedParent}
-        addParent={addParent}
-        deleteParent={deleteParent}
-        updateParent={updateParent}
-      />
-
-      <div>
-        <EnvironmentAddChild
-          selectedParentName={selectedParentName}
+    <div className={styles.wrapper}>
+      <div className={styles.contentArea}>
+        <EnvironmentParent
+          parentList={parentList}
           selectedParent={selectedParent}
-          addChild={addChild}
-          childList={childList}
-          setSelectedChild={setSelectedChild}
+          setSelectedParent={setSelectedParent}
+          addParent={addParent}
+          deleteParent={deleteParent}
+          updateParent={updateParent}
         />
 
-        <EnvironmentChild
-          selectedParentName={selectedParentName}
-          childList={childList}
-          selectedChild={selectedChild}
-          setSelectedChild={setSelectedChild}
-          deleteChild={deleteChild}
-          updateChild={updateChild}
-        />
+        <div className={styles.rightPanel}>
+          <EnvironmentAddChild
+            selectedParentName={selectedParentName}
+            selectedParent={selectedParent}
+            addChild={addChild}
+            childList={childList}
+            setSelectedChild={setSelectedChild}
+          />
+
+          <EnvironmentChild
+            selectedParentName={selectedParentName}
+            childList={childList}
+            selectedChild={selectedChild}
+            setSelectedChild={setSelectedChild}
+            deleteChild={deleteChild}
+            updateChild={updateChild}
+          />
+        </div>
       </div>
     </div>
   );
