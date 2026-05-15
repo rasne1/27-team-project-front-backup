@@ -1,91 +1,85 @@
-import { useState } from "react";
-
-import "../../template/css/faq.css";
-
+import { useEffect, useState } from "react";
+import "../../faq/css/faq.css";
 import { FaqSearch } from "../FaqSearch";
 import { FaqSidebar } from "../FaqSidebar";
-
 import { FaqWrite } from "../FaqWrite";
-
 import { FaqAdminList } from "../FaqAdminList";
 import { FaqRegisterList } from "../FaqRegisterList";
+import { FaqModal } from "../FaqModal";
+import { useDispatch } from "react-redux";
+import { faqThunks } from "../../../toolkit/slices/faqSlice";
 
 const FaqAdminPage = () => {
   const [selectCategory, setSelectCategory] = useState(1);
 
-  const [faqList, setFaqList] = useState([
-    {
-      id: 1,
-      envId: 1,
-      question: "비밀번호 변경방법",
-      answer: "담당자에게 문의하세요",
-      display: "Y",
-    },
-    {
-      id: 2,
-      envId: 1,
-      question: "로그인 방법",
-      answer: "로그인 후 이용하세요",
-      display: "N",
-    },
-    {
-      id: 3,
-      envId: 2,
-      question: "설문 방법",
-      answer: "설문 페이지에서 가능합니다",
-      display: "Y",
-    },
+  const [editFaq, setEditFaq] = useState(null);
+
+  const [isOpen, setIsOpen] = useState(false);
+
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const [parentEnvId] = useState("0200");
+
+  const dispatcher = useDispatch();
+
+  useEffect(() => {
+    dispatcher(faqThunks.refresh(selectCategory));
+  }, [selectCategory]);
+
+  const [categoryList, setCategoryList] = useState([
+    { id: 1, name: "로그인 관련" },
+    { id: 2, name: "설문 관련" },
+    { id: 3, name: "교육 관련" },
   ]);
 
-  const addFaq = (newFaq) => {
-    setFaqList((prev) => [...prev, newFaq]);
-  };
-
-  const onRegisterClickHandler = (id) => {
-    setFaqList((prev) =>
-      prev.map((faq) =>
-        faq.id === id
-          ? { ...faq, display: faq.display === "Y" ? "N" : "Y" }
-          : faq,
-      ),
-    );
-    console.log(faqList);
+  const addCategory = (newCategory) => {
+    setCategoryList((prev) => [...prev, newCategory]);
   };
 
   return (
     <div className="faq-admin-page">
       {/* 왼쪽 */}
       <div className="faq-admin-left">
+        <FaqSidebar
+          selectCategory={selectCategory}
+          setSelectCategory={setSelectCategory}
+          isAdmin={true}
+          categoryList={categoryList}
+          openModal={() => setModalOpen(true)}
+        />
+
+        {modalOpen && (
+          <FaqModal
+            parentEnvId={parentEnvId}
+            addCategory={addCategory}
+            categoryList={categoryList}
+            closeModal={() => setModalOpen(false)}
+          />
+        )}
+      </div>
+
+      <div className="faq-admin-right">
         <FaqSearch />
-        <FaqWrite selectCategory={selectCategory} addFaq={addFaq} />
+        <FaqWrite
+          selectCategory={selectCategory}
+          editFaq={editFaq}
+          setEditFaq={setEditFaq}
+          isOpen={isOpen}
+          setIsOpen={setIsOpen}
+        />
         <div className="faq-admin-list">
           <div>FAQ 목록들</div>
           <FaqAdminList
-            faqList={faqList}
-            setFaqList={setFaqList}
             selectCategory={selectCategory}
-            RegisterClickHandler={onRegisterClickHandler}
+            setEditFaq={setEditFaq}
+            setIsOpen={setIsOpen}
           />
         </div>
-      </div>
-
-      {/* 오른쪽 */}
-      <div className="faq-admin-right">
-        <div className="faq-sidebar">
-          <FaqSidebar
-            selectCategory={selectCategory}
-            setSelectCategory={setSelectCategory}
-          />
-        </div>
-        <div className="faq-admin-register">
+        {/*<div className="faq-admin-register">
           <div>등록된 FAQ 목록</div>
 
-          <FaqRegisterList
-            faqList={faqList}
-            selectCategory={selectCategory}
-            RegisterClickHandler={onRegisterClickHandler}
-          />
-        </div>
+          <FaqRegisterList selectCategory={selectCategory} />
+        </div>오른쪽 */}
       </div>
     </div>
   );
