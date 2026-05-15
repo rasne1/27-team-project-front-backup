@@ -5,6 +5,7 @@ import { uiSlice } from "./slices/uiSlice.js";
 import { loginPageSlice } from "./slices/loginPageSlice.js";
 import { faqSlice } from "./slices/faqSlice.js";
 import { questionSlice } from "./slices/questionSlice.js";
+import { surveySlice } from "./slices/surveySlice";
 
 const toolkitStore = configureStore({
   reducer: {
@@ -13,6 +14,7 @@ const toolkitStore = configureStore({
     login: loginPageSlice.reducer,
     faq: faqSlice.reducer,
     question: questionSlice.reducer,
+    survey: surveySlice.reducer,
   },
 });
 

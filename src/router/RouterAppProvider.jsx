@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import { generateRoute } from "../utils/routerUtils.jsx";
 import UserList from "../component/user-page/components/super-user/UserList.jsx";
 import UserInfo from "../component/user-page/components/super-user/UserInfo.jsx";
+import SuperUserSurveyListMain from "../component/survey/super-user/super-user-survey-list/SuperUserSurveyListMain";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -25,6 +26,10 @@ export const RouterAppProvider = () => {
             { index: true, element: <UserList /> },
             { path: ":userPkId", element: <UserInfo /> },
           ],
+        },
+        {
+          path: "survey",
+          children: [{ index: true, element: <SuperUserSurveyListMain /> }],
         },
         ...routes,
       ],
