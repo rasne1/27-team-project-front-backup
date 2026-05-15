@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { categoryActions } from "../../toolkit/slices/categorySlice";
+import { faqActions } from "../../toolkit/slices/faqSlice";
 
 export const FaqModal = ({ closeModal, parentEnvId }) => {
   const [envId, setEnvId] = useState("");
@@ -9,7 +9,7 @@ export const FaqModal = ({ closeModal, parentEnvId }) => {
 
   const dispatcher = useDispatch();
 
-  const categoryList = useSelector((store) => store.category.categoryList);
+  const categoryList = useSelector((store) => store.faq.categoryList);
 
   const handleAdd = () => {
     const isDuplicate = categoryList.some(
@@ -27,7 +27,7 @@ export const FaqModal = ({ closeModal, parentEnvId }) => {
       parentEnvId,
     };
 
-    dispatcher(categoryActions.addCategory(newCategory));
+    dispatcher(faqActions.addCategory(newCategory));
 
     closeModal();
   };

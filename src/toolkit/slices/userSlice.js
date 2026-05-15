@@ -1,14 +1,25 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { userFetch } from "../../http/user/userFetch";
+import { userFetch } from "../../https/user/userFetch";
 
 export const userSlice = createSlice({
   name: "userSlice",
   initialState: {
     users: [],
+    pagination: {
+      currentPage: 1,
+      pageSize: 10,
+      totalCount: 0,
+      totalPages: 0,
+      startRow: 0,
+      hasPrevPage: false,
+      hasNextPage: false,
+    },
   },
   reducers: {
     setUsers: (state, action) => {
-      state.users = action.payload;
+      const payload = action.payload ?? {};
+      state.users = Array.isArray(payload.users) ? payload.users : [];
+      state.pagination = { ...state.pagination, ...(payload.pagination ?? {}) };
     },
   },
 });

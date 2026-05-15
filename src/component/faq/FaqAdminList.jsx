@@ -1,15 +1,12 @@
-export const FaqAdminList = ({
-  faqList,
-  RegisterClickHandler,
-  selectCategory,
-  setFaqList,
-  setEditFaq,
-  setIsOpen,
-}) => {
-  const onDeleteHandler = (id) => {
-    setFaqList((prev) => prev.filter((faq) => faq.id !== id));
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { faqThunks } from "../../toolkit/slices/faqSlice";
+
+export const FaqAdminList = ({ selectCategory, setEditFaq, setIsOpen }) => {
+  const onDeleteHandler = async (id) => {
+    await dispatcher(faqThunks.deleteFaq(id, selectCategory));
     setEditFaq((prev) => {
-      if (prev?.id === id) {
+      if (prev?.fqId === id) {
         setIsOpen(false);
         return null;
       }
@@ -18,17 +15,33 @@ export const FaqAdminList = ({
     });
   };
 
+  const dispatcher = useDispatch();
+
+  const { adminFaqList } = useSelector((store) => store.faq);
+
+  useEffect(() => {
+    dispatcher(faqThunks.refreshAdmin(selectCategory));
+  }, [selectCategory]);
+
+  const onRegisterClickHandler = (faqId) => {
+    dispatcher(faqThunks.registerFaq(faqId, selectCategory));
+  };
+
   return (
     <>
-      {faqList
-        .filter((faq) => {
-          return faq.envId === selectCategory;
-        })
-        .map((faq) => (
-          <div className="faq-item" key={faq.id}>
-            {faq.display !== "Y" && (
-              <button onClick={() => RegisterClickHandler(faq.id)}>등록</button>
+      {adminFaqList.map((faq) => {
+        return (
+          <div className="faq-item" key={faq.fqId}>
+            {faq.fqDisplayYn !== "Y" ? (
+              <button onClick={() => onRegisterClickHandler(faq.fqId)}>
+                등록
+              </button>
+            ) : (
+              <button onClick={() => onRegisterClickHandler(faq.fqId)}>
+                등록해제
+              </button>
             )}
+
             <button
               onClick={() => {
                 setEditFaq(faq);
@@ -37,11 +50,14 @@ export const FaqAdminList = ({
             >
               수정
             </button>
-            <button onClick={() => onDeleteHandler(faq.id)}>삭제</button>
-            <div>{faq.question}</div>
-            <div>{faq.answer}</div>
+
+            <button onClick={() => onDeleteHandler(faq.fqId)}>삭제</button>
+
+            <div>{faq.fqQuestion}</div>
+            <div>{faq.fqAnswer}</div>
           </div>
-        ))}
+        );
+      })}
     </>
   );
 };

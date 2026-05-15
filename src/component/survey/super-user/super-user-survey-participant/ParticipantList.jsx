@@ -13,7 +13,7 @@ const ParticipantList = ({ data, startIndex, sort, onSortButtonClick }) => {
           <th>
             회원명
             <button
-              className="sort-btn"
+              className="btn-sort"
               onClick={() => onSortButtonClick("member")}
             >
               {getSortIcon("member")}
@@ -22,7 +22,7 @@ const ParticipantList = ({ data, startIndex, sort, onSortButtonClick }) => {
           <th>
             설문 참여 여부
             <button
-              className="sort-btn"
+              className="btn-sort"
               onClick={() => onSortButtonClick("participated")}
             >
               {getSortIcon("participated")}
@@ -31,7 +31,7 @@ const ParticipantList = ({ data, startIndex, sort, onSortButtonClick }) => {
           <th>
             참여일시
             <button
-              className="sort-btn"
+              className="btn-sort"
               onClick={() => onSortButtonClick("date")}
             >
               {getSortIcon("date")}

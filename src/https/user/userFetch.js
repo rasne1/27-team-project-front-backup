@@ -11,14 +11,19 @@ export const userFetch = async (searchKeyword) => {
   } catch (e) {
     return {
       errors: "사용자 목록을 불러오지 못했습니다.",
-      body: [],
+      body: {
+        users: [],
+        pagination: { currentPage: 1, pageSize: 10, totalCount: 0 },
+      },
     };
   }
 };
 
-export const userFetchInfo = async (usrId) => {
+export const userFetchInfo = async (usrPkId) => {
   try {
-    const fetchResult = await fetch(`http://localhost:8080/api/user/${usrId}`);
+    const fetchResult = await fetch(
+      `http://localhost:8080/api/user/${usrPkId}`,
+    );
     // const fetchResult = await fetch("http://20.41.124.28/api/user/list");
     const user = await fetchResult.json();
 
@@ -27,6 +32,28 @@ export const userFetchInfo = async (usrId) => {
     return {
       errors: "사용자 목록을 불러오지 못했습니다.",
       body: [],
+    };
+  }
+};
+
+export const userFetchDelete = async (usrPkId, usrDelReason) => {
+  try {
+    const fetchResult = await fetch(
+      `http://localhost:8080/api/user/${usrPkId}/delete`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usrDelReason }),
+      },
+    );
+
+    const result = await fetchResult.json();
+
+    return result;
+  } catch (e) {
+    return {
+      result: false,
+      error: "사용자 삭제에 실패했습니다.",
     };
   }
 };

@@ -25,26 +25,29 @@ function ENVAddchild({
       return;
     }
 
-    const isDuplicate = childList.some((item) => item.id === id);
+    const isDuplicate = childList.some((item) => item.envId === id);
 
     if (isDuplicate) {
       alert("이미 사용중인 아이디입니다");
       return;
     }
 
+    const now = new Date().toLocaleString();
+
     const newChild = {
-      id,
-      name,
-      writer: "관리자",
-      regDate: new Date().toLocaleString(),
-      modifier: "-",
-      modDate: "-",
-      parentId: selectedParent,
+      envId: id,
+      envName: name,
+      envParentId: selectedParent,
+      envRequired: 0,
+      envCreateId: "admin",
+      envCreateDate: now,
+      envModifyId: null,
+      envModifyDate: null,
     };
 
     addChild(newChild);
 
-    setSelectedChild("");
+    setSelectedChild(newChild.envId);
 
     setId("");
     setName("");

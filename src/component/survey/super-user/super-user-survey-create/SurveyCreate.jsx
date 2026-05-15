@@ -14,7 +14,7 @@ const defaultInfo = {
 };
 
 const makeQuestion = () => ({
-  // id 값이 같아서 설문 추가 두번 이상하면 에러나서 무작위로 임의로 설정
+  // id 값이 같아서 설문 추가 두번 이상하면 에러나서 무작위로 임의로 설정 + 삭제 하나만되게
   id: Math.random().toString(36).substring(2, 12),
   text: "",
   type: "척도형",
@@ -25,7 +25,8 @@ const makeQuestion = () => ({
 });
 
 const makeField = () => ({
-  id: "",
+  // id 값이 같아서 설문 추가 두번 이상하면 에러나서 무작위로 임의로 설정 + 삭제 하나만되게
+  id: Math.random().toString(36).substring(2, 12),
   name: "",
   questions: [],
 });

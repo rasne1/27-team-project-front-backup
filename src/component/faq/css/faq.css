@@ -40,8 +40,15 @@
 }
 
 .faq-item {
-  padding: 0.5rem;
-  margin-bottom: 0.5rem;
+  padding: 16px;
+
+  margin-bottom: 16px;
+
+  border: 1px solid #d6d6d6;
+
+  border-radius: 12px;
+
+  background-color: white;
 }
 
 /*사용자용 faq page*/
@@ -83,7 +90,7 @@
 }
 
 .faq-admin-left {
-  flex: 1;
+  width: 20%;
 
   background-color: white;
 
@@ -97,9 +104,9 @@
 }
 
 .faq-admin-right {
-  flex: 1;
+  width: 80%;
 
-  display: flex;
+  display: block;
 
   gap: 20px;
 
