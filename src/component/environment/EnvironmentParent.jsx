@@ -29,32 +29,41 @@ function ENVParent({
       return;
     }
 
-    const isDuplicate = parentList.some((item) => item.id === id);
+    const isDuplicate = parentList.some((item) => item.envId === id);
+
     if (isDuplicate) {
       alert("이미 사용중인 아이디입니다. 다른 아이디를 입력하세요");
       return;
     }
 
+    const now = new Date().toLocaleString();
+
     const newParent = {
-      id,
-      name,
+      envId: id,
+      envName: name,
+      envParentId: null,
+      envRequired: 1,
+      envCreateId: "admin",
+      envCreateDate: now,
+      envModifyId: null,
+      envModifyDate: null,
     };
 
     addParent(newParent);
 
-    setSelectedParent("");
+    setSelectedParent(id);
 
     setId("");
     setName("");
   };
 
   const startEdit = (item) => {
-    setEditingId(item.id);
-    setEditName(item.name);
+    setEditingId(item.envId);
+    setEditName(item.envName);
   };
 
-  const saveEdit = (id) => {
-    updateParent(id, editName);
+  const saveEdit = (envId) => {
+    updateParent(envId, editName);
 
     setEditingId(null);
     setEditName("");
@@ -106,32 +115,33 @@ function ENVParent({
           <tbody>
             {parentList.map((item) => (
               <tr
-                key={item.id}
-                className={selectedParent === item.id ? "active-row" : ""}
-                onClick={() => setSelectedParent(item.id)}
+                key={item.envId}
+                className={selectedParent === item.envId ? "active-row" : ""}
+                onClick={() => setSelectedParent(item.envId)}
               >
-                <td>{item.id}</td>
+                <td>{item.envId}</td>
 
                 <td>
-                  {editingId === item.id ? (
+                  {editingId === item.envId ? (
                     <input
                       type="text"
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
                     />
                   ) : (
-                    item.name
+                    item.envName
                   )}
                 </td>
 
                 <td>
                   <div className="icon-group">
-                    {editingId === item.id ? (
+                    {editingId === item.envId ? (
                       <button
                         className="icon-btn"
                         onClick={(e) => {
                           e.stopPropagation();
-                          saveEdit(item.id);
+
+                          saveEdit(item.envId);
                         }}
                       >
                         💾
@@ -141,6 +151,7 @@ function ENVParent({
                         className="icon-btn"
                         onClick={(e) => {
                           e.stopPropagation();
+
                           startEdit(item);
                         }}
                       >
@@ -152,7 +163,8 @@ function ENVParent({
                       className="icon-btn icon-delete"
                       onClick={(e) => {
                         e.stopPropagation();
-                        deleteParent(item.id);
+
+                        deleteParent(item.envId);
                       }}
                     >
                       🗑
