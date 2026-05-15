@@ -5,11 +5,15 @@ import { useNavigate } from "react-router-dom";
 import { userFetchDelete } from "../../../../https/user/userFetch";
 
 const today = new Date().toISOString().slice(0, 10);
+const limitDateSet = new Date();
+limitDateSet.setDate(limitDateSet.getDate() - 30);
+const limitDate = limitDateSet.toISOString().slice(0, 10);
+
 const defaultSearchKeyword = {
   usrId: "",
   usrCompanyName: "",
   usrName: "",
-  startDate: "",
+  startDate: limitDate,
   endDate: today,
   usrEmail: "",
 };
@@ -149,6 +153,25 @@ const UserList = () => {
     setDeleteReason("");
     setShowPopup();
   };
+  const maskName = (name) => {
+    if (!name) {
+      return "-";
+    }
+    if (name.length === 2) {
+      return name[0] + "*";
+    } else if (name.length > 2) {
+      return name[0] + "*".repeat(name.length - 2) + name[name.length - 1];
+    }
+    return name;
+  };
+
+  const maskEmail = (email) => {
+    // TODO: split by '@'
+    return email.replace(
+      /(...)(.*)(@.*)/,
+      "$1" + "*".repeat(email.split("@")[0].length - 2) + "$3",
+    );
+  };
 
   return (
     <>
@@ -186,6 +209,8 @@ const UserList = () => {
                 value={searchKeyword.startDate}
                 onChange={onChangeSearchKeywordHandler}
                 type="date"
+                min={limitDate}
+                max={today}
               />
               <span>-</span>
               <input
@@ -193,6 +218,7 @@ const UserList = () => {
                 value={searchKeyword.endDate}
                 onChange={onChangeSearchKeywordHandler}
                 type="date"
+                max={today}
               />
             </span>
             <span>이메일</span>
@@ -292,8 +318,8 @@ const UserList = () => {
                     <td>{pagination.startRow + index + 1}</td>
                     <td>{user.usrId}</td>
                     <td>{user.usrCompanyName}</td>
-                    <td>{user.usrName}</td>
-                    <td>{user.usrEmail}</td>
+                    <td>{maskName(user.usrName)}</td>
+                    <td>{maskEmail(user.usrEmail)}</td>
                     <td>{user.usrRegistDate}</td>
                     <td>-</td>
                     <td>{user.usrModifyDate || "-"}</td>
