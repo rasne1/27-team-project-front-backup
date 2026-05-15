@@ -70,6 +70,9 @@
   border: 1px solid #ccc;
   min-height: 500px;
 }
+.window {
+  min-height: 70px;
+}
 
 /*관리자용 faq page*/
 

@@ -1,23 +1,20 @@
 import { createSlice } from "@reduxjs/toolkit";
 import {
   fetchAddFaq,
+  fetchCategoryList,
   fetchDeleteFaq,
   fetchFaqAdminList,
   fetchFaqByCategoryId,
   fetchQuestionsList,
   fetchRegisterFaq,
   fetchUpdateFaq,
-} from "../../https/faq/fetchFaq";
+} from "../../https/faq/faqfetch";
 
 export const faqSlice = createSlice({
   name: "faqSlice",
 
   initialState: {
-    categoryList: [
-      { id: 1, name: "로그인 관련" },
-      { id: 2, name: "설문 관련" },
-      { id: 3, name: "교육 관련" },
-    ],
+    categoryList: [],
     faqList: [],
     adminFaqList: [],
     error: null,
@@ -109,8 +106,15 @@ export const faqThunks = {
   questionsList() {
     return async (dispatcher) => {
       const qnaList = await fetchQuestionsList();
-
+      console.log(qnaList);
       dispatcher(faqActions.refreshQna(qnaList));
+    };
+  },
+
+  categoryList() {
+    return async (dispatcher) => {
+      const categoryList = await fetchCategoryList();
+      dispatcher(faqActions.viewCategoryList(categoryList));
     };
   },
 };

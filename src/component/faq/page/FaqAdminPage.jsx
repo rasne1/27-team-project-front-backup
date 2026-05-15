@@ -4,7 +4,6 @@ import { FaqSearch } from "../FaqSearch";
 import { FaqSidebar } from "../FaqSidebar";
 import { FaqWrite } from "../FaqWrite";
 import { FaqAdminList } from "../FaqAdminList";
-import { FaqRegisterList } from "../FaqRegisterList";
 import { FaqModal } from "../FaqModal";
 import { useDispatch } from "react-redux";
 import { faqThunks } from "../../../toolkit/slices/faqSlice";
@@ -44,7 +43,6 @@ const FaqAdminPage = () => {
           selectCategory={selectCategory}
           setSelectCategory={setSelectCategory}
           isAdmin={true}
-          categoryList={categoryList}
           openModal={() => setModalOpen(true)}
         />
 
@@ -75,11 +73,6 @@ const FaqAdminPage = () => {
             setIsOpen={setIsOpen}
           />
         </div>
-        {/*<div className="faq-admin-register">
-          <div>등록된 FAQ 목록</div>
-
-          <FaqRegisterList selectCategory={selectCategory} />
-        </div>오른쪽 */}
       </div>
     </div>
   );

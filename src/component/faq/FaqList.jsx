@@ -17,10 +17,11 @@ export const FaqList = () => {
           <div className="faq-question" onClick={() => toggleFaq(faq.fqId)}>
             {faq.fqQuestion}
           </div>
-
-          {openId === faq.fqId && (
-            <div className="faq-answer">{faq.fqAnswer}</div>
-          )}
+          <div className="window">
+            {openId === faq.fqId && (
+              <div className="faq-answer">{faq.fqAnswer}</div>
+            )}
+          </div>
         </div>
       ))}
     </>

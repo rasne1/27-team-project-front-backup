@@ -4,7 +4,9 @@ import { faqThunks } from "../../toolkit/slices/faqSlice";
 
 export const FaqAdminList = ({ selectCategory, setEditFaq, setIsOpen }) => {
   const onDeleteHandler = async (id) => {
-    await dispatcher(faqThunks.deleteFaq(id, selectCategory));
+    if (confirm("삭제하시겠습니까?")) {
+      await dispatcher(faqThunks.deleteFaq(id, selectCategory));
+    }
     setEditFaq((prev) => {
       if (prev?.fqId === id) {
         setIsOpen(false);
@@ -23,8 +25,14 @@ export const FaqAdminList = ({ selectCategory, setEditFaq, setIsOpen }) => {
     dispatcher(faqThunks.refreshAdmin(selectCategory));
   }, [selectCategory]);
 
-  const onRegisterClickHandler = (faqId) => {
-    dispatcher(faqThunks.registerFaq(faqId, selectCategory));
+  const onRegisterClickHandler = (faqId, fqDisplayYn) => {
+    if (
+      fqDisplayYn == "N"
+        ? confirm("등록하시겠습니까?")
+        : confirm("등록해제 하시겠습니까?")
+    ) {
+      dispatcher(faqThunks.registerFaq(faqId, selectCategory));
+    }
   };
 
   return (
@@ -33,11 +41,19 @@ export const FaqAdminList = ({ selectCategory, setEditFaq, setIsOpen }) => {
         return (
           <div className="faq-item" key={faq.fqId}>
             {faq.fqDisplayYn !== "Y" ? (
-              <button onClick={() => onRegisterClickHandler(faq.fqId)}>
+              <button
+                onClick={() =>
+                  onRegisterClickHandler(faq.fqId, faq.fqDisplayYn)
+                }
+              >
                 등록
               </button>
             ) : (
-              <button onClick={() => onRegisterClickHandler(faq.fqId)}>
+              <button
+                onClick={() =>
+                  onRegisterClickHandler(faq.fqId, faq.fqDisplayYn)
+                }
+              >
                 등록해제
               </button>
             )}

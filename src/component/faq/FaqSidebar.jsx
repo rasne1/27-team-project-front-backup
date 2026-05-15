@@ -1,4 +1,6 @@
-import { useSelector } from "react-redux";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { faqThunks } from "../../toolkit/slices/faqSlice";
 
 export const FaqSidebar = ({
   selectCategory,
@@ -6,7 +8,15 @@ export const FaqSidebar = ({
   isAdmin,
   openModal,
 }) => {
-  const categoryList = useSelector((store) => store.faq.categoryList);
+  const dispatcher = useDispatch();
+
+  const { categoryList } = useSelector((store) => store.faq);
+
+  useEffect(() => {
+    dispatcher(faqThunks.categoryList());
+  }, []);
+
+  console.log(categoryList);
   return (
     <div className="faq-category-box">
       {isAdmin && (
@@ -16,15 +26,15 @@ export const FaqSidebar = ({
       )}
       {categoryList.map((category) => (
         <div
-          key={category.id}
+          key={category.envId}
           className={
-            selectCategory === category.id
+            selectCategory === category.envId
               ? "faq-category active"
               : "faq-category"
           }
-          onClick={() => setSelectCategory(category.id)}
+          onClick={() => setSelectCategory(category.envId)}
         >
-          {category.name}
+          {category.envName}
         </div>
       ))}
     </div>
