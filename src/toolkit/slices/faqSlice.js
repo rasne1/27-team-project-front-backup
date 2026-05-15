@@ -4,6 +4,7 @@ import {
   fetchDeleteFaq,
   fetchFaqAdminList,
   fetchFaqByCategoryId,
+  fetchQuestionsList,
   fetchRegisterFaq,
   fetchUpdateFaq,
 } from "../../https/faq/fetchFaq";
@@ -20,11 +21,15 @@ export const faqSlice = createSlice({
     faqList: [],
     adminFaqList: [],
     error: null,
+    qnaList: [],
   },
 
   reducers: {
     refresh: (store, action) => {
       store.faqList = action.payload;
+    },
+    refreshQna: (store, action) => {
+      store.qnaList = action.payload;
     },
     refreshAdmin: (store, action) => {
       store.adminFaqList = action.payload;
@@ -55,6 +60,8 @@ export const faqThunks = {
   refreshAdmin(envId) {
     return async (dispatcher) => {
       const list = await fetchFaqAdminList(envId);
+      console.log(list);
+      console.log(Array.isArray(list));
       dispatcher(faqActions.refreshAdmin(list));
     };
   },
@@ -96,6 +103,14 @@ export const faqThunks = {
       await fetchDeleteFaq(fqId);
       dispatcher(faqThunks.refreshAdmin(envId));
       dispatcher(faqThunks.refresh(envId));
+    };
+  },
+
+  questionsList() {
+    return async (dispatcher) => {
+      const qnaList = await fetchQuestionsList();
+
+      dispatcher(faqActions.refreshQna(qnaList));
     };
   },
 };

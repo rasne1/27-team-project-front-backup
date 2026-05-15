@@ -40,25 +40,6 @@ const FaqAdminPage = () => {
     <div className="faq-admin-page">
       {/* 왼쪽 */}
       <div className="faq-admin-left">
-        <FaqSearch />
-        <FaqWrite
-          selectCategory={selectCategory}
-          editFaq={editFaq}
-          setEditFaq={setEditFaq}
-          isOpen={isOpen}
-          setIsOpen={setIsOpen}
-        />
-        <div className="faq-admin-list">
-          <div>FAQ 목록들</div>
-          <FaqAdminList
-            selectCategory={selectCategory}
-            setEditFaq={setEditFaq}
-            setIsOpen={setIsOpen}
-          />
-        </div>
-      </div>
-
-      <div className="faq-admin-center">
         <FaqSidebar
           selectCategory={selectCategory}
           setSelectCategory={setSelectCategory}
@@ -77,13 +58,28 @@ const FaqAdminPage = () => {
         )}
       </div>
 
-      {/* 오른쪽 */}
       <div className="faq-admin-right">
-        <div className="faq-admin-register">
+        <FaqSearch />
+        <FaqWrite
+          selectCategory={selectCategory}
+          editFaq={editFaq}
+          setEditFaq={setEditFaq}
+          isOpen={isOpen}
+          setIsOpen={setIsOpen}
+        />
+        <div className="faq-admin-list">
+          <div>FAQ 목록들</div>
+          <FaqAdminList
+            selectCategory={selectCategory}
+            setEditFaq={setEditFaq}
+            setIsOpen={setIsOpen}
+          />
+        </div>
+        {/*<div className="faq-admin-register">
           <div>등록된 FAQ 목록</div>
 
           <FaqRegisterList selectCategory={selectCategory} />
-        </div>
+        </div>오른쪽 */}
       </div>
     </div>
   );

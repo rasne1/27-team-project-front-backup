@@ -32,3 +32,22 @@ export const fetchAddQuestion = async (title, content, envName, files) => {
     };
   }
 };
+
+export const fetchOneQuestion = async (qnaId) => {
+  try {
+    const fetchResult = await fetch(
+      `http://localhost:8080/api/question?qnaId=${qnaId}`,
+      {
+        method: "GET",
+      },
+    );
+
+    const questionAddResult = await fetchResult.json();
+    return questionAddResult;
+  } catch (e) {
+    return {
+      result: false,
+      error: "서비스 잠시 중단 되었습니다. 잠시 후 다시 시도해주세요",
+    };
+  }
+};

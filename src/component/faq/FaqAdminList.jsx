@@ -32,9 +32,13 @@ export const FaqAdminList = ({ selectCategory, setEditFaq, setIsOpen }) => {
       {adminFaqList.map((faq) => {
         return (
           <div className="faq-item" key={faq.fqId}>
-            {faq.fqDisplayYn !== "Y" && (
+            {faq.fqDisplayYn !== "Y" ? (
               <button onClick={() => onRegisterClickHandler(faq.fqId)}>
                 등록
+              </button>
+            ) : (
+              <button onClick={() => onRegisterClickHandler(faq.fqId)}>
+                등록해제
               </button>
             )}
 
