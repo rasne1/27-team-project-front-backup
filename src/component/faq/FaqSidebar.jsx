@@ -1,5 +1,8 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+
+import styles from "../faq/css/Faq.module.css";
+
 import { faqThunks } from "../../toolkit/slices/faqSlice";
 
 export const FaqSidebar = ({
@@ -17,21 +20,21 @@ export const FaqSidebar = ({
   }, []);
 
   console.log(categoryList);
+
   return (
-    <div className="faq-category-box">
+    <div className={styles.faqCategoryBox}>
       {isAdmin && (
-        <button className="faq-category-add-button" onClick={openModal}>
+        <button className={styles.faqCategoryAddButton} onClick={openModal}>
           분야 추가
         </button>
       )}
+
       {categoryList.map((category) => (
         <div
           key={category.envId}
-          className={
-            selectCategory === category.envId
-              ? "faq-category active"
-              : "faq-category"
-          }
+          className={`${styles.faqCategory} ${
+            selectCategory === category.envId ? styles.active : ""
+          }`}
           onClick={() => setSelectCategory(category.envId)}
         >
           {category.envName}

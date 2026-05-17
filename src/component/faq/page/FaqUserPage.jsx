@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import "../../faq/css/faq.css";
+import styles from "../../faq/css/Faq.module.css";
+
 import { FaqSidebar } from "../FaqSidebar";
 import { FaqSearch } from "../FaqSearch";
 import { FaqList } from "../FaqList";
+
 import { useDispatch } from "react-redux";
 import { faqThunks } from "../../../toolkit/slices/faqSlice";
 
@@ -16,13 +18,13 @@ const FaqUserPage = () => {
   }, [selectCategory]);
 
   return (
-    <div className="faq-user-page">
+    <div className={styles.faqUserPage}>
       <FaqSidebar
         selectCategory={selectCategory}
         setSelectCategory={setSelectCategory}
       />
 
-      <div className="faq-main">
+      <div className={styles.faqMain}>
         <FaqSearch />
 
         <FaqList />

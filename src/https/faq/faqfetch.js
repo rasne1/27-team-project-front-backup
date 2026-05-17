@@ -1,6 +1,6 @@
 export const fetchFaqByCategoryId = async (envId) => {
   const fetchResult = await fetch(
-    `http://192.168.211.23:8080/api/faq/${envId}`,
+    `http://121.133.158.143:8080/api/faq/${envId}`,
   );
   try {
     const faqResult = await fetchResult.json();
@@ -12,7 +12,7 @@ export const fetchFaqByCategoryId = async (envId) => {
 
 export const fetchFaqAdminList = async (envId) => {
   const fetchResult = await fetch(
-    `http://192.168.211.23:8080/api/admin/faq/${envId}`,
+    `http://121.133.158.143:8080/api/admin/faq/${envId}`,
   );
   try {
     const faqResult = await fetchResult.json();
@@ -23,7 +23,7 @@ export const fetchFaqAdminList = async (envId) => {
 };
 
 export const fetchRegisterFaq = async (faqId) => {
-  await fetch(`http://192.168.211.23:8080/api/admin/faq/${faqId}`, {
+  await fetch(`http://121.133.158.143:8080/api/admin/faq/${faqId}`, {
     method: "POST",
   });
 };
@@ -35,7 +35,7 @@ export const fetchUpdateFaq = async (fqId, envId, fqQuestion, fqAnswer) => {
   formData.append("fqAnswer", fqAnswer);
   formData.append("envId", envId);
   const faqResponse = await fetch(
-    `http://192.168.211.23:8080/api/admin/faq/update/${fqId}`,
+    `http://121.133.158.143:8080/api/admin/faq/update/${fqId}`,
     {
       method: "POST",
       body: formData,
@@ -50,7 +50,7 @@ export const fetchAddFaq = async (envId, fqQuestion, fqAnswer) => {
   formData.append("fqAnswer", fqAnswer);
   formData.append("envId", envId);
   const faqResponse = await fetch(
-    `http://192.168.211.23:8080/api/admin/faq/write`,
+    `http://121.133.158.143:8080/api/admin/faq/write`,
     {
       method: "POST",
       body: formData,
@@ -60,14 +60,14 @@ export const fetchAddFaq = async (envId, fqQuestion, fqAnswer) => {
 };
 
 export const fetchDeleteFaq = async (fqId) => {
-  await fetch(`http://192.168.211.23:8080/api/admin/faq/delete/${fqId}`, {
+  await fetch(`http://121.133.158.143:8080/api/admin/faq/delete/${fqId}`, {
     method: "POST",
   });
 };
 
 export const fetchCategoryList = async () => {
   const fetchResult = await fetch(
-    `http://192.168.211.23:8080/api/faq/categoryList`,
+    `http://121.133.158.143:8080/api/faq/categoryList`,
   );
   try {
     const faqResult = await fetchResult.json();
@@ -79,7 +79,7 @@ export const fetchCategoryList = async () => {
 
 export const fetchQuestionsList = async () => {
   const fetchResult = await fetch(
-    `http://192.168.211.23:8080/api/question/admin/questions`,
+    `http://121.133.158.143:8080/api/question/admin/questions`,
   );
 
   try {

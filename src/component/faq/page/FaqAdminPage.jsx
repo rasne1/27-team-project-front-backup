@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import "../../faq/css/faq.css";
+import styles from "../../faq/css/Faq.module.css";
+
 import { FaqSearch } from "../FaqSearch";
 import { FaqSidebar } from "../FaqSidebar";
 import { FaqWrite } from "../FaqWrite";
 import { FaqAdminList } from "../FaqAdminList";
 import { FaqModal } from "../FaqModal";
+
 import { useDispatch } from "react-redux";
 import { faqThunks } from "../../../toolkit/slices/faqSlice";
 
@@ -36,9 +38,9 @@ const FaqAdminPage = () => {
   };
 
   return (
-    <div className="faq-admin-page">
+    <div className={styles.faqAdminPage}>
       {/* 왼쪽 */}
-      <div className="faq-admin-left">
+      <div className={styles.faqAdminLeft}>
         <FaqSidebar
           selectCategory={selectCategory}
           setSelectCategory={setSelectCategory}
@@ -56,8 +58,9 @@ const FaqAdminPage = () => {
         )}
       </div>
 
-      <div className="faq-admin-right">
+      <div className={styles.faqAdminRight}>
         <FaqSearch />
+
         <FaqWrite
           selectCategory={selectCategory}
           editFaq={editFaq}
@@ -65,8 +68,10 @@ const FaqAdminPage = () => {
           isOpen={isOpen}
           setIsOpen={setIsOpen}
         />
-        <div className="faq-admin-list">
+
+        <div className={styles.faqAdminList}>
           <div>FAQ 목록들</div>
+
           <FaqAdminList
             selectCategory={selectCategory}
             setEditFaq={setEditFaq}
