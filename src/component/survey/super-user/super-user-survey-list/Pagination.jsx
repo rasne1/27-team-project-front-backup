@@ -15,14 +15,16 @@ const Pagination = ({ pagination, onPageChange }) => {
         &lt;
       </button>
       {pages.map((page) => {
-        <button
-          type="button"
-          key={page}
-          onClick={() => {
-            onPageChange(page);
-          }}>
-          {page}
-        </button>;
+        return (
+          <button
+            type="button"
+            key={page}
+            onClick={() => {
+              onPageChange(page);
+            }}>
+            {page}
+          </button>
+        );
       })}
       <button
         type="button"

@@ -6,6 +6,7 @@ import { surveyThunks } from "../../../../toolkit/slices/surveySlice";
 const TableArea = () => {
   const navigate = useNavigate();
   const surveys = useSelector((store) => store.survey.surveys);
+  const pagination = useSelector((store) => store.survey.pagination);
   const storeDispatcher = useDispatch();
 
   const showStatus = (status) => {
@@ -72,7 +73,7 @@ const TableArea = () => {
             surveys.map((survey, index) => (
               <Fragment key={survey.svId}>
                 <tr onClick={navigate.bind(this, ``)}>
-                  <td rowSpan={2}>{index + 1}</td>
+                  <td rowSpan={2}>{pagination.startRow + index + 1}</td>
                   <td rowSpan={2}>{survey.svTitle}</td>
                   <td rowSpan={2}>-</td>
                   <td rowSpan={2}>{survey.svExpectedCompletionTime}</td>
