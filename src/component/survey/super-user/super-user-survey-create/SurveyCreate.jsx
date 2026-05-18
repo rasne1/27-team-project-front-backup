@@ -1,280 +1,287 @@
 import { useState } from "react";
-import "./SurveyCreate.css";
-import SurveyCreateHeader from "./SurveyCreateHeader.jsx";
-import SurveyFieldList from "./SurveyFieldList.jsx";
-import SurveyCreateFooter from "./SurveyCreateFooter.jsx";
+import "./css/surveyCreate.css";
+import SurveyBasicCard from "./SurveyBasicCard";
+import SurveyQuestionHeader from "./SurveyQuestionHeader";
+import SurveyList from "./SurveyList";
+import BottomButtonArea from "./BottomButtonArea";
 
-const defaultInfo = {
-  title: "",
-  subtitle: "",
-  surveyor: "",
-  startDate: "",
-  endDate: "",
-  overview: "",
-};
-
-const makeQuestion = () => ({
-  // id 값이 같아서 설문 추가 두번 이상하면 에러나서 무작위로 임의로 설정 + 삭제 하나만되게
-  id: Math.random().toString(36).substring(2, 12),
-  text: "",
-  type: "척도형",
-  scaleCount: 1,
-  scaleLabels: Array(1).fill(""),
-  options: [],
-  answerText: "",
+const createQuestion = (questionType = "척도형") => ({
+  id: crypto.randomUUID(),
+  type: questionType,
+  content: "",
+  scaleCount: 5,
+  scaleLabel: "매우 불만족 - 매우 만족",
+  answerType: "장문형",
+  options: ["", "", ""],
 });
 
-const makeField = () => ({
-  // id 값이 같아서 설문 추가 두번 이상하면 에러나서 무작위로 임의로 설정 + 삭제 하나만되게
-  id: Math.random().toString(36).substring(2, 12),
-  name: "",
-  questions: [],
+const createSection = (sectionIndex) => ({
+  id: crypto.randomUUID(),
+  sectionName: `분야 ${sectionIndex}`,
+  questions: [createQuestion("척도형")],
 });
 
-const SurveyCreate = () => {
-  const [{ surveyInfo, fields }, setSurveyData] = useState({
-    surveyInfo: defaultInfo,
-    fields: [],
+const SurveyCreateMain = () => {
+  const [surveyData, setSurveyData] = useState({
+    title: "2026 설문 조사",
+    subtitle: "직원 복지 만족도 및 개선 의견 조사",
+    overview:
+      "직원 복지 제도 및 근무 환경에 대한 만족도와 개선 의견을 수집하여 더 나은 조직 문화를 만들기 위한 기초 자료로 활용하고자 합니다.",
+    startDate: "2026-05-08",
+    endDate: "2026-06-09",
+    expectedCompletionTime: 20,
+    sections: [
+      {
+        id: crypto.randomUUID(),
+        sectionName: "복지 제도",
+        questions: [
+          {
+            id: crypto.randomUUID(),
+            type: "척도형",
+            content: "현재 제공되는 복지 제도에 얼마나 만족하십니까?",
+            scaleCount: 5,
+            scaleLabel: "매우 불만족 - 매우 만족",
+            answerType: "장문형",
+            options: [],
+          },
+          {
+            id: crypto.randomUUID(),
+            type: "입력형",
+            content: "원하는 복지 제도가 있다면 자유롭게 작성해주세요",
+            scaleCount: 5,
+            scaleLabel: "",
+            answerType: "장문형",
+            options: [],
+          },
+        ],
+      },
+      {
+        id: crypto.randomUUID(),
+        sectionName: "근무 환경",
+        questions: [
+          {
+            id: crypto.randomUUID(),
+            type: "선택형",
+            content: "복지 제도 중 가장 중요하게 생각하는 항목은 무엇입니까?",
+            scaleCount: 5,
+            scaleLabel: "",
+            answerType: "장문형",
+            options: [
+              "건강 지원 프로그램",
+              "자기계발 지원",
+              "유연 근무제",
+              "기타",
+            ],
+          },
+        ],
+      },
+    ],
   });
 
-  const onInfoChangeHandler = (field, value) => {
-    setSurveyData((prevData) => ({
-      ...prevData,
-      surveyInfo: { ...prevData.surveyInfo, [field]: value },
+  const onBasicInfoChange = (field, value) => {
+    setSurveyData((prev) => ({
+      ...prev,
+      [field]: value,
     }));
   };
 
-  const onFieldAddButtonClickHandler = () => {
-    setSurveyData((prevData) => ({
-      ...prevData,
-      fields: [...prevData.fields, makeField()],
+  const onAddSection = () => {
+    setSurveyData((prev) => ({
+      ...prev,
+      sections: [...prev.sections, createSection(prev.sections.length + 1)],
     }));
   };
 
-  const onFieldDeleteButtonClickHandler = (fieldId) => {
-    setSurveyData((prevData) => ({
-      ...prevData,
-      fields: prevData.fields.filter((f) => f.id !== fieldId),
-    }));
-  };
-
-  const onFieldNameChangeHandler = (fieldId, value) => {
-    setSurveyData((prevData) => ({
-      ...prevData,
-      fields: prevData.fields.map((f) =>
-        f.id === fieldId ? { ...f, name: value } : f,
+  const onSectionNameChange = (sectionId, value) => {
+    setSurveyData((prev) => ({
+      ...prev,
+      sections: prev.sections.map((section) =>
+        section.id === sectionId
+          ? {
+              ...section,
+              sectionName: value,
+            }
+          : section,
       ),
     }));
   };
 
-  const onQuestionAddButtonClickHandler = (fieldId) => {
-    setSurveyData((prevData) => ({
-      ...prevData,
-      fields: prevData.fields.map((f) =>
-        f.id === fieldId
-          ? { ...f, questions: [...f.questions, makeQuestion()] }
-          : f,
+  const onAddQuestion = (sectionId) => {
+    setSurveyData((prev) => ({
+      ...prev,
+      sections: prev.sections.map((section) =>
+        section.id === sectionId
+          ? {
+              ...section,
+              questions: [...section.questions, createQuestion("척도형")],
+            }
+          : section,
       ),
     }));
   };
 
-  const onQuestionDeleteButtonClickHandler = (fieldId, questionId) => {
-    setSurveyData((prevData) => ({
-      ...prevData,
-      fields: prevData.fields.map((f) =>
-        f.id === fieldId
-          ? { ...f, questions: f.questions.filter((q) => q.id !== questionId) }
-          : f,
+  const onQuestionChange = (sectionId, questionId, field, value) => {
+    setSurveyData((prev) => ({
+      ...prev,
+      sections: prev.sections.map((section) =>
+        section.id === sectionId
+          ? {
+              ...section,
+              questions: section.questions.map((question) =>
+                question.id === questionId
+                  ? {
+                      ...question,
+                      [field]: value,
+                    }
+                  : question,
+              ),
+            }
+          : section,
       ),
     }));
   };
 
-  const onQuestionChangeHandler = (fieldId, questionId, key, value) => {
-    setSurveyData((prevData) => ({
-      ...prevData,
-      fields: prevData.fields.map((f) => {
-        if (f.id !== fieldId) return f;
-        return {
-          ...f,
-          questions: f.questions.map((q) =>
-            q.id === questionId ? { ...q, [key]: value } : q,
-          ),
-        };
-      }),
+  const onQuestionTypeChange = (sectionId, questionId, newType) => {
+    setSurveyData((prev) => ({
+      ...prev,
+      sections: prev.sections.map((section) =>
+        section.id === sectionId
+          ? {
+              ...section,
+              questions: section.questions.map((question) => {
+                if (question.id !== questionId) {
+                  return question;
+                }
+
+                if (newType === "척도형") {
+                  return {
+                    ...question,
+                    type: "척도형",
+                    scaleCount: 5,
+                    scaleLabel: "매우 불만족 - 매우 만족",
+                    answerType: "장문형",
+                    options: [],
+                  };
+                }
+
+                if (newType === "입력형") {
+                  return {
+                    ...question,
+                    type: "입력형",
+                    answerType: "장문형",
+                    scaleLabel: "",
+                    options: [],
+                  };
+                }
+
+                return {
+                  ...question,
+                  type: "선택형",
+                  scaleLabel: "",
+                  options: ["", "", ""],
+                };
+              }),
+            }
+          : section,
+      ),
     }));
   };
 
-  const onQuestionTypeChangeHandler = (fieldId, questionId, newType) => {
-    setSurveyData((prevData) => ({
-      ...prevData,
-      fields: prevData.fields.map((f) => {
-        if (f.id !== fieldId) return f;
-        return {
-          ...f,
-          questions: f.questions.map((q) => {
-            if (q.id !== questionId) return q;
-            const base = {
-              id: q.id,
-              text: q.text,
-              type: newType,
-            };
-            if (newType === "척도형")
-              return {
-                ...base,
-                scaleCount: 1,
-                scaleLabels: Array(1).fill(""),
-                options: [],
-                answerText: "",
-              };
-            if (newType === "입력형")
-              return {
-                ...base,
-                scaleCount: 0,
-                scaleLabels: [],
-                options: [],
-                answerText: "",
-              };
-            if (newType === "선택형")
-              return {
-                ...base,
-                scaleCount: 0,
-                scaleLabels: [],
-                options: [],
-                answerText: "",
-              };
-            return base;
-          }),
-        };
-      }),
+  const onAddOption = (sectionId, questionId) => {
+    setSurveyData((prev) => ({
+      ...prev,
+      sections: prev.sections.map((section) =>
+        section.id === sectionId
+          ? {
+              ...section,
+              questions: section.questions.map((question) =>
+                question.id === questionId
+                  ? {
+                      ...question,
+                      options: [...question.options, ""],
+                    }
+                  : question,
+              ),
+            }
+          : section,
+      ),
     }));
   };
 
-  const onScaleCountChangeHandler = (fieldId, questionId, newCount) => {
-    const count = Number(newCount);
-    setSurveyData((prevData) => ({
-      ...prevData,
-      fields: prevData.fields.map((f) => {
-        if (f.id !== fieldId) return f;
-        return {
-          ...f,
-          questions: f.questions.map((q) => {
-            if (q.id !== questionId) return q;
-            const prevLabels = q.scaleLabels || [];
-            const newLabels = Array(count)
-              .fill("")
-              .map((_, i) => prevLabels[i] || "");
-            return { ...q, scaleCount: count, scaleLabels: newLabels };
-          }),
-        };
-      }),
+  const onOptionChange = (sectionId, questionId, optionIndex, value) => {
+    setSurveyData((prev) => ({
+      ...prev,
+      sections: prev.sections.map((section) =>
+        section.id === sectionId
+          ? {
+              ...section,
+              questions: section.questions.map((question) =>
+                question.id === questionId
+                  ? {
+                      ...question,
+                      options: question.options.map((option, index) =>
+                        index === optionIndex ? value : option,
+                      ),
+                    }
+                  : question,
+              ),
+            }
+          : section,
+      ),
     }));
   };
 
-  const onScaleLabelChangeHandler = (fieldId, questionId, idx, value) => {
-    setSurveyData((prevData) => ({
-      ...prevData,
-      fields: prevData.fields.map((f) => {
-        if (f.id !== fieldId) return f;
-        return {
-          ...f,
-          questions: f.questions.map((q) => {
-            if (q.id !== questionId) return q;
-            const newLabels = q.scaleLabels.map((l, i) =>
-              i === idx ? value : l,
-            );
-            return { ...q, scaleLabels: newLabels };
-          }),
-        };
-      }),
+  const onDeleteQuestion = (sectionId, questionId) => {
+    setSurveyData((prev) => ({
+      ...prev,
+      sections: prev.sections.map((section) =>
+        section.id === sectionId
+          ? {
+              ...section,
+              questions: section.questions.filter(
+                (question) => question.id !== questionId,
+              ),
+            }
+          : section,
+      ),
     }));
   };
 
-  const onOptionAddButtonClickHandler = (fieldId, questionId) => {
-    setSurveyData((prevData) => ({
-      ...prevData,
-      fields: prevData.fields.map((f) => {
-        if (f.id !== fieldId) return f;
-        return {
-          ...f,
-          questions: f.questions.map((q) =>
-            q.id === questionId ? { ...q, options: [...q.options, ""] } : q,
-          ),
-        };
-      }),
-    }));
+  const onSaveSurvey = () => {
+    console.log("저장할 설문 데이터:", surveyData);
+    alert("설문이 저장되었습니다.");
   };
 
-  const onOptionChangeHandler = (fieldId, questionId, optionIdx, value) => {
-    setSurveyData((prevData) => ({
-      ...prevData,
-      fields: prevData.fields.map((f) => {
-        if (f.id !== fieldId) return f;
-        return {
-          ...f,
-          questions: f.questions.map((q) => {
-            if (q.id !== questionId) return q;
-            const newOptions = q.options.map((o, i) =>
-              i === optionIdx ? value : o,
-            );
-            return { ...q, options: newOptions };
-          }),
-        };
-      }),
-    }));
-  };
-
-  const onOptionDeleteButtonClickHandler = (fieldId, questionId, optionIdx) => {
-    setSurveyData((prevData) => ({
-      ...prevData,
-      fields: prevData.fields.map((f) => {
-        if (f.id !== fieldId) return f;
-        return {
-          ...f,
-          questions: f.questions.map((q) => {
-            if (q.id !== questionId) return q;
-            return {
-              ...q,
-              options: q.options.filter((_, i) => i !== optionIdx),
-            };
-          }),
-        };
-      }),
-    }));
-  };
-
-  const onSaveButtonClickHandler = () => {
-    console.log("저장");
-    console.log("설문 정보:", surveyInfo);
-    console.log("분야:", fields);
-  };
+  let questionNumber = 0;
 
   return (
-    <div className="create-page">
-      <h2 className="create-title">새 설문 등록</h2>
-
-      <SurveyCreateHeader
-        surveyInfo={surveyInfo}
-        onInfoChange={onInfoChangeHandler}
+    <div className="survey-create-wrapper">
+      <SurveyBasicCard
+        surveyData={surveyData}
+        onBasicInfoChange={onBasicInfoChange}
       />
 
-      <SurveyFieldList
-        fields={fields}
-        onFieldAdd={onFieldAddButtonClickHandler}
-        onFieldDelete={onFieldDeleteButtonClickHandler}
-        onFieldNameChange={onFieldNameChangeHandler}
-        onQuestionAdd={onQuestionAddButtonClickHandler}
-        onQuestionDelete={onQuestionDeleteButtonClickHandler}
-        onQuestionChange={onQuestionChangeHandler}
-        onQuestionTypeChange={onQuestionTypeChangeHandler}
-        onScaleCountChange={onScaleCountChangeHandler}
-        onScaleLabelChange={onScaleLabelChangeHandler}
-        onOptionAdd={onOptionAddButtonClickHandler}
-        onOptionChange={onOptionChangeHandler}
-        onOptionDelete={onOptionDeleteButtonClickHandler}
+      <SurveyQuestionHeader
+        onAddSection={onAddSection}
+        onAddQuestion={onAddQuestion}
+        surveyData={surveyData}
       />
-      <SurveyCreateFooter onSaveButtonClick={onSaveButtonClickHandler} />
+
+      <SurveyList
+        surveyData={surveyData}
+        onSectionNameChange={onSectionNameChange}
+        onAddQuestion={onAddQuestion}
+        onAddOption={onAddOption}
+        questionNumber={questionNumber}
+        onQuestionTypeChange={onQuestionTypeChange}
+        onQuestionChange={onQuestionChange}
+        onDeleteQuestion={onDeleteQuestion}
+        onOptionChange={onOptionChange}
+      />
+
+      <BottomButtonArea onSaveSurvey={onSaveSurvey} />
     </div>
   );
 };
 
-export default SurveyCreate;
+export default SurveyCreateMain;
