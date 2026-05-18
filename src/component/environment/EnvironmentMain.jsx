@@ -1,181 +1,123 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import ENVParent from "./EnvironmentParent.jsx";
-import ENVChild from "./EnvironmentChild.jsx";
-import ENVAddchild from "./EnvironmentAddchild.jsx";
+import EnvironmentParent from "./EnvironmentParent.jsx";
+import EnvironmentChild from "./EnvironmentChild.jsx";
+import EnvironmentAddChild from "./EnvironmentAddchild.jsx";
 
-import "./Environment.css";
+import styles from "./css/Environment.module.css";
 
-function ENVMain() {
-  const [selectedParent, setSelectedParent] = useState();
-  const [selectedChild, setSelectedChild] = useState("");
+import {
+  fetchGroupList,
+  fetchChildList,
+} from "../../https/environment/environmentFetch";
 
-  const [parentList, setParentList] = useState([
-    {
-      id: "0100",
-      name: "설문 유형",
-    },
-    {
-      id: "0200",
-      name: "문의 유형",
-    },
-  ]);
+export default function EnvironmentMain() {
+  const [parentList, setParentList] = useState([]);
 
-  const [childList, setChildList] = useState([
-    {
-      id: "0101",
-      name: "척도형",
-      writer: "관리자A",
-      regDate: "2026-06-11 14:04:14",
-      modifier: "관리자B",
-      modDate: "2026-07-11 09:05:37",
-      parentId: "0100",
-    },
-    {
-      id: "0102",
-      name: "직접입력형",
-      writer: "관리자A",
-      regDate: "2026-06-11 14:04:14",
-      modifier: "관리자B",
-      modDate: "2026-07-11 09:05:37",
-      parentId: "0100",
-    },
-    {
-      id: "0103",
-      name: "선택형",
-      writer: "관리자A",
-      regDate: "2026-06-11 14:04:14",
-      modifier: "관리자B",
-      modDate: "2026-07-11 09:05:37",
-      parentId: "0100",
-    },
-    {
-      id: "0199",
-      name: "기타",
-      writer: "관리자A",
-      regDate: "2026-06-11 14:04:14",
-      modifier: "관리자B",
-      modDate: "2026-07-11 09:05:37",
-      parentId: "0100",
-    },
-    {
-      id: "0201",
-      name: "이메일 문의",
-      writer: "관리자A",
-      regDate: "2026-06-11 14:04:14",
-      modifier: "관리자B",
-      modDate: "2026-07-11 09:05:37",
-      parentId: "0200",
-    },
-    {
-      id: "0202",
-      name: "전화 문의",
-      writer: "관리자A",
-      regDate: "2026-06-11 14:04:14",
-      modifier: "관리자B",
-      modDate: "2026-07-11 09:05:37",
-      parentId: "0200",
-    },
-    {
-      id: "0203",
-      name: "방문 문의",
-      writer: "관리자A",
-      regDate: "2026-06-11 14:04:14",
-      modifier: "관리자B",
-      modDate: "2026-07-11 09:05:37",
-      parentId: "0200",
-    },
-    {
-      id: "0204",
-      name: "기타 문의",
-      writer: "관리자A",
-      regDate: "2026-06-11 14:04:14",
-      modifier: "관리자B",
-      modDate: "2026-07-11 09:05:37",
-      parentId: "0200",
-    },
-  ]);
+  const [childList, setChildList] = useState([]);
 
+  const [selectedParent, setSelectedParent] = useState("");
+
+  const [selectedChild, setSelectedChild] = useState(null);
+
+  // 상위 그룹 조회
+  useEffect(() => {
+    const getGroupData = async () => {
+      const result = await fetchGroupList();
+
+      if (!Array.isArray(result.result)) {
+        return;
+      }
+
+      setParentList(result.result);
+
+      if (result.result.length > 0) {
+        setSelectedParent(result.result[0].envId);
+      }
+    };
+
+    getGroupData();
+  }, []);
+
+  // 하위 그룹 조회
+  useEffect(() => {
+    if (!selectedParent) return;
+
+    const getChildData = async () => {
+      const result = await fetchChildList(selectedParent);
+
+      if (!Array.isArray(result.result)) {
+        return;
+      }
+
+      setChildList(result.result);
+    };
+
+    getChildData();
+  }, [selectedParent]);
+
+  // 상위 추가
   const addParent = (newParent) => {
-    const updatedList = [...parentList, newParent].sort(
-      (a, b) => Number(a.id) - Number(b.id),
-    );
-    setParentList(updatedList);
+    setParentList((prev) => [...prev, newParent]);
   };
 
-  const deleteParent = (id) => {
-    const filteredParent = parentList.filter((item) => item.id !== id);
+  // 상위 삭제
+  const deleteParent = (envId) => {
+    setParentList((prev) => prev.filter((item) => item.envId !== envId));
 
-    const filteredChild = childList.filter((item) => item.parentId !== id);
-
-    setParentList(filteredParent);
-    setChildList(filteredChild);
-
-    if (selectedParent === id) {
+    if (selectedParent === envId) {
       setSelectedParent("");
-      setSelectedChild("");
+      setChildList([]);
     }
   };
 
-  const updateParent = (id, newName) => {
-    const updatedList = parentList.map((item) =>
-      item.id === id
-        ? {
-            ...item,
-            name: newName,
-          }
-        : item,
+  // 상위 수정
+  const updateParent = (envId, newName) => {
+    setParentList((prev) =>
+      prev.map((item) =>
+        item.envId === envId
+          ? {
+              ...item,
+              envName: newName,
+            }
+          : item,
+      ),
     );
-
-    setParentList(updatedList);
   };
 
+  // 하위 추가
   const addChild = (newChild) => {
-    const updatedList = [...childList, newChild].sort(
-      (a, b) => Number(a.id) - Number(b.id),
+    setChildList((prev) => [...prev, newChild]);
+  };
+
+  // 하위 삭제
+  const deleteChild = (envId) => {
+    setChildList((prev) => prev.filter((item) => item.envId !== envId));
+  };
+
+  // 하위 수정
+  const updateChild = (envId, newName) => {
+    setChildList((prev) =>
+      prev.map((item) =>
+        item.envId === envId
+          ? {
+              ...item,
+              envName: newName,
+              envModifyId: "admin",
+              envModifyDate: new Date().toLocaleString(),
+            }
+          : item,
+      ),
     );
-    setChildList(updatedList);
   };
 
-  const deleteChild = (id) => {
-    const filtered = childList.filter((item) => item.id !== id);
-
-    setChildList(filtered);
-  };
-
-  const updateChild = (id, newName) => {
-    const updatedList = childList.map((item) =>
-      item.id === id
-        ? {
-            ...item,
-            name: newName,
-            modifier: "수정자",
-            modDate: new Date().toLocaleString(),
-          }
-        : item,
-    );
-
-    setChildList(updatedList);
-  };
-
-  const filteredChildList = childList.filter(
-    (item) => item.parentId === selectedParent,
-  );
-
-  const selectedParentName = parentList.find(
-    (item) => item.id === selectedParent,
-  )?.name;
+  const selectedParentName =
+    parentList.find((item) => item.envId === selectedParent)?.envName || "";
 
   return (
-    <div className="wrapper">
-      <div className="title-area">
-        <h1>환경 변수 관리</h1>
-
-        <p>시스템에서 사용하는 환경 변수를 관리합니다.</p>
-      </div>
-
-      <div className="content-area">
-        <ENVParent
+    <div className={styles.wrapper}>
+      <div className={styles.contentArea}>
+        <EnvironmentParent
           parentList={parentList}
           selectedParent={selectedParent}
           setSelectedParent={setSelectedParent}
@@ -184,27 +126,25 @@ function ENVMain() {
           updateParent={updateParent}
         />
 
-        <div className="right-panel">
-          <ENVChild
-            selectedParentName={selectedParentName}
-            filteredChildList={filteredChildList}
-            deleteChild={deleteChild}
-            updateChild={updateChild}
-            selectedChild={selectedChild}
-            setSelectedChild={setSelectedChild}
-          />
-
-          <ENVAddchild
+        <div className={styles.rightPanel}>
+          <EnvironmentAddChild
             selectedParentName={selectedParentName}
             selectedParent={selectedParent}
             addChild={addChild}
             childList={childList}
             setSelectedChild={setSelectedChild}
           />
+
+          <EnvironmentChild
+            selectedParentName={selectedParentName}
+            childList={childList}
+            selectedChild={selectedChild}
+            setSelectedChild={setSelectedChild}
+            deleteChild={deleteChild}
+            updateChild={updateChild}
+          />
         </div>
       </div>
     </div>
   );
 }
-
-export default ENVMain;

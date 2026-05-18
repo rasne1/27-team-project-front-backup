@@ -9,7 +9,7 @@ export const FaqModal = ({ closeModal, parentEnvId }) => {
 
   const dispatcher = useDispatch();
 
-  const categoryList = useSelector((store) => store.category.categoryList);
+  const categoryList = useSelector((store) => store.faq.categoryList);
 
   const handleAdd = () => {
     const isDuplicate = categoryList.some(

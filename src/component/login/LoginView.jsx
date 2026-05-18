@@ -1,13 +1,10 @@
-import styles from './css/LoginModal.module.css';
-import naverLogo from './image/naver_logo.png';
-import googleLogo from './image/google_logo.png';
-import githubLogo from './image/github_logo.png';
+import styles from "./css/LoginModal.module.css";
 
-import { loginPageActions } from '../../toolkit/slices/loginPageSlice';
-import { useDispatch } from 'react-redux';
-import { AuthActionLink } from './layout/AuthActionLink';
-import { AuthLayout } from './layout/AuthLayout';
-import { AuthInput } from './layout/AuthInput';
+import { loginPageActions } from "../../toolkit/slices/loginPageSlice";
+import { useDispatch } from "react-redux";
+import { AuthActionLink } from "./layout/AuthActionLink";
+import { AuthLayout } from "./layout/AuthLayout";
+import { AuthInput } from "./layout/AuthInput";
 
 export const LoginView = () => {
   const dispatch = useDispatch();
@@ -32,22 +29,22 @@ export const LoginView = () => {
       <div className={styles.findLinks}>
         <AuthActionLink
           text="아이디 찾기"
-          onClick={() => handleChangeView('FIND_ID')}
+          onClick={() => handleChangeView("FIND_ID")}
         />
         <AuthActionLink
           text="비밀번호 찾기"
-          onClick={() => handleChangeView('FIND_PW')}
+          onClick={() => handleChangeView("FIND_PW")}
         />
       </div>
 
-      <div className={styles.socialBox}>
-        <p className={styles.socialTitle}>소셜 계정으로 로그인</p>
-        <div className={styles.socialIcons}>
-          <img src={naverLogo} alt="Naver" className={styles.socialIcon} />
-          <img src={googleLogo} alt="Google" className={styles.socialIcon} />
-          <img src={githubLogo} alt="Github" className={styles.socialIcon} />
-        </div>
-      </div>
+      {/*<div className={styles.socialBox}>*/}
+      {/*  <p className={styles.socialTitle}>소셜 계정으로 로그인</p>*/}
+      {/*  <div className={styles.socialIcons}>*/}
+      {/*    <img src={naverLogo} alt="Naver" className={styles.socialIcon} />*/}
+      {/*    <img src={googleLogo} alt="Google" className={styles.socialIcon} />*/}
+      {/*    <img src={githubLogo} alt="Github" className={styles.socialIcon} />*/}
+      {/*  </div>*/}
+      {/*</div>*/}
 
       <AuthActionLink
         isFullText

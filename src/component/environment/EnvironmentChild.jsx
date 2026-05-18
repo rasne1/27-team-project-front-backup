@@ -1,8 +1,9 @@
-import { useState } from "react";
+import React, { useState } from "react";
+import styles from "./css/Environment.module.css";
 
 function ENVChild({
   selectedParentName,
-  filteredChildList,
+  childList,
   deleteChild,
   updateChild,
   selectedChild,
@@ -12,33 +13,33 @@ function ENVChild({
   const [editName, setEditName] = useState("");
 
   const startEdit = (item) => {
-    setEditingId(item.id);
-    setEditName(item.name);
+    setEditingId(item.envId);
+    setEditName(item.envName);
   };
 
-  const saveEdit = (id) => {
-    updateChild(id, editName);
+  const saveEdit = (envId) => {
+    updateChild(envId, editName);
 
     setEditingId(null);
     setEditName("");
   };
 
   return (
-    <div className="card">
-      <div className="top-header">
+    <div className={styles.card}>
+      <div className={styles.topHeader}>
         <h2>
           하위 분류
           <span>{selectedParentName}</span>
         </h2>
 
-        <div className="search-box">
+        <div className={styles.searchBox}>
           <input type="text" placeholder="환경 변수명 검색" />
 
           <button>🔍</button>
         </div>
       </div>
 
-      <table>
+      <table className={styles.table}>
         <thead>
           <tr>
             <th>환경 변수 ID</th>
@@ -48,41 +49,42 @@ function ENVChild({
         </thead>
 
         <tbody>
-          {filteredChildList.map((item) => (
-            <>
+          {childList.map((item) => (
+            <React.Fragment key={item.envId}>
               <tr
-                key={item.id}
-                className={selectedChild === item.id ? "active-row" : ""}
+                className={selectedChild === item.envId ? styles.activeRow : ""}
                 onClick={() =>
-                  setSelectedChild(selectedChild === item.id ? null : item.id)
+                  setSelectedChild(
+                    selectedChild === item.envId ? null : item.envId,
+                  )
                 }
               >
-                <td>{item.id}</td>
+                <td>{item.envId}</td>
 
                 <td>
-                  {editingId === item.id ? (
+                  {editingId === item.envId ? (
                     <input
                       type="text"
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
                     />
                   ) : (
-                    item.name
+                    item.envName
                   )}
                 </td>
 
                 <td>
-                  <div className="icon-group">
-                    {editingId === item.id ? (
+                  <div className={styles.iconGroup}>
+                    {editingId === item.envId ? (
                       <button
-                        className="icon-btn"
-                        onClick={() => saveEdit(item.id)}
+                        className={styles.iconBtn}
+                        onClick={() => saveEdit(item.envId)}
                       >
                         💾
                       </button>
                     ) : (
                       <button
-                        className="icon-btn"
+                        className={styles.iconBtn}
                         onClick={() => startEdit(item)}
                       >
                         ✏️
@@ -90,8 +92,8 @@ function ENVChild({
                     )}
 
                     <button
-                      className="icon-btn icon-delete"
-                      onClick={() => deleteChild(item.id)}
+                      className={`${styles.iconBtn} ${styles.iconDelete}`}
+                      onClick={() => deleteChild(item.envId)}
                     >
                       🗑
                     </button>
@@ -99,19 +101,22 @@ function ENVChild({
                 </td>
               </tr>
 
-              {selectedChild === item.id && (
-                <tr className="detail-row">
+              {selectedChild === item.envId && (
+                <tr className={styles.detailRow}>
                   <td colSpan="3">
-                    <div className="detail-box">
-                      <p>등록자 : {item.writer}</p>
-                      <p>등록일 : {item.regDate}</p>
-                      <p>수정자 : {item.modifier}</p>
-                      <p>수정일 : {item.modDate}</p>
+                    <div className={styles.detailBox}>
+                      <p>등록자 : {item.envCreateId}</p>
+
+                      <p>등록일 : {item.envCreateDate}</p>
+
+                      <p>수정자 : {item.envModifyId ?? "-"}</p>
+
+                      <p>수정일 : {item.envModifyDate ?? "-"}</p>
                     </div>
                   </td>
                 </tr>
               )}
-            </>
+            </React.Fragment>
           ))}
         </tbody>
       </table>
