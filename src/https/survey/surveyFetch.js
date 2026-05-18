@@ -11,3 +11,8 @@ export const fetchParticipantList = async () => {
     };
   }
 };
+export const fetchSurveyDetail = async (surveyId) => {
+  const response = await fetch(`http://localhost:8080/api/surveys/${surveyId}`);
+  const data = await response.json();
+  return data;
+};
