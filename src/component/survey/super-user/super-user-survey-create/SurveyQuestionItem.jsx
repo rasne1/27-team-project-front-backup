@@ -79,7 +79,6 @@ const SelectOptions = ({
       <div className="options-col">
         {options.map((opt, idx) => (
           <div key={idx} className="option-row">
-            <input type="checkbox" />
             <input
               className="sub-input option-input"
               type="text"
