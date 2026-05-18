@@ -1,13 +1,24 @@
-export const fetchParticipantList = async () => {
+export const surveyFetch = async (searchKeyword) => {
   try {
-    const fetchResult = await fetch("http://localhost:8080/api/participant");
-    const data = await fetchResult.json();
+    const queryString = new URLSearchParams(searchKeyword).toString();
+    const fetchResult = await fetch(
+      `http://localhost:8080/api/surveys?${queryString}`,
+    );
+    const surveyList = await fetchResult.json();
 
-    return { body: data?.result?.result || [] };
+    return {
+      body: {
+        surveys: surveyList.result?.result ?? [],
+        pagination: surveyList.pagination ?? {},
+      },
+    };
   } catch (e) {
     return {
-      errors: "참여자 목록을 불러오지 못했습니다.",
-      body: [],
+      errors: "설문조사 목록을 불러오지 못했습니다.",
+      body: {
+        surveys: [],
+        pagination: { currentPage: 1, pageSize: 10, startRow: 0 },
+      },
     };
   }
 };

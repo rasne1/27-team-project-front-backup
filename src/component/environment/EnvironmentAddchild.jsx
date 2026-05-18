@@ -1,4 +1,5 @@
 import { useState } from "react";
+import styles from "./css/Environment.module.css";
 
 function ENVAddchild({
   selectedParentName,
@@ -54,14 +55,14 @@ function ENVAddchild({
   };
 
   return (
-    <div className="card add-card">
+    <div className={`${styles.card} ${styles.addCard}`}>
       <h2>
         하위 분류 추가
         <span>{selectedParentName}</span>
       </h2>
 
-      <div className="add-form">
-        <div className="form-group">
+      <div className={styles.addForm}>
+        <div className={styles.formGroup}>
           <label>환경 변수 ID</label>
 
           <input
@@ -73,7 +74,7 @@ function ENVAddchild({
           />
         </div>
 
-        <div className="form-group">
+        <div className={styles.formGroup}>
           <label>환경 변수명</label>
 
           <input
@@ -84,9 +85,13 @@ function ENVAddchild({
           />
         </div>
 
-        <button className="blue-btn" onClick={handleAdd}>
-          + 추가
-        </button>
+        <div className={styles.formGroup}>
+          <label>&nbsp;</label>
+
+          <button className={styles.blueBtn} onClick={handleAdd}>
+            + 추가
+          </button>
+        </div>
       </div>
     </div>
   );
