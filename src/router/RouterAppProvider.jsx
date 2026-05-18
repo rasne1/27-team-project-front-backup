@@ -3,10 +3,8 @@ import { Layout } from "./Layout.jsx";
 import { Main } from "../component/template/Main.jsx";
 import { useSelector } from "react-redux";
 import { generateRoute } from "../utils/routerUtils.jsx";
-import { SignUpView } from "../component/login/SignUpView.jsx";
 import UserList from "../component/user-page/components/super-user/UserList.jsx";
 import UserInfo from "../component/user-page/components/super-user/UserInfo.jsx";
-import SurveyListMain from "../component/survey/client/client-survey-list/SurveyListMain";
 import SuperUserSurveyListMain from "../component/survey/super-user/super-user-survey-list/SuperUserSurveyListMain.jsx";
 
 export const RouterAppProvider = () => {
