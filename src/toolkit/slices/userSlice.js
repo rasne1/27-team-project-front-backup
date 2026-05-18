@@ -1,10 +1,11 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { userFetch } from "../../https/user/userFetch";
+import {createSlice} from "@reduxjs/toolkit";
+import {userFetch} from "../../https/user/userFetch";
 
 export const userSlice = createSlice({
   name: "userSlice",
   initialState: {
     users: [],
+    token: "",
     pagination: {
       currentPage: 1,
       pageSize: 10,
@@ -39,3 +40,4 @@ export const userThunks = {
     };
   },
 };
+

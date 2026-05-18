@@ -1,4 +1,5 @@
 import { useState } from "react";
+import styles from "./css/Environment.module.css";
 
 function ENVParent({
   parentList,
@@ -70,12 +71,12 @@ function ENVParent({
   };
 
   return (
-    <div className="left-panel">
-      <div className="card">
+    <div className={styles.leftPanel}>
+      <div className={styles.card}>
         <h2>상위 분류</h2>
 
-        <div className="search-area">
-          <div className="form-group">
+        <div className={styles.addForm}>
+          <div className={styles.formGroup}>
             <label>환경 변수 ID</label>
 
             <input
@@ -87,7 +88,7 @@ function ENVParent({
             />
           </div>
 
-          <div className="form-group">
+          <div className={styles.formGroup}>
             <label>환경 변수명</label>
 
             <input
@@ -98,12 +99,16 @@ function ENVParent({
             />
           </div>
 
-          <button className="blue-btn" onClick={handleAdd}>
-            + 추가
-          </button>
+          <div className={styles.formGroup}>
+            <label>&nbsp;</label>
+
+            <button className={styles.blueBtn} onClick={handleAdd}>
+              + 추가
+            </button>
+          </div>
         </div>
 
-        <table>
+        <table className={styles.table}>
           <thead>
             <tr>
               <th>환경 변수 ID</th>
@@ -116,7 +121,9 @@ function ENVParent({
             {parentList.map((item) => (
               <tr
                 key={item.envId}
-                className={selectedParent === item.envId ? "active-row" : ""}
+                className={
+                  selectedParent === item.envId ? styles.activeRow : ""
+                }
                 onClick={() => setSelectedParent(item.envId)}
               >
                 <td>{item.envId}</td>
@@ -134,10 +141,10 @@ function ENVParent({
                 </td>
 
                 <td>
-                  <div className="icon-group">
+                  <div className={styles.iconGroup}>
                     {editingId === item.envId ? (
                       <button
-                        className="icon-btn"
+                        className={styles.iconBtn}
                         onClick={(e) => {
                           e.stopPropagation();
 
@@ -148,7 +155,7 @@ function ENVParent({
                       </button>
                     ) : (
                       <button
-                        className="icon-btn"
+                        className={styles.iconBtn}
                         onClick={(e) => {
                           e.stopPropagation();
 
@@ -160,7 +167,7 @@ function ENVParent({
                     )}
 
                     <button
-                      className="icon-btn icon-delete"
+                      className={`${styles.iconBtn} ${styles.iconDelete}`}
                       onClick={(e) => {
                         e.stopPropagation();
 
