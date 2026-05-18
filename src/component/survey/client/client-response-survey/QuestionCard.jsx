@@ -1,26 +1,43 @@
-const QuestionCard = ({ satisfaction, setSatisfaction }) => {
+const QuestionCard = ({ currentQuestion, answers, onAnswerChange }) => {
   return (
-    <div className="question-card">
-      <div className="question-title">
-        <span>Q1.</span>
-        <p>우리 서비스 전반에 대한 만족도는 어느 정도인가요?</p>
+    <section className="question-card">
+      <div className="question-title-row">
+        <span className="question-number">Q{currentQuestion.number}.</span>
+        <span className="question-content">{currentQuestion.content}</span>
       </div>
 
-      <div className="radio-list">
-        {["매우 만족", "만족", "보통", "불만족", "매우 불만족"].map((item) => (
-          <label key={item} className="radio-item">
-            <input
-              type="radio"
-              name="satisfaction"
-              value={item}
-              checked={satisfaction === item}
-              onChange={(event) => setSatisfaction(event.target.value)}
-            />
-            <span>{item}</span>
-          </label>
-        ))}
-      </div>
-    </div>
+      {currentQuestion.type === "SCALE" && (
+        <div className="option-list">
+          {currentQuestion.options.map((option) => (
+            <label className="option-item" key={option}>
+              <input
+                type="radio"
+                name={currentQuestion.questionId}
+                value={option}
+                checked={answers[currentQuestion.questionId] === option}
+                onChange={(event) =>
+                  onAnswerChange(currentQuestion.questionId, event.target.value)
+                }
+              />
+              <span>{option}</span>
+            </label>
+          ))}
+        </div>
+      )}
+
+      {currentQuestion.type === "TEXT" && (
+        <textarea
+          className="answer-textarea"
+          maxLength={300}
+          placeholder={currentQuestion.placeholder}
+          value={answers[currentQuestion.questionId] ?? ""}
+          onChange={(event) =>
+            onAnswerChange(currentQuestion.questionId, event.target.value)
+          }
+        />
+      )}
+    </section>
   );
 };
+
 export default QuestionCard;
