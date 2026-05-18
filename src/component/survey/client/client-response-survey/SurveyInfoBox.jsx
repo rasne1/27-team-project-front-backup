@@ -1,4 +1,4 @@
-const SurveyInfoBox = (surveyData) => {
+const SurveyInfoBox = ({ surveyData }) => {
   return (
     <div className="survey-info-box">
       <div className="survey-info-row">

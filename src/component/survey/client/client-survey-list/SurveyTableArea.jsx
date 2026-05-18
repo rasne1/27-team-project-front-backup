@@ -5,8 +5,10 @@ const SurveyTableArea = ({ surveys, onSurveyActionClick }) => {
         return "survey-action-button start";
       case "응답 중":
         return "survey-action-button progress";
+      // 조회하기 로 변경
       case "응답완료":
         return "survey-action-button complete";
+      // 응답취소는 버튼이 아닌 텍스트로 변경(클릭시 alert 표시하는건 같음)
       case "응답취소":
         return "survey-action-button canceled";
       default:

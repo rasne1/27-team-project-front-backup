@@ -1,4 +1,4 @@
-const SurveySectionBox = (currentQuestion) => {
+const SurveySectionBox = ({ currentQuestion }) => {
   return (
     <div className="survey-section-box">
       <div className="survey-section-label">분야</div>
