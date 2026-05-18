@@ -1,4 +1,3 @@
-
 export const userRegistFetch = async (
   usrId,
   usrEmail,
@@ -30,8 +29,9 @@ export const userRegistFetch = async (
   } catch (error) {
     return {
       error,
-    }
-  }}
+    };
+  }
+};
 
 export const userFetch = async (searchKeyword) => {
   try {
@@ -48,7 +48,7 @@ export const userFetch = async (searchKeyword) => {
       errors: "사용자 목록을 불러오지 못했습니다.",
       body: {
         users: [],
-        pagination: { currentPage: 1, pageSize: 10, totalCount: 0 },
+        pagination: { currentPage: 1, pageSize: 10, startRow: 0 },
       },
     };
   }
@@ -89,7 +89,6 @@ export const userFetchDelete = async (usrPkId, usrDelReason) => {
     return {
       result: false,
       error: "사용자 삭제에 실패했습니다.",
-
     };
-  }}
-
+  }
+};

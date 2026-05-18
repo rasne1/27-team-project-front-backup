@@ -1,25 +1,17 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { fetchParticipantList } from "../../https/survey/surveyFetch";
+import { surveyFetch } from "../../https/survey/surveyFetch";
 
 export const surveySlice = createSlice({
   name: "surveySlice",
   initialState: {
-    surveyList: [],
-    selectedSurveyId: null,
-    participants: [],
+    surveys: [],
+    pagination: { currentPage: 1, pageSize: 10, startRow: 0 },
   },
   reducers: {
-    addSurvey: (state, action) => {
-      state.surveyList.push(action.payload);
-    },
-    updateSurveyStatus: (state, action) => {
-      state.surveyList = action.payload;
-    },
-    selectSurvey: (state, action) => {
-      state.selectedSurveyId = action.payload;
-    },
-    setParticipants: (state, action) => {
-      state.participants = action.payload;
+    setSurveys: (state, action) => {
+      const payload = action.payload ?? {};
+      state.surveys = Array.isArray(payload.surveys) ? payload.surveys : [];
+      state.pagination = { ...state.pagination, ...(payload.pagination ?? {}) };
     },
   },
 });
@@ -27,17 +19,15 @@ export const surveySlice = createSlice({
 export const surveyActions = surveySlice.actions;
 
 export const surveyThunks = {
-  getParticipantList() {
+  refresh(searchKeyword) {
     return async (dispatcher) => {
-      const participantList = await fetchParticipantList();
+      const surveyList = await surveyFetch(searchKeyword);
 
-      dispatcher(surveyActions.setParticipants(participantList.body));
+      dispatcher(surveyActions.setSurveys(surveyList.body));
 
-      if (participantList.errors) {
-        alert(participantList.errors);
+      if (surveyList.errors) {
+        alert(surveyList.errors);
       }
     };
   },
 };
-
-export default surveySlice.reducer;
