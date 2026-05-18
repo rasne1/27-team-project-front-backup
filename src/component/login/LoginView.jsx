@@ -1,15 +1,15 @@
-import styles from './css/LoginModal.module.css';
-import naverLogo from './image/naver_logo.png';
-import googleLogo from './image/google_logo.png';
-import githubLogo from './image/github_logo.png';
+import styles from "./css/LoginModal.module.css";
+import naverLogo from "./image/naver_logo.png";
+import googleLogo from "./image/google_logo.png";
+import githubLogo from "./image/github_logo.png";
 
-import { fetchWrapper } from './utils/fetchWrapper.js';
-import { loginPageActions } from '../../toolkit/slices/loginPageSlice';
-import { useDispatch } from 'react-redux';
-import { AuthActionLink } from './layout/AuthActionLink';
-import { AuthLayout } from './layout/AuthLayout';
-import { AuthInput } from './layout/AuthInput';
-import { useRef } from 'react';
+import { fetchWrapper } from "./utils/fetchWrapper.js";
+import { loginPageActions } from "../../toolkit/slices/loginPageSlice";
+import { useDispatch } from "react-redux";
+import { AuthActionLink } from "./layout/AuthActionLink";
+import { AuthLayout } from "./layout/AuthLayout";
+import { AuthInput } from "./layout/AuthInput";
+import { useRef } from "react";
 
 export const LoginView = () => {
   const dispatch = useDispatch();
@@ -34,12 +34,12 @@ export const LoginView = () => {
         `http://${currentIp}:8080/api/user/test/login`,
         loginData,
       );
-      sessionStorage.setItem('accessToken', data.token);
+      sessionStorage.setItem("accessToken", data.token);
 
-      alert('로그인 성공!');
+      alert("로그인 성공!");
       dispatch(loginPageActions.closeModal());
     } catch (error) {
-      console.error('로그인 실패:', error.message);
+      console.error("로그인 실패:", error.message);
     }
   };
 
@@ -58,11 +58,11 @@ export const LoginView = () => {
       <div className={styles.findLinks}>
         <AuthActionLink
           text="아이디 찾기"
-          onClick={() => handleChangeView('FIND_ID')}
+          onClick={() => handleChangeView("FIND_ID")}
         />
         <AuthActionLink
           text="비밀번호 찾기"
-          onClick={() => handleChangeView('FIND_PW')}
+          onClick={() => handleChangeView("FIND_PW")}
         />
       </div>
 

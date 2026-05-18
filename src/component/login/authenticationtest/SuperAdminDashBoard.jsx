@@ -1,18 +1,18 @@
-import { useEffect, useState } from 'react';
-import { fetchWrapper } from '../utils/fetchWrapper';
+import { useEffect, useState } from "react";
+import { fetchWrapper } from "../utils/fetchWrapper";
 
 export const SuperAdminDashboard = () => {
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     const getAdminData = async () => {
       try {
         const resText = await fetchWrapper.get(
-          'http://localhost:8080/api/user/test/superadmin',
+          "http://localhost:8080/api/user/test/superadmin",
         );
         setMessage(resText);
       } catch (error) {
-        console.error('접근 거부됨', error);
+        console.error("접근 거부됨", error);
       }
     };
 
