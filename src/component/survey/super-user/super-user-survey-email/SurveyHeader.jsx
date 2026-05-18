@@ -1,4 +1,6 @@
 const SurveyHeader = ({ surveyName, currentStatus }) => {
+  // const detailData = useSelector((store) => store.oneList);
+
   return (
     <div className="page-header">
       <div className="header-left">

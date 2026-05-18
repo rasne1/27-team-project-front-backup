@@ -1,19 +1,26 @@
 const questionType = ["척도형", "입력형", "선택형"];
-const countOption = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const options = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-const ScaleOptions = ({ question, onScaleCountChange, onScaleLabelChange }) => {
+const ScaleOptions = ({
+  question,
+  fieldId,
+  onScaleCountChange,
+  onScaleLabelChange,
+}) => {
   const { id, scaleCount, scaleLabels = [] } = question;
 
   return (
     <div className="question-sub">
       <div className="sub-field">
-        <span className="sub-label">척도 항목 수</span>
+        <span className="sub-label">척도 수</span>
         <select
           className="sub-select"
           value={scaleCount}
-          onChange={(e) => onScaleCountChange(id, Number(e.target.value))}
+          onChange={(e) =>
+            onScaleCountChange(fieldId, id, Number(e.target.value))
+          }
         >
-          {countOption.map((n) => (
+          {options.map((n) => (
             <option key={n} value={n}>
               {n}
             </option>
@@ -21,7 +28,7 @@ const ScaleOptions = ({ question, onScaleCountChange, onScaleLabelChange }) => {
         </select>
       </div>
       <div className="sub-field scale-labels-field">
-        <span className="sub-label">척도 명 ({scaleCount}개)</span>
+        <span className="sub-label">척도 선택안</span>
         <div className="scale-labels-row">
           {scaleLabels.map((label, idx) => (
             <input
@@ -30,7 +37,9 @@ const ScaleOptions = ({ question, onScaleCountChange, onScaleLabelChange }) => {
               type="text"
               placeholder={`${idx + 1}번`}
               value={label}
-              onChange={(e) => onScaleLabelChange(id, idx, e.target.value)}
+              onChange={(e) =>
+                onScaleLabelChange(fieldId, id, idx, e.target.value)
+              }
             />
           ))}
         </div>
@@ -39,12 +48,26 @@ const ScaleOptions = ({ question, onScaleCountChange, onScaleLabelChange }) => {
   );
 };
 
-const InputOptions = () => {
-  return <div className="question-sub"></div>;
+const InputOptions = ({ question, fieldId, onQuestionChange }) => {
+  const { id, answerText } = question;
+
+  return (
+    <div className="question-sub">
+      <textarea
+        className="answer-textarea"
+        placeholder="내용을 자유롭게 입력하세요"
+        value={answerText}
+        onChange={(e) =>
+          onQuestionChange(fieldId, id, "answerText", e.target.value)
+        }
+      />
+    </div>
+  );
 };
 
 const SelectOptions = ({
   question,
+  fieldId,
   onOptionAdd,
   onOptionChange,
   onOptionDelete,
@@ -62,17 +85,20 @@ const SelectOptions = ({
               type="text"
               placeholder={`선택값 ${idx + 1}`}
               value={opt}
-              onChange={(e) => onOptionChange(id, idx, e.target.value)}
+              onChange={(e) => onOptionChange(fieldId, id, idx, e.target.value)}
             />
             <button
               className="btn-option-delete"
-              onClick={() => onOptionDelete(id, idx)}
+              onClick={() => onOptionDelete(fieldId, id, idx)}
             >
               ×
             </button>
           </div>
         ))}
-        <button className="btn btn-option-add" onClick={() => onOptionAdd(id)}>
+        <button
+          className="btn btn-option-add"
+          onClick={() => onOptionAdd(fieldId, id)}
+        >
           선택값 추가
         </button>
       </div>
@@ -83,6 +109,8 @@ const SelectOptions = ({
 const SurveyQuestionItem = ({
   question,
   questionNumber,
+  fieldId,
+  onQuestionDelete,
   onQuestionChange,
   onQuestionTypeChange,
   onScaleCountChange,
@@ -90,22 +118,39 @@ const SurveyQuestionItem = ({
   onOptionAdd,
   onOptionChange,
   onOptionDelete,
-  onQuestionDelete,
 }) => {
-  const { id, type, text } = question;
+  const { id, text, type } = question;
 
   return (
     <div className="question-item">
-      <div className="question-num">
-        <span>Q{questionNumber}</span>
+      <div className="question-header">
+        <div className="question-title-row">
+          <span className="question-number">{questionNumber}.</span>
+          <input
+            className="question-text-input"
+            type="text"
+            placeholder="설문을 입력하세요."
+            value={text}
+            onChange={(e) =>
+              onQuestionChange(fieldId, id, "text", e.target.value)
+            }
+          />
+        </div>
+        <button
+          className="btn btn-delete"
+          onClick={() => onQuestionDelete(fieldId, id)}
+        >
+          삭제
+        </button>
       </div>
 
-      <div className="question-body">
-        <div className="question-top">
+      <div className="question-options-row">
+        <div className="sub-field">
+          <span className="sub-label">설문 유형</span>
           <select
-            className="type-select"
+            className="sub-select"
             value={type}
-            onChange={(e) => onQuestionTypeChange(id, e.target.value)}
+            onChange={(e) => onQuestionTypeChange(fieldId, id, e.target.value)}
           >
             {questionType.map((t) => (
               <option key={t} value={t}>
@@ -113,47 +158,33 @@ const SurveyQuestionItem = ({
               </option>
             ))}
           </select>
-
-          <input
-            className="question-text-input"
-            type="text"
-            placeholder="질문 내용을 입력하세요"
-            value={text}
-            onChange={(e) => onQuestionChange(id, "text", e.target.value)}
-          />
-
-          <div className="question-actions">
-            <button
-              className="btn btn-delete"
-              onClick={() => onQuestionDelete(id)}
-            >
-              삭제
-            </button>
-          </div>
         </div>
-
-        {type === "척도형" && (
-          <ScaleOptions
-            question={question}
-            onScaleCountChange={onScaleCountChange}
-            onScaleLabelChange={onScaleLabelChange}
-          />
-        )}
-        {type === "입력형" && (
-          <InputOptions
-            question={question}
-            onQuestionChange={onQuestionChange}
-          />
-        )}
-        {type === "선택형" && (
-          <SelectOptions
-            question={question}
-            onOptionAdd={onOptionAdd}
-            onOptionChange={onOptionChange}
-            onOptionDelete={onOptionDelete}
-          />
-        )}
       </div>
+
+      {type === "척도형" && (
+        <ScaleOptions
+          question={question}
+          fieldId={fieldId}
+          onScaleCountChange={onScaleCountChange}
+          onScaleLabelChange={onScaleLabelChange}
+        />
+      )}
+      {type === "입력형" && (
+        <InputOptions
+          question={question}
+          fieldId={fieldId}
+          onQuestionChange={onQuestionChange}
+        />
+      )}
+      {type === "선택형" && (
+        <SelectOptions
+          question={question}
+          fieldId={fieldId}
+          onOptionAdd={onOptionAdd}
+          onOptionChange={onOptionChange}
+          onOptionDelete={onOptionDelete}
+        />
+      )}
     </div>
   );
 };
