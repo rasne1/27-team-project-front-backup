@@ -40,7 +40,8 @@ td {
   font-size: 14px;
 }
 
-span {
+h2 > span {
+  color: #2563eb;
   margin-left: 8px;
 }
 
@@ -48,39 +49,47 @@ span {
   padding: 20px;
 }
 
-.title-area {
+.titleArea {
   margin-bottom: 20px;
 }
 
-.title-area > h1 {
+.titleArea > h1 {
   margin: 0;
   font-size: 28px;
   color: #222;
 }
 
-.title-area > p {
+.titleArea > p {
   margin-top: 8px;
   color: #777;
   font-size: 14px;
 }
 
 /* 전체 레이아웃 */
-.content-area {
+.contentArea {
   display: flex;
   gap: 20px;
-  align-items: flex-start;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  width: fit-content;
+  margin: 0 auto;
 }
 
 /* 왼쪽 패널 */
-.left-panel {
-  width: 520px;
+.leftPanel {
+  width: 420px;
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 /* 오른쪽 패널 */
-.right-panel {
-  flex: 1;
+.rightPanel {
+  width: 800px;
+  flex-shrink: 0;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 /* 카드 */
@@ -92,8 +101,9 @@ span {
   margin-bottom: 20px;
 }
 
-.left-panel > .card {
-  min-height: 720px;
+.leftPanel > .card {
+  flex: 1;
+  padding-bottom: 0;
 }
 
 .card > h2 {
@@ -102,34 +112,8 @@ span {
   font-size: 20px;
 }
 
-.card > h2 > span {
-  color: #2563eb;
-}
-
-.top-header h2 > span {
-  color: #2563eb;
-}
-
-/* 상위 분류 추가 */
-.search-area {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 14px;
-  align-items: end;
-  margin-bottom: 20px;
-  width: 100%;
-}
-
-.search-area .form-group {
-  width: 100%;
-}
-
-.search-area .form-group > input {
-  width: 100%;
-}
-
 /* 버튼 */
-.blue-btn {
+.blueBtn {
   height: 34px;
   min-width: 72px;
   border: none;
@@ -150,13 +134,13 @@ tbody > tr:hover {
 }
 
 /* 선택 row */
-.active-row {
+.activeRow {
   background-color: #eef4ff;
   border-left: 3px solid #2563eb;
 }
 
 /* 상단 헤더 */
-.top-header {
+.topHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -164,17 +148,17 @@ tbody > tr:hover {
 }
 
 /* 검색 */
-.search-box {
+.searchBox {
   display: flex;
   flex-shrink: 0;
 }
 
-.search-box > input {
+.searchBox > input {
   width: 220px;
   border-radius: 6px 0 0 6px;
 }
 
-.search-box > button {
+.searchBox > button {
   width: 45px;
   border: 1px solid #d1d5db;
   border-left: none;
@@ -184,13 +168,13 @@ tbody > tr:hover {
 }
 
 /* 수정 삭제 버튼 */
-.icon-group {
+.iconGroup {
   display: flex;
   justify-content: center;
   gap: 10px;
 }
 
-.icon-btn {
+.iconBtn {
   border: 1px solid #dbe2ea;
   background-color: white;
   width: 34px;
@@ -199,53 +183,56 @@ tbody > tr:hover {
   cursor: pointer;
 }
 
-.icon-delete {
+.iconDelete {
   color: red;
 }
 
 /* 하위 분류 추가 */
-.add-card {
+.addCard {
   padding-bottom: 30px;
 }
 
-.add-form {
+/* 상위 분류 추가*/
+.addForm {
   display: flex;
   align-items: flex-end;
   gap: 14px;
+  width: 100%;
 }
 
-.form-group {
+.formGroup {
   flex: 1;
   min-width: 0;
 }
 
-.form-group > label {
+.formGroup > label {
   display: block;
   margin-bottom: 8px;
   font-size: 14px;
   font-weight: bold;
 }
 
-.add-form .form-group > input {
+.addForm .formGroup:last-child {
+  flex: none;
+}
+
+.addForm .formGroup > input {
   width: 100%;
 }
 
-.add-form > .blue-btn {
-  height: 34px;
-  padding: 0 18px;
-}
-
 /* 상세 정보 */
-.detail-row td {
+.detailRow td {
   background-color: #f8fafc;
   padding: 20px;
 }
 
-.detail-box {
-  text-align: center;
-  line-height: 1.8;
+.detailBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
 }
 
-.detail-box p {
+.detailBox p {
   margin: 4px 0;
 }
