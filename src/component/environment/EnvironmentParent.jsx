@@ -1,4 +1,5 @@
 import { useState } from "react";
+import styles from "./css/Environment.module.css";
 
 function ENVParent({
   parentList,
@@ -29,44 +30,53 @@ function ENVParent({
       return;
     }
 
-    const isDuplicate = parentList.some((item) => item.id === id);
+    const isDuplicate = parentList.some((item) => item.envId === id);
+
     if (isDuplicate) {
       alert("이미 사용중인 아이디입니다. 다른 아이디를 입력하세요");
       return;
     }
 
+    const now = new Date().toLocaleString();
+
     const newParent = {
-      id,
-      name,
+      envId: id,
+      envName: name,
+      envParentId: null,
+      envRequired: 1,
+      envCreateId: "admin",
+      envCreateDate: now,
+      envModifyId: null,
+      envModifyDate: null,
     };
 
     addParent(newParent);
 
-    setSelectedParent("");
+    setSelectedParent(id);
 
     setId("");
     setName("");
   };
 
   const startEdit = (item) => {
-    setEditingId(item.id);
-    setEditName(item.name);
+    setEditingId(item.envId);
+    setEditName(item.envName);
   };
 
-  const saveEdit = (id) => {
-    updateParent(id, editName);
+  const saveEdit = (envId) => {
+    updateParent(envId, editName);
 
     setEditingId(null);
     setEditName("");
   };
 
   return (
-    <div className="left-panel">
-      <div className="card">
+    <div className={styles.leftPanel}>
+      <div className={styles.card}>
         <h2>상위 분류</h2>
 
-        <div className="search-area">
-          <div className="form-group">
+        <div className={styles.addForm}>
+          <div className={styles.formGroup}>
             <label>환경 변수 ID</label>
 
             <input
@@ -78,7 +88,7 @@ function ENVParent({
             />
           </div>
 
-          <div className="form-group">
+          <div className={styles.formGroup}>
             <label>환경 변수명</label>
 
             <input
@@ -89,12 +99,16 @@ function ENVParent({
             />
           </div>
 
-          <button className="blue-btn" onClick={handleAdd}>
-            + 추가
-          </button>
+          <div className={styles.formGroup}>
+            <label>&nbsp;</label>
+
+            <button className={styles.blueBtn} onClick={handleAdd}>
+              + 추가
+            </button>
+          </div>
         </div>
 
-        <table>
+        <table className={styles.table}>
           <thead>
             <tr>
               <th>환경 변수 ID</th>
@@ -106,41 +120,45 @@ function ENVParent({
           <tbody>
             {parentList.map((item) => (
               <tr
-                key={item.id}
-                className={selectedParent === item.id ? "active-row" : ""}
-                onClick={() => setSelectedParent(item.id)}
+                key={item.envId}
+                className={
+                  selectedParent === item.envId ? styles.activeRow : ""
+                }
+                onClick={() => setSelectedParent(item.envId)}
               >
-                <td>{item.id}</td>
+                <td>{item.envId}</td>
 
                 <td>
-                  {editingId === item.id ? (
+                  {editingId === item.envId ? (
                     <input
                       type="text"
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
                     />
                   ) : (
-                    item.name
+                    item.envName
                   )}
                 </td>
 
                 <td>
-                  <div className="icon-group">
-                    {editingId === item.id ? (
+                  <div className={styles.iconGroup}>
+                    {editingId === item.envId ? (
                       <button
-                        className="icon-btn"
+                        className={styles.iconBtn}
                         onClick={(e) => {
                           e.stopPropagation();
-                          saveEdit(item.id);
+
+                          saveEdit(item.envId);
                         }}
                       >
                         💾
                       </button>
                     ) : (
                       <button
-                        className="icon-btn"
+                        className={styles.iconBtn}
                         onClick={(e) => {
                           e.stopPropagation();
+
                           startEdit(item);
                         }}
                       >
@@ -149,10 +167,11 @@ function ENVParent({
                     )}
 
                     <button
-                      className="icon-btn icon-delete"
+                      className={`${styles.iconBtn} ${styles.iconDelete}`}
                       onClick={(e) => {
                         e.stopPropagation();
-                        deleteParent(item.id);
+
+                        deleteParent(item.envId);
                       }}
                     >
                       🗑

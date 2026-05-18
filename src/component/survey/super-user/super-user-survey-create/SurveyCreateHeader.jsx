@@ -1,68 +1,68 @@
-// const fieldOption = ["a", "b", "c", "d", "e"];
-
-const SurveyCreateHeader = ({ surveyInfo, onSurveyInfoChange }) => {
-  const { name, field, startDate, endDate, expectedTime } = surveyInfo;
+const SurveyCreateHeader = ({ surveyInfo, onInfoChange }) => {
+  const { title, subtitle, surveyor, startDate, endDate, overview } =
+    surveyInfo;
 
   return (
-    <div className="create-header">
-      <div className="header-field">
-        <span className="field-label">설문형</span>
+    <div className="create-info">
+      <div className="info-row">
         <input
-          className="field-input"
+          className="info-input"
           type="text"
-          value={name}
-          onChange={(e) => onSurveyInfoChange("name", e.target.value)}
+          placeholder="설문 제목을 입력하세요."
+          value={title}
+          onChange={(e) => onInfoChange("title", e.target.value)}
         />
       </div>
 
-      <div className="header-divider" />
-
-      <div className="header-field">
-        <span className="field-label">설문 분야</span>
+      <div className="info-row">
         <input
-          className="field-input"
+          className="info-input"
           type="text"
-          value={field}
-          onChange={(e) => onSurveyInfoChange("field", e.target.value)}
+          placeholder="설문 부제목을 입력하세요."
+          value={subtitle}
+          onChange={(e) => onInfoChange("subtitle", e.target.value)}
         />
       </div>
 
-      <div className="header-divider" />
-
-      <div className="header-field">
-        <span className="field-label">설문 기간</span>
-        <div className="date-range">
-          <input
-            className="field-input date-input"
-            type="date"
-            value={startDate}
-            onChange={(e) => onSurveyInfoChange("startDate", e.target.value)}
-          />
-          <span className="date-separator">~</span>
-          <input
-            className="field-input date-input"
-            type="date"
-            value={endDate}
-            onChange={(e) => onSurveyInfoChange("endDate", e.target.value)}
-          />
-        </div>
+      <div className="info-row">
+        <input
+          className="info-input"
+          type="text"
+          placeholder="설문자를 입력하세요."
+          value={surveyor}
+          onChange={(e) => onInfoChange("surveyor", e.target.value)}
+        />
       </div>
 
-      <div className="header-divider" />
+      <div className="info-row">
+        <input
+          className="info-input"
+          type="text"
+          placeholder="설문 시작 일자를 입력하세요."
+          value={startDate}
+          onFocus={(e) => (e.target.type = "date")}
+          onBlur={(e) => (e.target.type = "text")}
+          onChange={(e) => onInfoChange("startDate", e.target.value)}
+        />
+        <span className="date-separator">~</span>
+        <input
+          className="info-input"
+          type="text"
+          placeholder="설문 종료 일자를 입력하세요."
+          value={endDate}
+          onFocus={(e) => (e.target.type = "date")}
+          onBlur={(e) => (e.target.type = "text")}
+          onChange={(e) => onInfoChange("endDate", e.target.value)}
+        />
+      </div>
 
-      <div className="header-field">
-        <span className="field-label">예상 완료 시간(분)</span>
-        <div className="duration-input-group">
-          <input
-            className="field-input duration-input"
-            type="number"
-            min="1"
-            step="1"
-            placeholder="예: 50"
-            value={expectedTime}
-            onChange={(e) => onSurveyInfoChange("expectedDate", e.target.value)}
-          />
-        </div>
+      <div className="info-row">
+        <input
+          className="info-textarea"
+          placeholder="설문 개요를 입력하세요."
+          value={overview}
+          onChange={(e) => onInfoChange("overview", e.target.value)}
+        />
       </div>
     </div>
   );

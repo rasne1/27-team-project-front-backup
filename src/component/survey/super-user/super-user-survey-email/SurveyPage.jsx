@@ -1,11 +1,19 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import "./SurveyStatusModal.css";
 import SurveyHeader from "./SurveyHeader.jsx";
 import SurveySection from "./SurveySection.jsx";
 import SurveyFooter from "./SurveyFooter.jsx";
 import StatusModal from "./StatusModal.jsx";
+import { surveyThunks } from "../../../../toolkit/slices/surveySlice.js";
 
 const statusFlow = ["작성중", "진행중", "완료"];
+
+const statusMap = {
+  1: "작성중",
+  2: "진행중",
+  3: "완료",
+};
 
 const getNextStatus = (current) => {
   const idx = statusFlow.indexOf(current);
@@ -13,10 +21,35 @@ const getNextStatus = (current) => {
 };
 
 const SurveyPage = () => {
+  const dispatch = useDispatch();
+  const { selectedSurveyId, surveyDetail } = useSelector(
+    (state) => state.survey,
+  );
+
   const [{ currentStatus, isModalOpen }, setSurveyState] = useState({
     currentStatus: "작성중",
     isModalOpen: false,
   });
+
+  useEffect(() => {
+    // 임시 테스트용 - 나중에 삭제
+    const testId = "SV-20260514-000002";
+    dispatch(surveyThunks.getSurveyDetail(testId));
+  }, []);
+  // useEffect(() => {
+  //   if (selectedSurveyId) {
+  //     dispatch(surveyThunks.getSurveyDetail(selectedSurveyId));
+  //   }
+  // }, [selectedSurveyId]);
+
+  useEffect(() => {
+    if (surveyDetail?.svStatus) {
+      setSurveyState((prevData) => ({
+        ...prevData,
+        currentStatus: statusMap[surveyDetail.svStatus] ?? "작성중",
+      }));
+    }
+  }, [surveyDetail]);
 
   const nextStatus = getNextStatus(currentStatus);
 
@@ -39,10 +72,13 @@ const SurveyPage = () => {
   return (
     <div className="page">
       <SurveyHeader
-        surveyName="복지 제도 만족도 조사"
+        surveyName={surveyDetail?.svTitle ?? "설문명"}
         currentStatus={currentStatus}
       />
-      <SurveySection />
+      <SurveySection
+        surveyDetail={surveyDetail}
+        currentStatus={currentStatus}
+      />
       <SurveyFooter
         nextStatus={nextStatus}
         onNextStatusButtonClick={onNextStatusButtonClickHandler}
