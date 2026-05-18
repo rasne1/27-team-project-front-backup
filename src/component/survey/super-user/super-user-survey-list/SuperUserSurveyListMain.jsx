@@ -5,7 +5,6 @@ import TableArea from "./TableArea.jsx";
 import TopArea from "./TopArea.jsx";
 import { useEffect, useState } from "react";
 import { surveyThunks } from "../../../../toolkit/slices/surveySlice";
-import { current } from "@reduxjs/toolkit";
 
 const defaultSearchKeyword = {
   searchKeyword: "",
