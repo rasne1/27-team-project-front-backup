@@ -31,15 +31,21 @@ const TableArea = () => {
           <tr>
             <th rowSpan={2}>설문 번호</th>
             <th rowSpan={2}>설문명</th>
+            {/* TODO: 문항수: FK 연결 후 끌어오기*/}
             <th rowSpan={2}>설문 문항수</th>
             <th rowSpan={2}>예상 완료 시간</th>
             <th rowSpan={2}>진행 여부</th>
             <th colSpan={2}>참여율(%)</th>
             <th colSpan={2}>설문기간</th>
+            {/* TODO: 상태 변경: onClick={DB 변경} */}
             <th rowSpan={2}>상태 변경</th>
+            {/* TODO: 설문 복사: FK 연결 후 설문 복사 기능 추가 */}
             <th rowSpan={2}>설문 복사</th>
+            {/* TODO: 설문 복사: FK 연결 후 설문 복사 기능 추가 */}
             <th rowSpan={2}>보고서 미리보기</th>
+            {/* TODO: 설문 복사: FK 연결 후 설문 복사 기능 추가 */}
             <th rowSpan={2}>답변 보기</th>
+            {/* TODO: 설문 복사: FK 연결 후 설문 복사 기능 추가 */}
             <th colSpan={2}>등록</th>
             <th colSpan={2}>수정</th>
           </tr>
