@@ -1,20 +1,32 @@
-import { useState } from "react";
-import { useSelector } from "react-redux";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
 import styles from "../faq/css/Faq.module.css";
+import { faqThunks } from "../../toolkit/slices/faqSlice";
 
-export const FaqList = () => {
+export const FaqList = ({ keyword }) => {
   const [openId, setOpenId] = useState(null);
 
   const toggleFaq = (id) => {
     setOpenId((prev) => (prev === id ? null : id));
   };
 
-  const { faqList } = useSelector((store) => store.faq);
+  const { faqList, allFaqList } = useSelector((store) => store.faq);
+
+  const dispatcher = useDispatch();
+  useEffect(() => {
+    dispatcher(faqThunks.refreshAllList());
+  }, []);
+
+  const targetList = keyword.trim() ? allFaqList : faqList;
+
+  const filterList = targetList.filter((faq) =>
+    faq.fqQuestion.toLowerCase().includes(keyword.toLowerCase()),
+  );
 
   return (
     <div className={styles.faqUserList}>
-      {faqList.map((faq) => {
+      {filterList.map((faq) => {
         const isOpen = openId === faq.fqId;
 
         return (

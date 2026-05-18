@@ -11,6 +11,8 @@ import { faqThunks } from "../../../toolkit/slices/faqSlice";
 const FaqUserPage = () => {
   const [selectCategory, setSelectCategory] = useState(1);
 
+  const [keyword, setKeyword] = useState("");
+
   const dispatcher = useDispatch();
 
   useEffect(() => {
@@ -25,9 +27,9 @@ const FaqUserPage = () => {
       />
 
       <div className={styles.faqMain}>
-        <FaqSearch />
+        <FaqSearch setKeyword={setKeyword} />
 
-        <FaqList />
+        <FaqList keyword={keyword} />
       </div>
     </div>
   );

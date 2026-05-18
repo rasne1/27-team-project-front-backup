@@ -16,17 +16,28 @@ export const FaqSidebar = ({
   const { categoryList } = useSelector((store) => store.faq);
 
   useEffect(() => {
+    console.log("sidebar mounted");
     dispatcher(faqThunks.categoryList());
   }, []);
 
-  console.log(categoryList);
+  const onDeleteCategory = () => {
+    dispatcher(faqThunks.deleteCategory(selectCategory));
+  };
 
   return (
     <div className={styles.faqCategoryBox}>
       {isAdmin && (
-        <button className={styles.faqCategoryAddButton} onClick={openModal}>
-          분야 추가
-        </button>
+        <>
+          <button className={styles.faqCategoryAddButton} onClick={openModal}>
+            분야 추가
+          </button>
+          <button
+            className={styles.faqCategoryAddButton}
+            onClick={onDeleteCategory}
+          >
+            분야 삭제
+          </button>
+        </>
       )}
 
       {categoryList.map((category) => (

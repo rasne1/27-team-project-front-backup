@@ -22,8 +22,20 @@ export const fetchFaqAdminList = async (envId) => {
   }
 };
 
+export const fetchFindAllList = async () => {
+  const fetchResult = await fetch(
+    `http://121.133.158.143:8080/api/faq/user/list`,
+  );
+  try {
+    const faqResult = await fetchResult.json();
+    return faqResult;
+  } catch (e) {
+    return { error: "서비스 중지" };
+  }
+};
+
 export const fetchRegisterFaq = async (faqId) => {
-  await fetch(`http://121.133.158.143:8080/api/admin/faq/${faqId}`, {
+  await fetch(`http://121.133.158.143:8080/api/admin/faq/display/${faqId}`, {
     method: "POST",
   });
 };
@@ -66,13 +78,17 @@ export const fetchDeleteFaq = async (fqId) => {
 };
 
 export const fetchCategoryList = async () => {
-  const fetchResult = await fetch(
-    `http://121.133.158.143:8080/api/faq/categoryList`,
-  );
+  console.log("fetchCategoryList called");
   try {
+    const fetchResult = await fetch(
+      `http://121.133.158.143:8080/api/faq/categoryList`,
+    );
+    console.log(fetchResult);
     const faqResult = await fetchResult.json();
+    console.log(faqResult);
     return faqResult;
   } catch (e) {
+    console.error(e);
     return { error: "서비스 중지" };
   }
 };
@@ -88,4 +104,33 @@ export const fetchQuestionsList = async () => {
   } catch (e) {
     return { error: "서비스 중지" };
   }
+};
+
+export const fetchAddCategory = async (category) => {
+  const fetchResult = await fetch(
+    `http://121.133.158.143:8080/api/admin/faq/write/category`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+
+      body: JSON.stringify(category),
+    },
+  );
+  try {
+    const faqResult = await fetchResult.json();
+    return faqResult;
+  } catch (e) {
+    return { error: "서비스 중지" };
+  }
+};
+
+export const fetchDeleteCategory = async (envId) => {
+  await fetch(
+    `http://121.133.158.143:8080/api/admin/faq/delete/category/${envId}`,
+    {
+      method: "POST",
+    },
+  );
 };

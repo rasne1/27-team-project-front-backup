@@ -11,7 +11,9 @@ import { useDispatch } from "react-redux";
 import { faqThunks } from "../../../toolkit/slices/faqSlice";
 
 const FaqAdminPage = () => {
-  const [selectCategory, setSelectCategory] = useState(1);
+  const [selectCategory, setSelectCategory] = useState("0201");
+
+  const [keyword, setKeyword] = useState("");
 
   const [editFaq, setEditFaq] = useState(null);
 
@@ -27,16 +29,6 @@ const FaqAdminPage = () => {
     dispatcher(faqThunks.refresh(selectCategory));
   }, [selectCategory]);
 
-  const [categoryList, setCategoryList] = useState([
-    { id: 1, name: "로그인 관련" },
-    { id: 2, name: "설문 관련" },
-    { id: 3, name: "교육 관련" },
-  ]);
-
-  const addCategory = (newCategory) => {
-    setCategoryList((prev) => [...prev, newCategory]);
-  };
-
   return (
     <div className={styles.faqAdminPage}>
       {/* 왼쪽 */}
@@ -51,18 +43,17 @@ const FaqAdminPage = () => {
         {modalOpen && (
           <FaqModal
             parentEnvId={parentEnvId}
-            addCategory={addCategory}
-            categoryList={categoryList}
             closeModal={() => setModalOpen(false)}
           />
         )}
       </div>
 
       <div className={styles.faqAdminRight}>
-        <FaqSearch />
+        <FaqSearch setKeyword={setKeyword} />
 
         <FaqWrite
           selectCategory={selectCategory}
+          setSelectCategory={setSelectCategory}
           editFaq={editFaq}
           setEditFaq={setEditFaq}
           isOpen={isOpen}
@@ -73,6 +64,7 @@ const FaqAdminPage = () => {
           <div>FAQ 목록들</div>
 
           <FaqAdminList
+            keyword={keyword}
             selectCategory={selectCategory}
             setEditFaq={setEditFaq}
             setIsOpen={setIsOpen}

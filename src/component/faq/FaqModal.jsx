@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 
 import styles from "../faq/css/Faq.module.css";
 
-import { faqActions } from "../../toolkit/slices/faqSlice";
+import { faqThunks } from "../../toolkit/slices/faqSlice";
 
 export const FaqModal = ({ closeModal, parentEnvId }) => {
   const [envId, setEnvId] = useState("");
@@ -18,7 +18,7 @@ export const FaqModal = ({ closeModal, parentEnvId }) => {
 
   const handleAdd = () => {
     const isDuplicate = categoryList.some(
-      (category) => category.id === parseInt(envId),
+      (category) => category.envId === envId,
     );
 
     if (isDuplicate) {
@@ -28,14 +28,14 @@ export const FaqModal = ({ closeModal, parentEnvId }) => {
     }
 
     const newCategory = {
-      id: parseInt(envId),
+      envId,
 
-      name: envName,
+      envName,
 
-      parentEnvId,
+      envParentId: parentEnvId,
     };
 
-    dispatcher(faqActions.addCategory(newCategory));
+    dispatcher(faqThunks.addCategory(newCategory));
 
     closeModal();
   };

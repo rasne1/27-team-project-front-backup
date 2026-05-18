@@ -5,7 +5,12 @@ import styles from "../faq/css/Faq.module.css";
 
 import { faqThunks } from "../../toolkit/slices/faqSlice";
 
-export const FaqAdminList = ({ selectCategory, setEditFaq, setIsOpen }) => {
+export const FaqAdminList = ({
+  selectCategory,
+  setEditFaq,
+  setIsOpen,
+  keyword,
+}) => {
   const dispatcher = useDispatch();
 
   const { adminFaqList } = useSelector((store) => store.faq);
@@ -40,12 +45,15 @@ export const FaqAdminList = ({ selectCategory, setEditFaq, setIsOpen }) => {
     }
   };
 
+  const filterList = adminFaqList.filter((faq) =>
+    faq.fqQuestion.toLowerCase().includes(keyword.toLowerCase()),
+  );
+
   return (
     <>
-      {adminFaqList.map((faq) => {
+      {filterList.map((faq) => {
         return (
           <div className={styles.faqItem} key={faq.fqId}>
-            {/* 상단 버튼 영역 */}
             <div className={styles.faqItemTop}>
               {faq.fqDisplayYn !== "Y" ? (
                 <button
@@ -86,14 +94,12 @@ export const FaqAdminList = ({ selectCategory, setEditFaq, setIsOpen }) => {
               </button>
             </div>
 
-            {/* 질문 */}
             <div className={styles.faqQuestionBox}>
               <div className={styles.faqQuestionTitle}>질문</div>
 
               <div className={styles.faqQuestionText}>{faq.fqQuestion}</div>
             </div>
 
-            {/* 답변 */}
             <div className={styles.faqAnswerBox}>
               <div className={styles.faqAnswerTitle}>답변</div>
 
