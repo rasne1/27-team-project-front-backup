@@ -32,3 +32,11 @@ export const fetchParticipantList = async () => {
   const data = await response.json();
   return data.result.result;
 };
+export const fetchSendSurveyEmail = async (svId, sendToAll) => {
+  const response = await fetch(
+    `http://localhost:8080/api/surveys/${svId}/send-email?sendToAll=${sendToAll}`,
+    { method: "POST" },
+  );
+  const data = await response.json();
+  return data;
+};
