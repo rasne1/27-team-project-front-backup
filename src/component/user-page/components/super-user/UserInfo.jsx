@@ -11,6 +11,12 @@ const UserInfo = () => {
   const [userInfo, setUserInfo] = useState();
   const [deleteReason, setDeleteReason] = useState("");
 
+  if (!userInfo) {
+    return <div>불러오는 중...</div>;
+  }
+  const passwordChangeHistory = userInfo.passwordChangeHistory || [];
+  const usrStatus = userInfo.usrStatus?.trim();
+
   const deleteButtonClickHandler = async () => {
     const reason = deleteReason.trim();
     if (!reason) {
@@ -41,10 +47,7 @@ const UserInfo = () => {
     };
     loadUserInfo();
   }, [userPkId]);
-  if (!userInfo) {
-    return <div>불러오는 중...</div>;
-  }
-  const usrStatus = userInfo.usrStatus?.trim();
+
   const isDeletedUser = usrStatus !== "ACTIVE";
 
   const closeButtonClickHandler = () => {
@@ -90,7 +93,7 @@ const UserInfo = () => {
         )}
       </section>
       <section>
-        <span>비밀번호 변경이력</span>
+        <span>비밀번호 변경 이력</span>
         <table>
           <thead>
             <tr>
@@ -101,9 +104,21 @@ const UserInfo = () => {
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td colSpan={4}>변경 내역이 없습니다.</td>
-            </tr>
+            {passwordChangeHistory?.length === 0 ? (
+              <tr>
+                <td colSpan={4}>변경 내역이 없습니다.</td>
+              </tr>
+            ) : (
+              passwordChangeHistory.map((history, index) => (
+                <tr key={history.pchId}>
+                  <td>{index + 1}</td>
+                  <td>{history.pchDate}</td>
+                  {/* <td>{history.pchEditor}</td> */}
+                  <td>-</td>
+                  <td>{history.pchReason}</td>
+                </tr>
+              ))
+            )}
             <tr>
               <td>1</td>
               <td>2025-11-12</td>
