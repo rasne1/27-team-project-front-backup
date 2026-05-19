@@ -1,7 +1,7 @@
-import styles from '../css/LoginModal.module.css';
-import spsLogo from '../image/SPS_logo.png';
-import { useDispatch } from 'react-redux';
-import { loginPageActions } from '../../../toolkit/slices/loginPageSlice';
+import styles from "../css/LoginModal.module.css";
+import spsLogo from "../image/SPS_logo.png";
+import { useDispatch } from "react-redux";
+import { loginPageActions } from "../../../toolkit/slices/loginPageSlice";
 
 export const AuthLayout = ({ children, title }) => {
   const dispatch = useDispatch();
