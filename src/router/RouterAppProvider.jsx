@@ -14,6 +14,9 @@ import ParticipantMain from "../component/survey/super-user/super-user-survey-pa
 import EnvironmentMain from "../component/environment/EnvironmentMain.jsx";
 import SurveyPage from "../component/survey/super-user/super-user-survey-email/SurveyPage.jsx";
 import SurveyResult from "../component/survey/super-user/super-user-survey-result/SurveyResult.jsx";
+import { SuperAdminDashboard } from "../component/login/authenticationtest/SuperAdminDashBoard.jsx";
+import { AdminDashboard } from "../component/login/authenticationtest/AdminDashBoard.jsx";
+import { UserDashboard } from "../component/login/authenticationtest/UserDashBoard.jsx";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -70,6 +73,18 @@ export const RouterAppProvider = () => {
             { index: true, element: <UserList /> },
             { path: ":userPkId", element: <UserInfo /> },
           ],
+        },
+        {
+          path: "superadmintest",
+          element: <SuperAdminDashboard />,
+        },
+        {
+          path: "admintest",
+          element: <AdminDashboard />,
+        },
+        {
+          path: "usertest",
+          element: <UserDashboard />,
         },
         ...routes,
       ],

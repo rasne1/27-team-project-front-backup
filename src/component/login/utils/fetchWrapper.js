@@ -19,7 +19,6 @@ async function request(method, url, body) {
   const options = {
     method,
     headers,
-    credentials: "include",
   };
 
   if (body) {
