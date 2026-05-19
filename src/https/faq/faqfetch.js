@@ -1,6 +1,6 @@
 export const fetchFaqByCategoryId = async (envId) => {
   const fetchResult = await fetch(
-    `http://121.133.158.143:8080/api/faq/${envId}`,
+    `http://192.168.211.23:8080/api/faq/${envId}`,
   );
   try {
     const faqResult = await fetchResult.json();
@@ -12,7 +12,7 @@ export const fetchFaqByCategoryId = async (envId) => {
 
 export const fetchFaqAdminList = async (envId) => {
   const fetchResult = await fetch(
-    `http://121.133.158.143:8080/api/admin/faq/${envId}`,
+    `http://192.168.211.23:8080/api/admin/faq/${envId}`,
   );
   try {
     const faqResult = await fetchResult.json();
@@ -24,7 +24,7 @@ export const fetchFaqAdminList = async (envId) => {
 
 export const fetchFindAllList = async () => {
   const fetchResult = await fetch(
-    `http://121.133.158.143:8080/api/faq/user/list`,
+    `http://192.168.211.23:8080/api/faq/user/list`,
   );
   try {
     const faqResult = await fetchResult.json();
@@ -35,7 +35,7 @@ export const fetchFindAllList = async () => {
 };
 
 export const fetchRegisterFaq = async (faqId) => {
-  await fetch(`http://121.133.158.143:8080/api/admin/faq/display/${faqId}`, {
+  await fetch(`http://192.168.211.23:8080/api/admin/faq/display/${faqId}`, {
     method: "POST",
   });
 };
@@ -47,7 +47,7 @@ export const fetchUpdateFaq = async (fqId, envId, fqQuestion, fqAnswer) => {
   formData.append("fqAnswer", fqAnswer);
   formData.append("envId", envId);
   const faqResponse = await fetch(
-    `http://121.133.158.143:8080/api/admin/faq/update/${fqId}`,
+    `http://192.168.211.23:8080/api/admin/faq/update/${fqId}`,
     {
       method: "POST",
       body: formData,
@@ -62,7 +62,7 @@ export const fetchAddFaq = async (envId, fqQuestion, fqAnswer) => {
   formData.append("fqAnswer", fqAnswer);
   formData.append("envId", envId);
   const faqResponse = await fetch(
-    `http://121.133.158.143:8080/api/admin/faq/write`,
+    `http://192.168.211.23:8080/api/admin/faq/write`,
     {
       method: "POST",
       body: formData,
@@ -72,30 +72,26 @@ export const fetchAddFaq = async (envId, fqQuestion, fqAnswer) => {
 };
 
 export const fetchDeleteFaq = async (fqId) => {
-  await fetch(`http://121.133.158.143:8080/api/admin/faq/delete/${fqId}`, {
+  await fetch(`http://192.168.211.23:8080/api/admin/faq/delete/${fqId}`, {
     method: "POST",
   });
 };
 
 export const fetchCategoryList = async () => {
-  console.log("fetchCategoryList called");
   try {
     const fetchResult = await fetch(
-      `http://121.133.158.143:8080/api/faq/categoryList`,
+      `http://192.168.211.23:8080/api/faq/categoryList`,
     );
-    console.log(fetchResult);
     const faqResult = await fetchResult.json();
-    console.log(faqResult);
     return faqResult;
   } catch (e) {
-    console.error(e);
     return { error: "서비스 중지" };
   }
 };
 
 export const fetchQuestionsList = async () => {
   const fetchResult = await fetch(
-    `http://121.133.158.143:8080/api/question/admin/questions`,
+    `http://192.168.211.23:8080/api/question/admin/questions`,
   );
 
   try {
@@ -108,7 +104,7 @@ export const fetchQuestionsList = async () => {
 
 export const fetchAddCategory = async (category) => {
   const fetchResult = await fetch(
-    `http://121.133.158.143:8080/api/admin/faq/write/category`,
+    `http://192.168.211.23:8080/api/admin/faq/write/category`,
     {
       method: "POST",
       headers: {
@@ -127,10 +123,11 @@ export const fetchAddCategory = async (category) => {
 };
 
 export const fetchDeleteCategory = async (envId) => {
-  await fetch(
-    `http://121.133.158.143:8080/api/admin/faq/delete/category/${envId}`,
+  const response = await fetch(
+    `http://192.168.211.23:8080/api/admin/faq/delete/category/${envId}`,
     {
       method: "POST",
     },
   );
+  return await response.json();
 };

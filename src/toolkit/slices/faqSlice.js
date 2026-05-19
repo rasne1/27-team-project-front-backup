@@ -61,8 +61,6 @@ export const faqThunks = {
   refreshAdmin(envId) {
     return async (dispatcher) => {
       const list = await fetchFaqAdminList(envId);
-      console.log(list);
-      console.log(Array.isArray(list));
       dispatcher(faqActions.refreshAdmin(list));
     };
   },
@@ -118,17 +116,13 @@ export const faqThunks = {
   questionsList() {
     return async (dispatcher) => {
       const qnaList = await fetchQuestionsList();
-      console.log(qnaList);
       dispatcher(faqActions.refreshQna(qnaList));
     };
   },
 
   categoryList() {
     return async (dispatcher) => {
-      console.log("category thunk");
-      console.log("category thunk start");
       const categoryList = await fetchCategoryList();
-      console.log(categoryList);
       dispatcher(faqActions.viewCategoryList(categoryList));
     };
   },
@@ -150,7 +144,6 @@ export const faqThunks = {
         alert(result.message);
         return;
       }
-
       dispatcher(faqThunks.categoryList());
     };
   },

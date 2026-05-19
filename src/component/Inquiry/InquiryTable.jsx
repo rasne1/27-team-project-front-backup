@@ -10,7 +10,6 @@ export const InquiryTable = () => {
   }, []);
 
   const { qnaList } = useSelector((store) => store.faq);
-  console.log(qnaList[0]);
 
   return (
     <>
@@ -44,7 +43,7 @@ export const InquiryTable = () => {
 
               <td>{inquiry.qnaUpdateDate}</td>
 
-              <td>{inquiry.ar}일</td>
+              <td>{inquiry.calculatedDate}일</td>
 
               <td>{inquiry.qnaCompany}</td>
 

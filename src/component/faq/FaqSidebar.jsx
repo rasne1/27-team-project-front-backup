@@ -16,7 +16,6 @@ export const FaqSidebar = ({
   const { categoryList } = useSelector((store) => store.faq);
 
   useEffect(() => {
-    console.log("sidebar mounted");
     dispatcher(faqThunks.categoryList());
   }, []);
 
