@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 
 import { FindIdView } from "./FindIdView";
 import { FindPasswordView } from "./FindPasswordView";
-import { SignUpView } from "./SignUpView";
+import { SignUpView } from "./regist/SignUpView";
 import { LoginView } from "./LoginView";
 import { loginPageActions } from "../../toolkit/slices/loginPageSlice";
 import { NotFoundUserView } from "./NotFoundUserView";
