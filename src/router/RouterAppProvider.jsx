@@ -1,9 +1,9 @@
-import {createBrowserRouter, RouterProvider} from "react-router-dom";
-import {Layout} from "./Layout.jsx";
-import {Main} from "../component/template/Main.jsx";
-import {useSelector} from "react-redux";
-import {generateRoute} from "../utils/routerUtils.jsx";
-import {SignUpView} from "../component/login/SignUpView.jsx";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { Layout } from "./Layout.jsx";
+import { Main } from "../component/template/Main.jsx";
+import { useSelector } from "react-redux";
+import { generateRoute } from "../utils/routerUtils.jsx";
+import { SignUpView } from "../component/login/regist/SignUpView.jsx";
 import UserList from "../component/user-page/components/super-user/UserList.jsx";
 import UserInfo from "../component/user-page/components/super-user/UserInfo.jsx";
 import FaqAdminPage from "../component/faq/page/FaqAdminPage.jsx";
@@ -16,64 +16,64 @@ import SurveyPage from "../component/survey/super-user/super-user-survey-email/S
 import SurveyResult from "../component/survey/super-user/super-user-survey-result/SurveyResult.jsx";
 
 export const RouterAppProvider = () => {
-    const menuEnv = useSelector((state) => state.ui.menu);
-    const routes = generateRoute(menuEnv);
+  const menuEnv = useSelector((state) => state.ui.menu);
+  const routes = generateRoute(menuEnv);
 
-    const router = createBrowserRouter([
+  const router = createBrowserRouter([
+    {
+      path: "/",
+      element: <Layout />,
+      children: [
         {
-            path: "/",
-            element: <Layout/>,
-            children: [
-                {
-                    path: "",
-                    element: <Main/>,
-                },
-                {
-                    path: "/sign-up",
-                    element: <SignUpView/>,
-                },
-                {
-                    path: "/faqadmin",
-                    element: <FaqAdminPage/>,
-                },
-                {
-                    path: "/faquser",
-                    element: <FaqUserPage/>,
-                },
-                {
-                    path: "/inq",
-                    element: <InquiryAdminPage/>,
-                },
-                {
-                    path: "/enviroment",
-                    element: <EnvironmentMain/>,
-                },
-                {
-                    path: "/create",
-                    element: <SurveyCreate/>,
-                },
-                {
-                    path: "/participant",
-                    element: <ParticipantMain/>,
-                },
-                {
-                    path: "/surveyPage",
-                    element: <SurveyPage/>,
-                },
-                {
-                    path: "/surveyResult",
-                    element: <SurveyResult/>,
-                },
-                {
-                    path: "user",
-                    children: [
-                        {index: true, element: <UserList/>},
-                        {path: ":userPkId", element: <UserInfo/>},
-                    ],
-                },
-                ...routes,
-            ],
+          path: "",
+          element: <Main />,
         },
-    ]);
-    return <RouterProvider router={router}/>;
+        {
+          path: "/sign-up",
+          element: <SignUpView />,
+        },
+        {
+          path: "/faqadmin",
+          element: <FaqAdminPage />,
+        },
+        {
+          path: "/faquser",
+          element: <FaqUserPage />,
+        },
+        {
+          path: "/inq",
+          element: <InquiryAdminPage />,
+        },
+        {
+          path: "/enviroment",
+          element: <EnvironmentMain />,
+        },
+        {
+          path: "/create",
+          element: <SurveyCreate />,
+        },
+        {
+          path: "/participant",
+          element: <ParticipantMain />,
+        },
+        {
+          path: "/surveyPage",
+          element: <SurveyPage />,
+        },
+        {
+          path: "/surveyResult",
+          element: <SurveyResult />,
+        },
+        {
+          path: "user",
+          children: [
+            { index: true, element: <UserList /> },
+            { path: ":userPkId", element: <UserInfo /> },
+          ],
+        },
+        ...routes,
+      ],
+    },
+  ]);
+  return <RouterProvider router={router} />;
 };

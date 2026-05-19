@@ -22,3 +22,13 @@ export const surveyFetch = async (searchKeyword) => {
     };
   }
 };
+export const fetchSurveyDetail = async (surveyId) => {
+  const response = await fetch(`http://localhost:8080/api/surveys/${surveyId}`);
+  const data = await response.json();
+  return data;
+};
+export const fetchParticipantList = async () => {
+  const response = await fetch("http://localhost:8080/api/participant");
+  const data = await response.json();
+  return data.result.result;
+};

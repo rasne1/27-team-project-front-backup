@@ -1,33 +1,88 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { surveyFetch } from "../../https/survey/surveyFetch";
+import {
+  fetchParticipantList,
+  fetchSurveyDetail,
+  // fetchSaveSurvey,
+  // fetchUpdateSurvey,
+} from "../../https/survey/surveyFetch";
 
 export const surveySlice = createSlice({
   name: "surveySlice",
   initialState: {
-    surveys: [],
-    pagination: { currentPage: 1, pageSize: 10, startRow: 0 },
+    surveyList: [],
+    selectedSurveyId: null,
+    participants: [],
   },
   reducers: {
-    setSurveys: (state, action) => {
-      const payload = action.payload ?? {};
-      state.surveys = Array.isArray(payload.surveys) ? payload.surveys : [];
-      state.pagination = { ...state.pagination, ...(payload.pagination ?? {}) };
+    addSurvey: (state, action) => {
+      state.surveyList.push(action.payload);
     },
+    updateSurveyStatus: (state, action) => {
+      state.surveyList = action.payload;
+    },
+    selectSurvey: (state, action) => {
+      state.selectedSurveyId = action.payload;
+    },
+    setParticipants: (state, action) => {
+      state.participants = action.payload;
+    },
+    setSurveyDetail: (state, action) => {
+      state.surveyDetail = action.payload;
+    },
+    // setSelectedSurveyId: (state, action) => {
+    //   state.selectedSurveyId = action.payload;
+    // },
   },
 });
 
 export const surveyActions = surveySlice.actions;
 
 export const surveyThunks = {
-  refresh(searchKeyword) {
+  getParticipantList() {
     return async (dispatcher) => {
-      const surveyList = await surveyFetch(searchKeyword);
+      const participantList = await fetchParticipantList();
 
-      dispatcher(surveyActions.setSurveys(surveyList.body));
+      dispatcher(surveyActions.setParticipants(participantList.body));
 
-      if (surveyList.errors) {
-        alert(surveyList.errors);
+      if (participantList.errors) {
+        alert(participantList.errors);
       }
     };
   },
+  getSurveyDetail(surveyId) {
+    return async (dispatcher) => {
+      const response = await fetchSurveyDetail(surveyId);
+      const surveyDetail = response.result;
+      dispatcher(surveyActions.setSurveyDetail(surveyDetail));
+      if (response.errors) {
+        alert(response.errors);
+      }
+    };
+  },
+
+  // saveSurvey(surveyData) {
+  //   return async (dispatcher) => {
+  //     const result = await fetchSaveSurvey(surveyData);
+  //     if (result.surveyId) {
+  //       dispatcher(surveyActions.setSelectedSurveyId(result.surveyId));
+  //     }
+  //     if (result.errors) {
+  //       alert(result.errors);
+  //     }
+  //     console.log("저장 완료:", result);
+  //   };
+  // },
+
+  // updateSurvey(surveyId, surveyData) {
+  //   return async (dispatcher) => {
+  //     const result = await fetchUpdateSurvey(surveyId, surveyData);
+  //     dispatcher(surveyActions.setSurveyDetail(result));
+  //     if (result.errors) {
+  //       alert(result.errors);
+  //     }
+  //     console.log("수정 완료:", result);
+  //   };
+  // },
 };
+
+export default surveySlice.reducer;

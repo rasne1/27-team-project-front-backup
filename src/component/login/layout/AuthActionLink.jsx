@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import styles from '../css/LoginModal.module.css';
+import { Link } from "react-router-dom";
+import styles from "../css/LoginModal.module.css";
 
 export const AuthActionLink = ({
   text,
@@ -20,7 +20,7 @@ export const AuthActionLink = ({
   // 문장형인 경우
   return (
     <p className={styles.footerText}>
-      {text}{' '}
+      {text}{" "}
       {to ? (
         <Link to={to} className={styles.signupLink} onClick={onClick}>
           {linkText}
