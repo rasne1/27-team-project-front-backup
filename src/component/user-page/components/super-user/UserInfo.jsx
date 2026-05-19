@@ -11,11 +11,24 @@ const UserInfo = () => {
   const [userInfo, setUserInfo] = useState();
   const [deleteReason, setDeleteReason] = useState("");
 
+  useEffect(() => {
+    const loadUserInfo = async () => {
+      const userResult = await userFetchInfo(userPkId);
+      if (!userResult.errors) {
+        setUserInfo(userResult.body);
+      } else {
+        alert(userResult.errors);
+      }
+    };
+    loadUserInfo();
+  }, [userPkId]);
   if (!userInfo) {
     return <div>불러오는 중...</div>;
   }
+
   const passwordChangeHistory = userInfo.passwordChangeHistory || [];
   const usrStatus = userInfo.usrStatus?.trim();
+  const isDeletedUser = usrStatus !== "ACTIVE";
 
   const deleteButtonClickHandler = async () => {
     const reason = deleteReason.trim();
@@ -35,20 +48,6 @@ const UserInfo = () => {
     setDeleteReason("");
     setShowPopup();
   };
-
-  useEffect(() => {
-    const loadUserInfo = async () => {
-      const userResult = await userFetchInfo(userPkId);
-      if (!userResult.errors) {
-        setUserInfo(userResult.body);
-      } else {
-        alert(userResult.errors);
-      }
-    };
-    loadUserInfo();
-  }, [userPkId]);
-
-  const isDeletedUser = usrStatus !== "ACTIVE";
 
   const closeButtonClickHandler = () => {
     setShowPopup();
