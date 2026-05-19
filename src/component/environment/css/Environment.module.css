@@ -1,0 +1,238 @@
+* {
+  box-sizing: border-box;
+  font-family: sans-serif;
+}
+
+body {
+  margin: 0;
+  background-color: #f5f7fb;
+  font-size: 14px;
+}
+
+input {
+  height: 34px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+thead {
+  background-color: #f8fafc;
+}
+
+th {
+  height: 50px;
+  font-size: 14px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+td {
+  height: 72px;
+  text-align: center;
+  border-bottom: 1px solid #edf1f5;
+  font-size: 14px;
+}
+
+h2 > span {
+  color: #2563eb;
+  margin-left: 8px;
+}
+
+.wrapper {
+  padding: 20px;
+}
+
+.titleArea {
+  margin-bottom: 20px;
+}
+
+.titleArea > h1 {
+  margin: 0;
+  font-size: 28px;
+  color: #222;
+}
+
+.titleArea > p {
+  margin-top: 8px;
+  color: #777;
+  font-size: 14px;
+}
+
+/* 전체 레이아웃 */
+.contentArea {
+  display: flex;
+  gap: 20px;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+/* 왼쪽 패널 */
+.leftPanel {
+  width: 420px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 오른쪽 패널 */
+.rightPanel {
+  width: 800px;
+  flex-shrink: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 카드 */
+.card {
+  background-color: white;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.leftPanel > .card {
+  flex: 1;
+  padding-bottom: 0;
+}
+
+.card > h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 20px;
+}
+
+/* 버튼 */
+.blueBtn {
+  height: 34px;
+  min-width: 72px;
+  border: none;
+  background-color: #2563eb;
+  color: white;
+  border-radius: 4px;
+  padding: 0 16px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 테이블 hover */
+tbody > tr:hover {
+  background-color: #f8fbff;
+  cursor: pointer;
+}
+
+/* 선택 row */
+.activeRow {
+  background-color: #eef4ff;
+  border-left: 3px solid #2563eb;
+}
+
+/* 상단 헤더 */
+.topHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+/* 검색 */
+.searchBox {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.searchBox > input {
+  width: 220px;
+  border-radius: 6px 0 0 6px;
+}
+
+.searchBox > button {
+  width: 45px;
+  border: 1px solid #d1d5db;
+  border-left: none;
+  background-color: white;
+  border-radius: 0 6px 6px 0;
+  cursor: pointer;
+}
+
+/* 수정 삭제 버튼 */
+.iconGroup {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.iconBtn {
+  border: 1px solid #dbe2ea;
+  background-color: white;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.iconDelete {
+  color: red;
+}
+
+/* 하위 분류 추가 */
+.addCard {
+  padding-bottom: 30px;
+}
+
+/* 상위 분류 추가*/
+.addForm {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  width: 100%;
+}
+
+.formGroup {
+  flex: 1;
+  min-width: 0;
+}
+
+.formGroup > label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.addForm .formGroup:last-child {
+  flex: none;
+}
+
+.addForm .formGroup > input {
+  width: 100%;
+}
+
+/* 상세 정보 */
+.detailRow td {
+  background-color: #f8fafc;
+  padding: 20px;
+}
+
+.detailBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+.detailBox p {
+  margin: 4px 0;
+}
