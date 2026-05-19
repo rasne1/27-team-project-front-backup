@@ -14,9 +14,10 @@ import ParticipantMain from "../component/survey/super-user/super-user-survey-pa
 import EnvironmentMain from "../component/environment/EnvironmentMain.jsx";
 import SurveyPage from "../component/survey/super-user/super-user-survey-email/SurveyPage.jsx";
 import SurveyResult from "../component/survey/super-user/super-user-survey-result/SurveyResult.jsx";
-import { SuperAdminDashboard } from "../component/login/authenticationtest/SuperAdminDashBoard.jsx";
-import { AdminDashboard } from "../component/login/authenticationtest/AdminDashBoard.jsx";
-import { UserDashboard } from "../component/login/authenticationtest/UserDashBoard.jsx";
+import SurveyListMain from "../component/survey/client/client-survey-list/SurveyListMain";
+import { SuperAdminDashboard } from "../component/login/authenticationtest/SuperAdminDashBoard";
+import { AdminDashboard } from "../component/login/authenticationtest/AdminDashBoard";
+import { UserDashboard } from "../component/login/authenticationtest/UserDashBoard";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -66,6 +67,10 @@ export const RouterAppProvider = () => {
         {
           path: "/surveyResult",
           element: <SurveyResult />,
+        },
+        {
+          path: "/surveyList",
+          element: <SurveyListMain />,
         },
         {
           path: "user",
