@@ -68,11 +68,13 @@
 .survey-section-label {
   color: #005bd3;
   font-weight: 700;
+  background-color: #f8fbff;
 }
 
 .survey-section-value {
   font-size: 16px;
   font-weight: 500;
+  background-color: #f8fbff;
 }
 
 .survey-progress-area {
@@ -124,6 +126,7 @@
   align-items: flex-start;
   width: 100%;
   margin-bottom: 28px;
+  background: #f0f3ff;
 }
 
 .question-number {
@@ -131,12 +134,14 @@
   font-size: 20px;
   font-weight: 800;
   min-width: 58px;
+  background: #f0f3ff;
 }
 
 .question-content {
   font-size: 18px;
   font-weight: 700;
   line-height: 1.5;
+  background: #f0f3ff;
 }
 
 .option-list {
@@ -144,7 +149,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 18px;
-
+  background: #f0f3ff;
   margin-left: 90px;
   width: fit-content;
 }
@@ -155,6 +160,7 @@
   gap: 12px;
   font-size: 16px;
   cursor: pointer;
+  background: #f0f3ff;
 }
 
 .option-item input {
@@ -163,6 +169,9 @@
   cursor: pointer;
 }
 
+.option-span {
+  background: #f0f3ff;
+}
 .answer-textarea {
   width: calc(100% - 90px);
   height: 110px;

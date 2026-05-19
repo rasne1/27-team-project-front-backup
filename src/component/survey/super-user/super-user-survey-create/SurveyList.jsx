@@ -8,13 +8,16 @@ const SurveyList = ({
   onQuestionChange,
   onDeleteQuestion,
   onOptionChange,
+  onScaleLabelChange,
+  scaleCountOptions,
+  onDeleteSection,
 }) => {
   return (
     <section className="section-list">
       {surveyData.sections.map((section, sectionIndex) => (
         <div className="section-card" key={section.id}>
           <div className="section-header">
-            <div className="drag-handle">⋮⋮</div>
+            <div className="drag-handle">⋮</div>
 
             <div className="section-badge">분야 {sectionIndex + 1}</div>
 
@@ -29,6 +32,13 @@ const SurveyList = ({
               }
             />
 
+            <button
+              type="button"
+              className="outline-red-btn section-delete-btn"
+              onClick={() => onDeleteSection(section.id)}
+            >
+              분야 삭제
+            </button>
             <button
               type="button"
               className="outline-blue-btn section-add-btn"
@@ -98,58 +108,52 @@ const SurveyList = ({
                     </div>
 
                     {question.type === "척도형" && (
-                      <div className="question-sub-line">
-                        <label>척도 항목 수</label>
-                        <select
-                          value={question.scaleCount}
-                          onChange={(event) =>
-                            onQuestionChange(
-                              section.id,
-                              question.id,
-                              "scaleCount",
-                              event.target.value,
-                            )
-                          }
-                        >
-                          <option value="3">3</option>
-                          <option value="5">5</option>
-                          <option value="7">7</option>
-                        </select>
+                      <>
+                        <div className="question-sub-line">
+                          <label>척도 항목수</label>
+                          <select
+                            value={question.scaleCount}
+                            onChange={(event) =>
+                              onQuestionChange(
+                                section.id,
+                                question.id,
+                                "scaleCount",
+                                event.target.value,
+                              )
+                            }
+                          >
+                            <option value="">선택</option>
+                            {scaleCountOptions.map((count) => (
+                              <option key={count} value={count}>
+                                {count}개
+                              </option>
+                            ))}
+                          </select>
+                        </div>
 
-                        <label>척도형</label>
-                        <input
-                          type="text"
-                          value={question.scaleLabel}
-                          onChange={(event) =>
-                            onQuestionChange(
-                              section.id,
-                              question.id,
-                              "scaleLabel",
-                              event.target.value,
-                            )
-                          }
-                        />
-                      </div>
-                    )}
-
-                    {question.type === "입력형" && (
-                      <div className="question-sub-line">
-                        <label>답변 유형</label>
-                        <select
-                          value={question.answerType}
-                          onChange={(event) =>
-                            onQuestionChange(
-                              section.id,
-                              question.id,
-                              "answerType",
-                              event.target.value,
-                            )
-                          }
-                        >
-                          <option value="단문형">단문형</option>
-                          <option value="장문형">장문형</option>
-                        </select>
-                      </div>
+                        {Number(question.scaleCount) > 0 && (
+                          <div className="scale-label-area">
+                            {question.scaleLabels.map((label, index) => (
+                              <div className="scale-label-field" key={index}>
+                                <span>{index + 1}</span>
+                                <input
+                                  type="text"
+                                  value={label}
+                                  placeholder={`${index + 1}번 척도 항목명`}
+                                  onChange={(event) =>
+                                    onScaleLabelChange(
+                                      section.id,
+                                      question.id,
+                                      index,
+                                      event.target.value,
+                                    )
+                                  }
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </>
                     )}
 
                     {question.type === "선택형" && (

@@ -19,7 +19,7 @@ const QuestionCard = ({ currentQuestion, answers, onAnswerChange }) => {
                   onAnswerChange(currentQuestion.questionId, event.target.value)
                 }
               />
-              <span>{option}</span>
+              <span className="option-span">{option}</span>
             </label>
           ))}
         </div>

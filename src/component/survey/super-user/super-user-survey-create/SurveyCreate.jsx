@@ -5,77 +5,65 @@ import SurveyQuestionHeader from "./SurveyQuestionHeader";
 import SurveyList from "./SurveyList";
 import BottomButtonArea from "./BottomButtonArea";
 
-const createQuestion = (questionType = "척도형") => ({
+const QUESTION_TYPE_ENV_ID = {
+  척도형: "0101",
+  입력형: "0102",
+  선택형: "0103",
+};
+
+const getQuestionTypeEnvId = (questionType) => {
+  return QUESTION_TYPE_ENV_ID[questionType] || "";
+};
+
+const scaleCountOptions = Array.from({ length: 10 }, (_, index) => index + 1);
+
+const createScaleLabels = (scaleCount, prevLabels = []) => {
+  const count = Number(scaleCount);
+
+  if (!Number.isInteger(count) || count < 1 || count > 10) {
+    return [];
+  }
+
+  return Array.from({ length: count }, (_, index) => prevLabels[index] || "");
+};
+
+const createQuestion = (questionType = "") => ({
   id: crypto.randomUUID(),
   type: questionType,
   content: "",
-  scaleCount: 5,
-  scaleLabel: "매우 불만족 - 매우 만족",
-  answerType: "장문형",
-  options: ["", "", ""],
+  scaleCount: "",
+  scaleLabels: [],
+  options: [],
 });
 
-const createSection = (sectionIndex) => ({
+const createDefaultQuestions = () => [
+  createQuestion("척도형"),
+  createQuestion("입력형"),
+  createQuestion("선택형"),
+];
+
+const createDefaultSection = () => ({
   id: crypto.randomUUID(),
-  sectionName: `분야 ${sectionIndex}`,
-  questions: [createQuestion("척도형")],
+  sectionName: "",
+  questions: createDefaultQuestions(),
+});
+
+const createSection = () => ({
+  id: crypto.randomUUID(),
+  sectionName: "",
+  questions: createDefaultQuestions(),
 });
 
 const SurveyCreateMain = () => {
   const [surveyData, setSurveyData] = useState({
-    title: "2026 설문 조사",
-    subtitle: "직원 복지 만족도 및 개선 의견 조사",
-    overview:
-      "직원 복지 제도 및 근무 환경에 대한 만족도와 개선 의견을 수집하여 더 나은 조직 문화를 만들기 위한 기초 자료로 활용하고자 합니다.",
-    startDate: "2026-05-08",
-    endDate: "2026-06-09",
-    expectedCompletionTime: 20,
-    sections: [
-      {
-        id: crypto.randomUUID(),
-        sectionName: "복지 제도",
-        questions: [
-          {
-            id: crypto.randomUUID(),
-            type: "척도형",
-            content: "현재 제공되는 복지 제도에 얼마나 만족하십니까?",
-            scaleCount: 5,
-            scaleLabel: "매우 불만족 - 매우 만족",
-            answerType: "장문형",
-            options: [],
-          },
-          {
-            id: crypto.randomUUID(),
-            type: "입력형",
-            content: "원하는 복지 제도가 있다면 자유롭게 작성해주세요",
-            scaleCount: 5,
-            scaleLabel: "",
-            answerType: "장문형",
-            options: [],
-          },
-        ],
-      },
-      {
-        id: crypto.randomUUID(),
-        sectionName: "근무 환경",
-        questions: [
-          {
-            id: crypto.randomUUID(),
-            type: "선택형",
-            content: "복지 제도 중 가장 중요하게 생각하는 항목은 무엇입니까?",
-            scaleCount: 5,
-            scaleLabel: "",
-            answerType: "장문형",
-            options: [
-              "건강 지원 프로그램",
-              "자기계발 지원",
-              "유연 근무제",
-              "기타",
-            ],
-          },
-        ],
-      },
-    ],
+    title: "",
+    subtitle: "",
+    overview: "",
+    startDate: "",
+    endDate: "",
+    envId: "",
+    expectedCompletionTime: "",
+    sections: [createDefaultSection()],
   });
 
   const onBasicInfoChange = (field, value) => {
@@ -88,7 +76,7 @@ const SurveyCreateMain = () => {
   const onAddSection = () => {
     setSurveyData((prev) => ({
       ...prev,
-      sections: [...prev.sections, createSection(prev.sections.length + 1)],
+      sections: [...prev.sections, createSection()],
     }));
   };
 
@@ -107,17 +95,35 @@ const SurveyCreateMain = () => {
   };
 
   const onAddQuestion = (sectionId) => {
-    setSurveyData((prev) => ({
-      ...prev,
-      sections: prev.sections.map((section) =>
-        section.id === sectionId
-          ? {
-              ...section,
-              questions: [...section.questions, createQuestion("척도형")],
-            }
-          : section,
-      ),
-    }));
+    setSurveyData((prev) => {
+      if (!sectionId) {
+        const lastSectionId = prev.sections[prev.sections.length - 1].id;
+
+        return {
+          ...prev,
+          sections: prev.sections.map((section) =>
+            section.id === lastSectionId
+              ? {
+                  ...section,
+                  questions: [...section.questions, createQuestion("척도형")],
+                }
+              : section,
+          ),
+        };
+      }
+
+      return {
+        ...prev,
+        sections: prev.sections.map((section) =>
+          section.id === sectionId
+            ? {
+                ...section,
+                questions: [...section.questions, createQuestion("척도형")],
+              }
+            : section,
+        ),
+      };
+    });
   };
 
   const onQuestionChange = (sectionId, questionId, field, value) => {
@@ -127,14 +133,24 @@ const SurveyCreateMain = () => {
         section.id === sectionId
           ? {
               ...section,
-              questions: section.questions.map((question) =>
-                question.id === questionId
-                  ? {
-                      ...question,
-                      [field]: value,
-                    }
-                  : question,
-              ),
+              questions: section.questions.map((question) => {
+                if (question.id !== questionId) {
+                  return question;
+                }
+
+                if (field === "scaleCount") {
+                  return {
+                    ...question,
+                    scaleCount: value,
+                    scaleLabels: createScaleLabels(value, question.scaleLabels),
+                  };
+                }
+
+                return {
+                  ...question,
+                  [field]: value,
+                };
+              }),
             }
           : section,
       ),
@@ -157,9 +173,8 @@ const SurveyCreateMain = () => {
                   return {
                     ...question,
                     type: "척도형",
-                    scaleCount: 5,
-                    scaleLabel: "매우 불만족 - 매우 만족",
-                    answerType: "장문형",
+                    scaleCount: "",
+                    scaleLabels: [],
                     options: [],
                   };
                 }
@@ -168,17 +183,28 @@ const SurveyCreateMain = () => {
                   return {
                     ...question,
                     type: "입력형",
-                    answerType: "장문형",
-                    scaleLabel: "",
+                    scaleCount: "",
+                    scaleLabels: [],
+                    options: [],
+                  };
+                }
+
+                if (newType === "선택형") {
+                  return {
+                    ...question,
+                    type: "선택형",
+                    scaleCount: "",
+                    scaleLabels: [],
                     options: [],
                   };
                 }
 
                 return {
                   ...question,
-                  type: "선택형",
-                  scaleLabel: "",
-                  options: ["", "", ""],
+                  type: newType,
+                  scaleCount: "",
+                  scaleLabels: [],
+                  options: [],
                 };
               }),
             }
@@ -198,7 +224,30 @@ const SurveyCreateMain = () => {
                 question.id === questionId
                   ? {
                       ...question,
-                      options: [...question.options, ""],
+                      options: [...(question.options || []), ""],
+                    }
+                  : question,
+              ),
+            }
+          : section,
+      ),
+    }));
+  };
+
+  const onScaleLabelChange = (sectionId, questionId, labelIndex, value) => {
+    setSurveyData((prev) => ({
+      ...prev,
+      sections: prev.sections.map((section) =>
+        section.id === sectionId
+          ? {
+              ...section,
+              questions: section.questions.map((question) =>
+                question.id === questionId
+                  ? {
+                      ...question,
+                      scaleLabels: question.scaleLabels.map((label, index) =>
+                        index === labelIndex ? value : label,
+                      ),
                     }
                   : question,
               ),
@@ -247,9 +296,260 @@ const SurveyCreateMain = () => {
     }));
   };
 
-  const onSaveSurvey = () => {
-    console.log("저장할 설문 데이터:", surveyData);
-    alert("설문이 저장되었습니다.");
+  const hasSectionData = (section) => {
+    if (String(section.sectionName ?? "").trim() !== "") {
+      return true;
+    }
+
+    return section.questions.some((question) => {
+      const hasContent = String(question.content ?? "").trim() !== "";
+      const hasScaleCount = String(question.scaleCount ?? "").trim() !== "";
+      const hasScaleLabels = (question.scaleLabels || []).some(
+        (label) => String(label ?? "").trim() !== "",
+      );
+      const hasOptions = (question.options || []).some(
+        (option) => String(option ?? "").trim() !== "",
+      );
+
+      return hasContent || hasScaleCount || hasScaleLabels || hasOptions;
+    });
+  };
+
+  const onDeleteSection = (sectionId) => {
+    setSurveyData((prev) => {
+      const targetSection = prev.sections.find(
+        (section) => section.id === sectionId,
+      );
+
+      if (!targetSection) {
+        return prev;
+      }
+
+      if (hasSectionData(targetSection)) {
+        const isConfirmed = window.confirm(
+          "작성 중인 데이터가 있습니다. 분야를 삭제하면 안에 작성된 데이터가 모두 사라집니다. 삭제하시겠습니까?",
+        );
+
+        if (!isConfirmed) {
+          return prev;
+        }
+      }
+
+      return {
+        ...prev,
+        sections: prev.sections.filter((section) => section.id !== sectionId),
+      };
+    });
+  };
+
+  const isBlank = (value) => {
+    return String(value ?? "").trim() === "";
+  };
+
+  const validateSurveyData = () => {
+    if (isBlank(surveyData.title)) {
+      alert("설문 제목을 입력해주세요.");
+      return false;
+    }
+
+    if (isBlank(surveyData.subtitle)) {
+      alert("설문 부제목을 입력해주세요.");
+      return false;
+    }
+
+    if (isBlank(surveyData.overview)) {
+      alert("설문 개요를 입력해주세요.");
+      return false;
+    }
+
+    if (isBlank(surveyData.startDate)) {
+      alert("설문 시작일을 입력해주세요.");
+      return false;
+    }
+
+    if (isBlank(surveyData.endDate)) {
+      alert("설문 종료일을 입력해주세요.");
+      return false;
+    }
+
+    if (surveyData.startDate > surveyData.endDate) {
+      alert("설문 종료일은 시작일보다 빠를 수 없습니다.");
+      return false;
+    }
+
+    if (isBlank(surveyData.expectedCompletionTime)) {
+      alert("예상 완료 시간을 입력해주세요.");
+      return false;
+    }
+
+    if (Number(surveyData.expectedCompletionTime) <= 0) {
+      alert("예상 완료 시간은 1분 이상 입력해주세요.");
+      return false;
+    }
+
+    if (surveyData.sections.length === 0) {
+      alert("분야를 하나 이상 추가해주세요.");
+      return false;
+    }
+
+    for (
+      let sectionIndex = 0;
+      sectionIndex < surveyData.sections.length;
+      sectionIndex++
+    ) {
+      const section = surveyData.sections[sectionIndex];
+
+      if (isBlank(section.sectionName)) {
+        alert(`${sectionIndex + 1}번째 분야명을 입력해주세요.`);
+        return false;
+      }
+
+      if (section.questions.length === 0) {
+        alert(`${sectionIndex + 1}번째 분야에 질문을 하나 이상 추가해주세요.`);
+        return false;
+      }
+
+      for (
+        let questionIndex = 0;
+        questionIndex < section.questions.length;
+        questionIndex++
+      ) {
+        const question = section.questions[questionIndex];
+
+        if (isBlank(question.type)) {
+          alert(
+            `${sectionIndex + 1}번째 분야의 ${questionIndex + 1}번 질문 유형을 선택해주세요.`,
+          );
+          return false;
+        }
+
+        if (isBlank(question.content)) {
+          alert(
+            `${sectionIndex + 1}번째 분야의 ${questionIndex + 1}번 질문 내용을 입력해주세요.`,
+          );
+          return false;
+        }
+
+        if (question.type === "척도형") {
+          if (isBlank(question.scaleCount)) {
+            alert(
+              `${sectionIndex + 1}번째 분야의 ${questionIndex + 1}번 척도 개수를 선택해주세요.`,
+            );
+            return false;
+          }
+        }
+
+        if (question.type === "선택형") {
+          const validOptions = (question.options || []).filter(
+            (option) => !isBlank(option),
+          );
+
+          if (validOptions.length === 0) {
+            alert(
+              `${sectionIndex + 1}번째 분야의 ${questionIndex + 1}번 선택지를 하나 이상 입력해주세요.`,
+            );
+            return false;
+          }
+        }
+      }
+    }
+
+    return true;
+  };
+
+  const onSaveSurveyHandler = async () => {
+    if (!validateSurveyData()) {
+      return;
+    }
+    const requestBody = {
+      surveyInfo: {
+        svTitle: surveyData.title,
+        svSubTitle: surveyData.subtitle,
+        svOverview: surveyData.overview,
+        svStatus: "1",
+        svStartDate: surveyData.startDate,
+        svEndDate: surveyData.endDate,
+        svExpectedCompletionTime: Number(surveyData.expectedCompletionTime),
+
+        // 로그인 기능 완성되면 수정해야함!!!!
+        usrCreateId: "youjin",
+      },
+
+      parts: surveyData.sections.map((section, sectionIndex) => ({
+        ptTitle: section.sectionName,
+        ptOrder: sectionIndex + 1,
+
+        questions: section.questions.map((question, questionIndex) => ({
+          qstOrder: questionIndex + 1,
+          qstRequire: "Y",
+          qstContent: question.content,
+          qstType: question.type,
+
+          envId: getQuestionTypeEnvId(question.type),
+
+          scaleCount: question.type === "척도형" ? question.scaleCount : null,
+          scaleLabel: question.type === "척도형" ? question.scaleLabels : null,
+
+          options:
+            question.type === "선택형"
+              ? question.options
+                  .filter((option) => option.trim() !== "")
+                  .map((option, optionIndex) => ({
+                    optOrder: optionIndex + 1,
+                    optContent: option,
+                  }))
+              : [],
+        })),
+      })),
+    };
+
+    console.log("백엔드로 보낼 데이터:", requestBody);
+
+    console.log(
+      "질문별 envId:",
+      requestBody.parts.flatMap((part) =>
+        part.questions.map((question) => ({
+          qstType: question.qstType,
+          envId: question.envId,
+        })),
+      ),
+    );
+
+    try {
+      const response = await fetch("http://localhost:8080/api/surveys", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestBody),
+      });
+
+      console.log("응답 상태:", response.status);
+
+      const text = await response.text();
+      console.log("서버 응답 원문:", text);
+
+      if (!response.ok) {
+        alert("설문 저장 요청에 실패했습니다.");
+        return;
+      }
+
+      if (!text) {
+        alert("설문이 저장되었습니다.");
+        return;
+      }
+
+      const json = JSON.parse(text);
+
+      if (json.result) {
+        alert("설문이 저장되었습니다.");
+      } else {
+        alert("설문 저장에 실패했습니다.");
+      }
+    } catch (error) {
+      console.error("설문 저장 오류:", error);
+      alert("서버 요청 중 오류가 발생했습니다.");
+    }
   };
 
   let questionNumber = 0;
@@ -277,9 +577,12 @@ const SurveyCreateMain = () => {
         onQuestionChange={onQuestionChange}
         onDeleteQuestion={onDeleteQuestion}
         onOptionChange={onOptionChange}
+        onScaleLabelChange={onScaleLabelChange}
+        scaleCountOptions={scaleCountOptions}
+        onDeleteSection={onDeleteSection}
       />
 
-      <BottomButtonArea onSaveSurvey={onSaveSurvey} />
+      <BottomButtonArea onSaveSurvey={onSaveSurveyHandler} />
     </div>
   );
 };
