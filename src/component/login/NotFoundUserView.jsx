@@ -1,9 +1,9 @@
-import styles from './css/LoginModal.module.css';
+import styles from "./css/LoginModal.module.css";
 
-import { loginPageActions } from '../../toolkit/slices/loginPageSlice';
-import { useDispatch } from 'react-redux';
-import { AuthActionLink } from './layout/AuthActionLink';
-import { AuthLayout } from './layout/AuthLayout';
+import { loginPageActions } from "../../toolkit/slices/loginPageSlice";
+import { useDispatch } from "react-redux";
+import { AuthActionLink } from "./layout/AuthActionLink";
+import { AuthLayout } from "./layout/AuthLayout";
 
 export const NotFoundUserView = () => {
   const dispatch = useDispatch();
@@ -23,11 +23,11 @@ export const NotFoundUserView = () => {
       <div className={styles.findLinks}>
         <AuthActionLink
           text="아이디 찾기"
-          onClick={() => handleChangeView('FIND_ID')}
+          onClick={() => handleChangeView("FIND_ID")}
         />
         <AuthActionLink
           text="비밀번호 찾기"
-          onClick={() => handleChangeView('FIND_PW')}
+          onClick={() => handleChangeView("FIND_PW")}
         />
       </div>
 
@@ -35,7 +35,7 @@ export const NotFoundUserView = () => {
         isFullText
         text="로그인 하러갈래?"
         linkText="로그인 하러 가기"
-        onClick={() => handleChangeView('LOGIN')}
+        onClick={() => handleChangeView("LOGIN")}
       />
 
       <AuthActionLink

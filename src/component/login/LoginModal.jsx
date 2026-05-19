@@ -1,14 +1,14 @@
-import styles from './css/LoginModal.module.css';
-import { useDispatch, useSelector } from 'react-redux';
+import styles from "./css/LoginModal.module.css";
+import { useDispatch, useSelector } from "react-redux";
 
-import { FindIdView } from './FindIdView';
-import { FindPasswordView } from './FindPasswordView';
-import { SignUpView } from './SignUpView';
-import { LoginView } from './LoginView';
-import { loginPageActions } from '../../toolkit/slices/loginPageSlice';
-import { NotFoundUserView } from './NotFoundUserView';
-import { FoundIdView } from './FoundIdView';
-import { FoundPasswordView } from './FoundPasswordView';
+import { FindIdView } from "./FindIdView";
+import { FindPasswordView } from "./FindPasswordView";
+import { SignUpView } from "./regist/SignUpView";
+import { LoginView } from "./LoginView";
+import { loginPageActions } from "../../toolkit/slices/loginPageSlice";
+import { NotFoundUserView } from "./NotFoundUserView";
+import { FoundIdView } from "./FoundIdView";
+import { FoundPasswordView } from "./FoundPasswordView";
 
 export const LoginModal = () => {
   const { isOpen, view } = useSelector((state) => state.login);
@@ -21,17 +21,17 @@ export const LoginModal = () => {
 
   const renderContent = () => {
     switch (view) {
-      case 'FIND_ID':
+      case "FIND_ID":
         return <FindIdView />;
-      case 'FIND_PW':
+      case "FIND_PW":
         return <FindPasswordView />;
-      case 'SIGN_UP':
+      case "SIGN_UP":
         return <SignUpView />;
-      case 'NOT_FOUND_USER':
+      case "NOT_FOUND_USER":
         return <NotFoundUserView />;
-      case 'FOUND_ID':
+      case "FOUND_ID":
         return <FoundIdView />;
-      case 'FOUND_PWD':
+      case "FOUND_PWD":
         return <FoundPasswordView />;
       default:
         return <LoginView />;

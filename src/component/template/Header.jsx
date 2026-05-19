@@ -11,10 +11,10 @@ import userImg from "./image/user.png";
 import logoutImg from "./image/logout.png";
 import menuImg from "./image/menu.png";
 import cancelImg from "./image/cancle.png";
-import {useDispatch, useSelector} from "react-redux";
-import {uiActions} from "../../toolkit/slices/uiSlice.js";
-import {Link} from "react-router-dom";
-import {loginPageActions} from "../../toolkit/slices/loginPageSlice.js";
+import { useDispatch, useSelector } from "react-redux";
+import { uiActions } from "../../toolkit/slices/uiSlice.js";
+import { Link } from "react-router-dom";
+import { loginPageActions } from "../../toolkit/slices/loginPageSlice.js";
 
 export const Header = () => {
   //   const user = useSelector((state) => state.user.users);
@@ -60,7 +60,9 @@ export const Header = () => {
         <div className="user-info">
           {!token ? (
             <>
-              <span className="cursor-pointer" onClick={onClickLoginHandler}>로그인</span>
+              <span className="cursor-pointer" onClick={onClickLoginHandler}>
+                로그인
+              </span>
               <Link to="/sign-up">
                 <span>회원가입</span>
               </Link>

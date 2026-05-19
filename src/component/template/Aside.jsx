@@ -1,8 +1,8 @@
 import "./css/aside.css";
-import {useDispatch, useSelector} from "react-redux";
-import {uiActions} from "../../toolkit/slices/uiSlice.js";
-import {useState} from "react";
-import {generatePath} from "../../utils/routerUtils.jsx";
+import { useDispatch, useSelector } from "react-redux";
+import { uiActions } from "../../toolkit/slices/uiSlice.js";
+import { useState } from "react";
+import { generatePath } from "../../utils/routerUtils.jsx";
 
 export const Aside = () => {
   const asideToggle = useSelector((state) => state.ui.asideToggle);
