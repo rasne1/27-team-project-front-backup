@@ -1,4 +1,5 @@
-import { useState } from "react";
+import React, { useState } from "react";
+import styles from "./css/Environment.module.css";
 
 function ENVChild({
   selectedParentName,
@@ -24,21 +25,21 @@ function ENVChild({
   };
 
   return (
-    <div className="card">
-      <div className="top-header">
+    <div className={styles.card}>
+      <div className={styles.topHeader}>
         <h2>
           하위 분류
           <span>{selectedParentName}</span>
         </h2>
 
-        <div className="search-box">
+        <div className={styles.searchBox}>
           <input type="text" placeholder="환경 변수명 검색" />
 
           <button>🔍</button>
         </div>
       </div>
 
-      <table>
+      <table className={styles.table}>
         <thead>
           <tr>
             <th>환경 변수 ID</th>
@@ -49,10 +50,9 @@ function ENVChild({
 
         <tbody>
           {childList.map((item) => (
-            <>
+            <React.Fragment key={item.envId}>
               <tr
-                key={item.envId}
-                className={selectedChild === item.envId ? "active-row" : ""}
+                className={selectedChild === item.envId ? styles.activeRow : ""}
                 onClick={() =>
                   setSelectedChild(
                     selectedChild === item.envId ? null : item.envId,
@@ -74,17 +74,17 @@ function ENVChild({
                 </td>
 
                 <td>
-                  <div className="icon-group">
+                  <div className={styles.iconGroup}>
                     {editingId === item.envId ? (
                       <button
-                        className="icon-btn"
+                        className={styles.iconBtn}
                         onClick={() => saveEdit(item.envId)}
                       >
                         💾
                       </button>
                     ) : (
                       <button
-                        className="icon-btn"
+                        className={styles.iconBtn}
                         onClick={() => startEdit(item)}
                       >
                         ✏️
@@ -92,7 +92,7 @@ function ENVChild({
                     )}
 
                     <button
-                      className="icon-btn icon-delete"
+                      className={`${styles.iconBtn} ${styles.iconDelete}`}
                       onClick={() => deleteChild(item.envId)}
                     >
                       🗑
@@ -102,9 +102,9 @@ function ENVChild({
               </tr>
 
               {selectedChild === item.envId && (
-                <tr className="detail-row">
+                <tr className={styles.detailRow}>
                   <td colSpan="3">
-                    <div className="detail-box">
+                    <div className={styles.detailBox}>
                       <p>등록자 : {item.envCreateId}</p>
 
                       <p>등록일 : {item.envCreateDate}</p>
@@ -116,7 +116,7 @@ function ENVChild({
                   </td>
                 </tr>
               )}
-            </>
+            </React.Fragment>
           ))}
         </tbody>
       </table>
