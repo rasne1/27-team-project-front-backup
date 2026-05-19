@@ -1,5 +1,4 @@
-import "./css/superUserSurveyModule.css";
-import SurveyListTemplate from "../css/SurveyListTemplate";
+import SurveyListTemplate from "../SurveyListTemplate";
 
 const PreSurveyListMain = () => {
   return <SurveyListTemplate envId="pre" />;

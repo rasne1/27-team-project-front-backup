@@ -104,6 +104,17 @@ const UserList = () => {
       }),
     );
   };
+
+  const pages =
+    pagination.totalPages > 0
+      ? Array.from(
+          {
+            length: pagination.endPage - pagination.startPage + 1,
+          },
+          (_, index) => pagination.startPage + index,
+        )
+      : [];
+
   const closeButtonClickHandler = () => {
     setShowPopup();
   };
@@ -166,6 +177,9 @@ const UserList = () => {
   };
 
   const maskEmail = (email) => {
+    if (!email) {
+      return "-";
+    }
     return email.replace(
       /(...)(.*)(@.*)/,
       "$1" + "*".repeat(email.split("@")[0].length - 2) + "$3",
@@ -255,7 +269,19 @@ const UserList = () => {
               }}>
               이전
             </button>
-            <span>{pagination.currentPage}</span>
+            {pages.map((page) => {
+              return (
+                <button
+                  type="button"
+                  key={page}
+                  disabled={page === pagination.currentPage}
+                  onClick={() => {
+                    onPageChangeHandler(page);
+                  }}>
+                  {page}
+                </button>
+              );
+            })}
             <button
               type="button"
               disabled={!pagination.hasNextPage}
@@ -281,8 +307,8 @@ const UserList = () => {
                 <th>회원명</th>
                 <th>이메일</th>
                 <th>등록일</th>
-                <th>등록자</th>
                 <th>마지막 수정일</th>
+                <th>등록자</th>
                 <th>마지막 수정자</th>
                 {/* TODO: css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
                 <th>계정 상태</th>
@@ -320,9 +346,9 @@ const UserList = () => {
                     <td>{maskName(user.usrName)}</td>
                     <td>{maskEmail(user.usrEmail)}</td>
                     <td>{user.usrRegistDate}</td>
-                    <td>-</td>
                     <td>{user.usrModifyDate || "-"}</td>
-                    <td>-</td>
+                    <td>등록자</td>
+                    <td>{user.usrModifier || "수정자"}</td>
                     {/* TODO: [28-2]css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
                     <td>{user.usrStatus}</td>
                   </tr>

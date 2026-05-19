@@ -93,14 +93,21 @@ const UserInfo = () => {
       </section>
       <section>
         <span>참여 설문조사 목록</span>
-        // TODO: [29-7] 해당 사용자의 참여 설문조사 목록 조회
+        {/* TODO: [29-7] 해당 사용자의 참여 설문조사 목록 조회 */}
         <table>
-          <tr>
-            <th>순번</th>
-            <th>설문명</th>
-            <th>제출 상태</th>
-            <th>제출 날짜</th>
-          </tr>
+          <thead>
+            <tr>
+              <th>순번</th>
+              <th>설문명</th>
+              <th>제출 상태</th>
+              <th>제출 날짜</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colSpan={4}>참여한 설문조사가 없습니다.</td>
+            </tr>
+          </tbody>
         </table>
       </section>
       <section>
@@ -125,29 +132,11 @@ const UserInfo = () => {
                   <td>{index + 1}</td>
                   <td>{history.pchDate}</td>
                   {/* <td>{history.pchEditor}</td> */}
-                  <td>-</td>
+                  <td>{history.pchEditor}</td>
                   <td>{history.pchReason}</td>
                 </tr>
               ))
             )}
-            <tr>
-              <td>1</td>
-              <td>2025-11-12</td>
-              <td>관리자 A</td>
-              <td>사용자 요청에 의한 초기화</td>
-            </tr>
-            <tr>
-              <td>2</td>
-              <td>2025-11-13</td>
-              <td>김유저</td>
-              <td>직접 변경</td>
-            </tr>
-            <tr>
-              <td>3</td>
-              <td>2025-11-14</td>
-              <td>김유저</td>
-              <td>직접 변경</td>
-            </tr>
           </tbody>
         </table>
       </section>
