@@ -7,13 +7,13 @@ import { userFetchDelete } from "../../../../https/user/userFetch";
 const today = new Date().toISOString().slice(0, 10);
 const limitDateSet = new Date();
 limitDateSet.setDate(limitDateSet.getDate() - 30);
-const limitDate = limitDateSet.toISOString().slice(0, 10);
+// const limitDate = limitDateSet.toISOString().slice(0, 10);
 
 const defaultSearchKeyword = {
   usrId: "",
   usrCompanyName: "",
   usrName: "",
-  startDate: limitDate,
+  startDate: "",
   endDate: today,
   usrEmail: "",
 };
@@ -208,7 +208,7 @@ const UserList = () => {
                 value={searchKeyword.startDate}
                 onChange={onChangeSearchKeywordHandler}
                 type="date"
-                min={limitDate}
+                // min={limitDate}
                 max={today}
               />
               <span>-</span>
@@ -323,7 +323,7 @@ const UserList = () => {
                     <td>-</td>
                     <td>{user.usrModifyDate || "-"}</td>
                     <td>-</td>
-                    {/* TODO: css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
+                    {/* TODO: [28-2]css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
                     <td>{user.usrStatus}</td>
                   </tr>
                 ))
@@ -334,11 +334,17 @@ const UserList = () => {
       </section>
       <section>
         <button type="button">엑셀 다운로드</button>
+        {/* TODO: [30-1]검색 조건에 해당하는 모든 회원 정보 다운로드(필터에 데이터 없으면 전체, 있으면 그것만) */}
+        {/* TODO: [30-1]엑셀에 사용자 정보를 넣을 땐 마스킹(이름, 이메일) 삭제 */}
         <button
           type="button"
           onClick={buttonClickHandler.bind(this, "password")}>
           비밀번호 초기화
         </button>
+        {/* TODO: [31-1]체크한 사용자의 비밀번호 초기화 */}
+        {/* TODO: [31-1]관리자가 비밀번호 변경 수행시 난수 비밀번호 생성 및 DB의 수정자에 관리자 아이디, 변경 사유 보내기*/}
+        {/* TODO: [31-1]체크한 사용자에게 이메일로 변경 사유 및 난수 비밀번호 전송 */}
+        {/* TODO: [31-1]관리자에게 비밀번호 변경을 당한 사용자는 직후 로그인 때 비밀번호 재설정 필수 */}
         <button type="button" onClick={buttonClickHandler.bind(this, "delete")}>
           일괄 탈퇴
         </button>
