@@ -76,6 +76,18 @@ export const RouterAppProvider = () => {
             { path: ":userPkId", element: <UserInfo /> },
           ],
         },
+        {
+          path: "superadmintest",
+          element: <SuperAdminDashboard />,
+        },
+        {
+          path: "admintest",
+          element: <AdminDashboard />,
+        },
+        {
+          path: "usertest",
+          element: <UserDashboard />,
+        },
         ...routes,
       ],
     },
