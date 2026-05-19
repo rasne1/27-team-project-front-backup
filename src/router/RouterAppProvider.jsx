@@ -3,7 +3,11 @@ import { Layout } from "./Layout.jsx";
 import { Main } from "../component/template/Main.jsx";
 import { useSelector } from "react-redux";
 import { generateRoute } from "../utils/routerUtils.jsx";
+<<<<<<< HEAD
 import { SignUpView } from "../component/login/SignUpView.jsx";
+=======
+import { SignUpView } from "../component/login/regist/SignUpView.jsx";
+>>>>>>> develop
 import UserList from "../component/user-page/components/super-user/UserList.jsx";
 import UserInfo from "../component/user-page/components/super-user/UserInfo.jsx";
 import FaqAdminPage from "../component/faq/page/FaqAdminPage.jsx";
