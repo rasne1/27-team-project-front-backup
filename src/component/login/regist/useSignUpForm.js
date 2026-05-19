@@ -69,7 +69,7 @@ export const useSignUpForm = (role) => {
 
     idTimerRef.current = setTimeout(async () => {
       const fetchResult = await idDuplicateFetch(idValue);
-      if (fetchResult?.error === true) {
+      if (fetchResult?.error === true && fetchResult?.content) {
         alert(fetchResult?.content);
         return;
       }
@@ -104,7 +104,7 @@ export const useSignUpForm = (role) => {
 
     emailTimerRef.current = setTimeout(async () => {
       const fetchResult = await emailDuplicateFetch(emailValue);
-      if (fetchResult?.error === true) {
+      if (fetchResult?.error === true && fetchResult?.content) {
         alert(fetchResult?.content);
         return;
       }
@@ -159,7 +159,7 @@ export const useSignUpForm = (role) => {
   const onClickRegistHandler = async (e) => {
     e.preventDefault();
 
-    if (message.isServerError) {
+    if (message.id?.error || message.email?.error) {
       alert(message.id?.content || message.email?.content);
       return;
     }
@@ -195,7 +195,7 @@ export const useSignUpForm = (role) => {
       return;
     }
 
-    if (fetchResult && fetchResult.error === false) {
+    if (!fetchResult?.error) {
       if (fetchResult.message) {
         alert(fetchResult.message);
       }
