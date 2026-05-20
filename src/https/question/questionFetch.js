@@ -33,6 +33,7 @@ export const fetchAddQuestion = async (title, content, envName, files) => {
   }
 };
 
+// 1대1 문의 상세 조회
 export const fetchOneQuestion = async (qnaId) => {
   try {
     const fetchResult = await fetch(

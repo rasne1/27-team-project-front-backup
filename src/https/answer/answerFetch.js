@@ -1,9 +1,27 @@
-// export const fetchAddanswer = async (questionId) => {
-//   try {
-//   } catch (error) {
-//     return {
-//       result: false,
-//       message: "에러",
-//     };
-//   }
-// };
+export const fetchAddAnswer = async (qnaId, content, ansFiles) => {
+  const formData = new FormData();
+  formData.append("qnaId", qnaId);
+  formData.append("ansContent", content);
+  for (const file of ansFiles) {
+    formData.append("ansFiles", file);
+  }
+
+  try {
+    const jwt = null; //TODO: jwt 기능 생길 시 사용
+    const fetchResult = await fetch("http://localhost:8080/api/answer/write", {
+      method: "POST",
+      headers: {
+        Authorization: jwt,
+      }, //TODO: jwt 기능 생길 시 사용
+      body: formData,
+    });
+
+    const answerAddResult = await fetchResult.json();
+    return answerAddResult;
+  } catch (e) {
+    return {
+      result: false,
+      error: "서비스 잠시 중단 되었습니다. 잠시 후 다시 시도해주세요",
+    };
+  }
+};

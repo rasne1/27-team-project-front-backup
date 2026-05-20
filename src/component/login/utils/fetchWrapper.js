@@ -2,6 +2,7 @@ export const fetchWrapper = {
   get: (url) => request("GET", url),
   post: (url, body) => request("POST", url, body),
   put: (url, body) => request("PUT", url, body),
+  patch: (url, body) => request("PATCH", url, body),
   delete: (url) => request("DELETE", url),
 };
 
@@ -19,7 +20,6 @@ async function request(method, url, body) {
   const options = {
     method,
     headers,
-    credentials: "include",
   };
 
   if (body) {

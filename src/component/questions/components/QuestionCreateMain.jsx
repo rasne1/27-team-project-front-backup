@@ -74,11 +74,6 @@ function QuestionCreateMain() {
     // 여기서 titleRef.current.value, contentRef.current.value와
     // 현재 state에 있는 files 배열을 묶어서 FormData로 보내면 끝!
 
-    console.log("제목:", titleRef.current.value);
-    console.log("내용:", contentRef.current.value);
-    console.log("질문 분야:", envNameRef.current.value);
-    console.log("첨부 파일들:", files);
-
     questionDispatcher(
       questionThunk.write(
         titleRef.current.value,
