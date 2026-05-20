@@ -1,9 +1,25 @@
 import { useState } from "react";
+import { useParams } from "react-router-dom";
 import "./css/surveyCreate.css";
 import SurveyBasicCard from "./SurveyBasicCard";
 import SurveyQuestionHeader from "./SurveyQuestionHeader";
 import SurveyList from "./SurveyList";
 import BottomButtonArea from "./BottomButtonArea";
+import { fetchWrapper } from "../../../login/utils/fetchWrapper";
+
+let tempIdSeq = 0;
+
+const createClientId = () => {
+  if (window.crypto && typeof window.crypto.randomUUID === "function") {
+    return window.crypto.randomUUID();
+  }
+
+  tempIdSeq += 1;
+
+  return `tmp-${Date.now()}-${tempIdSeq}-${Math.random()
+    .toString(36)
+    .slice(2, 10)}`;
+};
 
 const QUESTION_TYPE_ENV_ID = {
   척도형: "0101",
@@ -28,7 +44,7 @@ const createScaleLabels = (scaleCount, prevLabels = []) => {
 };
 
 const createQuestion = (questionType = "") => ({
-  id: crypto.randomUUID(),
+  id: createClientId(),
   type: questionType,
   content: "",
   scaleCount: "",
@@ -43,18 +59,38 @@ const createDefaultQuestions = () => [
 ];
 
 const createDefaultSection = () => ({
-  id: crypto.randomUUID(),
+  id: createClientId(),
   sectionName: "",
   questions: createDefaultQuestions(),
 });
 
 const createSection = () => ({
-  id: crypto.randomUUID(),
+  id: createClientId(),
   sectionName: "",
   questions: createDefaultQuestions(),
 });
 
-const SurveyCreateMain = () => {
+const SurveyCreate = () => {
+  const { surveyCategory } = useParams();
+
+  const getSurveyEnvId = (surveyCategory) => {
+    switch (surveyCategory) {
+      case "satisfaction":
+        return "0303";
+
+      case "demand":
+        return "0301";
+
+      case "prepost":
+        return "0302";
+
+      default:
+        return "";
+    }
+  };
+
+  const surveyEnvId = getSurveyEnvId(surveyCategory);
+
   const [surveyData, setSurveyData] = useState({
     title: "",
     subtitle: "",
@@ -458,6 +494,7 @@ const SurveyCreateMain = () => {
   };
 
   const onSaveSurveyHandler = async () => {
+    const currentIp = window.location.hostname;
     if (!validateSurveyData()) {
       return;
     }
@@ -470,7 +507,7 @@ const SurveyCreateMain = () => {
         svStartDate: surveyData.startDate,
         svEndDate: surveyData.endDate,
         svExpectedCompletionTime: Number(surveyData.expectedCompletionTime),
-
+        envId: surveyEnvId,
         // 로그인 기능 완성되면 수정해야함!!!!
         usrCreateId: "youjin",
       },
@@ -492,13 +529,20 @@ const SurveyCreateMain = () => {
 
           options:
             question.type === "선택형"
-              ? question.options
+              ? (question.options || [])
                   .filter((option) => option.trim() !== "")
                   .map((option, optionIndex) => ({
                     optOrder: optionIndex + 1,
                     optContent: option,
                   }))
-              : [],
+              : question.type === "척도형"
+                ? (question.scaleLabels || [])
+                    .filter((label) => label.trim() !== "")
+                    .map((label, labelIndex) => ({
+                      optOrder: labelIndex + 1,
+                      optContent: label,
+                    }))
+                : [],
         })),
       })),
     };
@@ -515,40 +559,24 @@ const SurveyCreateMain = () => {
       ),
     );
 
+    console.log("백엔드로 보낼 데이터 JSON:");
+    console.log(JSON.stringify(requestBody, null, 2));
     try {
-      const response = await fetch("http://localhost:8080/api/surveys", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestBody),
-      });
+      const result = await fetchWrapper.post(
+        `http://${currentIp}:8080/api/surveys`,
+        requestBody,
+      );
 
-      console.log("응답 상태:", response.status);
+      console.log("설문 저장 결과:", result);
 
-      const text = await response.text();
-      console.log("서버 응답 원문:", text);
-
-      if (!response.ok) {
-        alert("설문 저장 요청에 실패했습니다.");
-        return;
-      }
-
-      if (!text) {
-        alert("설문이 저장되었습니다.");
-        return;
-      }
-
-      const json = JSON.parse(text);
-
-      if (json.result) {
+      if (result.result) {
         alert("설문이 저장되었습니다.");
       } else {
         alert("설문 저장에 실패했습니다.");
       }
     } catch (error) {
       console.error("설문 저장 오류:", error);
-      alert("서버 요청 중 오류가 발생했습니다.");
+      alert("설문 저장 중 오류가 발생했습니다.");
     }
   };
 
@@ -587,4 +615,4 @@ const SurveyCreateMain = () => {
   );
 };
 
-export default SurveyCreateMain;
+export default SurveyCreate;
