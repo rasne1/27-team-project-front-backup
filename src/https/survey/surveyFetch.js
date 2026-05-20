@@ -54,3 +54,9 @@ export const fetchSendSurveyEmail = async (svId, sendToAll) => {
   );
   return data;
 };
+export const fetchSurveyQuestions = async (svId) => {
+  const response = await fetchWrapper.get(
+    `http://localhost:8080/api/surveys/${svId}/detail`,
+  );
+  return response?.result ?? [];
+};
