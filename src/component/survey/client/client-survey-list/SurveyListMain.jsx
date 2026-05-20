@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ContentArea from "./ContentArea";
 import "./css/surveyListModule.css";
+import { fetchWrapper } from "../../../login/utils/fetchWrapper";
 
 const SurveyListMain = () => {
   const navigate = useNavigate();
@@ -14,11 +15,11 @@ const SurveyListMain = () => {
     const statusMap = {
       Y: {
         status: "응답완료",
-        action: "응답완료",
+        action: "조회하기",
       },
       I: {
         status: "응답 중",
-        action: "응답 중",
+        action: "이어하기",
       },
       C: {
         status: "응답취소",
@@ -46,45 +47,36 @@ const SurveyListMain = () => {
   useEffect(() => {
     let ignore = false;
 
-    fetch("http://localhost:8080/api/surveys/target?pageNo=0&listSize=10", {
-      method: "GET",
-      credentials: "include",
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("설문 목록 조회에 실패했습니다.");
+    const fetchSurveyList = async () => {
+      try {
+        const currentIp = window.location.hostname;
+
+        const json = await fetchWrapper.get(
+          `http://${currentIp}:8080/api/surveys/target?pageNo=0&listSize=10`,
+        );
+
+        if (!ignore) {
+          console.log("설문 목록 응답:", json);
+
+          const responseList = json?.result?.result ?? [];
+          const surveyList = responseList.map(convertSurveyData);
+
+          setSurveys(surveyList);
+          setErrorMessage("");
         }
-
-        return response.json();
-      })
-      .then((json) => {
-        if (ignore) {
-          return;
+      } catch (error) {
+        if (!ignore) {
+          console.error("설문 목록 조회 오류:", error);
+          setErrorMessage("설문 목록을 불러오지 못했습니다.");
         }
-
-        console.log("설문 목록 응답:", json);
-
-        const responseList = json?.result?.result ?? [];
-        const surveyList = responseList.map(convertSurveyData);
-
-        setSurveys(surveyList);
-        setErrorMessage("");
-      })
-      .catch((error) => {
-        if (ignore) {
-          return;
+      } finally {
+        if (!ignore) {
+          setIsLoading(false);
         }
+      }
+    };
 
-        console.error("설문 목록 조회 오류:", error);
-        setErrorMessage("설문 목록을 불러오지 못했습니다.");
-      })
-      .finally(() => {
-        if (ignore) {
-          return;
-        }
-
-        setIsLoading(false);
-      });
+    fetchSurveyList();
 
     return () => {
       ignore = true;
@@ -97,12 +89,12 @@ const SurveyListMain = () => {
         navigate(`/surveys/${survey.svId}/response`);
         break;
 
-      case "응답 중":
+      case "이어하기":
         alert("임시 저장된 설문응답을 불러옵니다.");
         navigate(`/surveys/${survey.svId}/response?mode=continue`);
         break;
 
-      case "응답완료":
+      case "조회하기":
         navigate(`/surveys/${survey.svId}/answer`);
         break;
 

@@ -563,7 +563,7 @@ const SurveyCreate = () => {
     console.log(JSON.stringify(requestBody, null, 2));
     try {
       const result = await fetchWrapper.post(
-        `http://${currentIp}:8080/api/surveys`,
+        `http://${currentIp}:8080/api/surveys/create`,
         requestBody,
       );
 

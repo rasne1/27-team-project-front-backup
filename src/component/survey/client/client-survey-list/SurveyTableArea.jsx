@@ -43,13 +43,22 @@ const SurveyTableArea = ({ surveys, onSurveyActionClick }) => {
               </td>
 
               <td>
-                <button
-                  type="button"
-                  className={`action-button ${getStatusClassName(survey.status)}`}
-                  onClick={() => onSurveyActionClick(survey)}
-                >
-                  {survey.action}
-                </button>
+                {survey.action === "응답취소" ? (
+                  <span
+                    className="action-text canceled"
+                    onClick={() => onSurveyActionClick(survey)}
+                  >
+                    응답취소
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className="action-button"
+                    onClick={() => onSurveyActionClick(survey)}
+                  >
+                    {survey.action}
+                  </button>
+                )}
               </td>
             </tr>
           ))}
