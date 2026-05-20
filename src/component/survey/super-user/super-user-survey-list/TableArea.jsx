@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 const TableArea = () => {
   const navigate = useNavigate();
-  const surveys = useSelector((store) => store.survey.surveys);
+  const surveys = useSelector((store) => store.survey.surveys) ?? [];
   const pagination = useSelector((store) => store.survey.pagination);
 
   const showStatus = (status) => {

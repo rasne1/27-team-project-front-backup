@@ -2,14 +2,22 @@ import { createSlice } from "@reduxjs/toolkit";
 import {
   fetchParticipantList,
   fetchSurveyDetail,
-  // fetchSaveSurvey,
-  // fetchUpdateSurvey,
+  surveyFetch,
 } from "../../https/survey/surveyFetch";
 
 export const surveySlice = createSlice({
   name: "surveySlice",
   initialState: {
     surveyList: [],
+    pagination: {
+      currentPage: 1,
+      pageSize: 10,
+      startRow: 0,
+      startPage: 1,
+      endPage: 1,
+      hasPrevPage: false,
+      hasNextPage: false,
+    },
     selectedSurveyId: null,
     participants: [],
   },
@@ -28,6 +36,12 @@ export const surveySlice = createSlice({
     },
     setSurveyDetail: (state, action) => {
       state.surveyDetail = action.payload;
+    },
+    setSurveys: (state, action) => {
+      state.surveys = action.payload;
+    },
+    setPagination: (state, action) => {
+      state.pagination = action.payload;
     },
     // setSelectedSurveyId: (state, action) => {
     //   state.selectedSurveyId = action.payload;
@@ -54,6 +68,18 @@ export const surveyThunks = {
       const response = await fetchSurveyDetail(surveyId);
       const surveyDetail = response.result;
       dispatcher(surveyActions.setSurveyDetail(surveyDetail));
+      if (response.errors) {
+        alert(response.errors);
+      }
+    };
+  },
+  refresh(searchKeyword) {
+    return async (dispatcher) => {
+      const response = await surveyFetch(searchKeyword);
+
+      dispatcher(surveyActions.setSurveys(response.body.surveys));
+      dispatcher(surveyActions.setPagination(response.body.pagination));
+
       if (response.errors) {
         alert(response.errors);
       }
