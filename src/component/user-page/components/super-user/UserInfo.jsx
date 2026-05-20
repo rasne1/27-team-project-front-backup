@@ -59,6 +59,28 @@ const UserInfo = () => {
     setShowPopup(func);
   };
 
+  const maskName = (name) => {
+    if (!name) {
+      return "-";
+    }
+    if (name.length === 2) {
+      return name[0] + "*";
+    } else if (name.length > 2) {
+      return name[0] + "*".repeat(name.length - 2) + name[name.length - 1];
+    }
+    return name;
+  };
+
+  const maskEmail = (email) => {
+    if (!email) {
+      return "-";
+    }
+    return email.replace(
+      /(...)(.*)(@.*)/,
+      "$1" + "*".repeat(email.split("@")[0].length - 2) + "$3",
+    );
+  };
+
   return (
     <>
       <section>
@@ -71,10 +93,10 @@ const UserInfo = () => {
         </div>
         <div>
           <span>회원명</span>
-          <span>{userInfo.usrName}</span>
+          <span>{maskName(userInfo.usrName)}</span>
 
           <span>회원 이메일</span>
-          <span>{userInfo.usrEmail}</span>
+          <span>{maskEmail(userInfo.usrEmail)}</span>
         </div>
         <div>
           <span>최초 등록일</span>

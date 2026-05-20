@@ -59,7 +59,13 @@ const UserList = () => {
   };
 
   useEffect(() => {
-    storeDispatcher(userThunks.refresh());
+    storeDispatcher(
+      userThunks.refresh({
+        ...defaultSearchKeyword,
+        currentPage: 1,
+        pageSize: pagination.pageSize,
+      }),
+    );
   }, [storeDispatcher]);
 
   const onChangeSearchKeywordHandler = (event) => {
@@ -166,6 +172,7 @@ const UserList = () => {
     setDeleteReason("");
     setShowPopup();
   };
+
   const maskName = (name) => {
     if (!name) {
       return "-";
@@ -409,7 +416,6 @@ const UserList = () => {
               onChange={(event) => setDeleteReason(event.target.value)}
               placeholder="삭제 사유를 입력하세요."
             />
-            {/* TODO: 삭제 사유 각자 ㅌ이메일로 전송 */}
             <div className="user-caution">
               삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게
               전송됩니다.

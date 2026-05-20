@@ -19,6 +19,7 @@ import { Layout } from "./Layout.jsx";
 import DemandSurveyListMain from "../component/survey/super-user/super-user-survey-list/survey-list-main/DemandSurveyListMain";
 import PrePostSurveyListMain from "../component/survey/super-user/super-user-survey-list/survey-list-main/PrePostSurveyListMain.jsx";
 import SatisfactionSurveyListMain from "../component/survey/super-user/super-user-survey-list/survey-list-main/SatisfactionSurveyListMain";
+import UserMyPage from "../component/user-page/components/user/UserMyPage.jsx";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -84,6 +85,10 @@ export const RouterAppProvider = () => {
         {
           path: "user/:userPkId",
           element: <UserInfo />,
+        },
+        {
+          path: "my-page",
+          element: <UserMyPage />,
         },
         {
           path: "superadmintest",
