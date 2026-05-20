@@ -26,6 +26,8 @@ const UserInfo = () => {
     return <div>불러오는 중...</div>;
   }
 
+  // TODO: 슈퍼 관리자(RL-20260513-000001)는 일반 관리자(RL-20260513-000002) 계정을 지울 수 있지만 반대는 불가
+
   const passwordChangeHistory = userInfo.passwordChangeHistory || [];
   const usrStatus = userInfo.usrStatus?.trim();
   const isDeletedUser = usrStatus !== "ACTIVE";
