@@ -9,6 +9,7 @@ import {
 export const surveySlice = createSlice({
   name: "surveySlice",
   initialState: {
+    surveys: [],
     surveyList: [],
     pagination: {
       currentPage: 1,
