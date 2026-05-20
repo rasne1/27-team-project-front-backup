@@ -3,11 +3,14 @@ import { useDispatch, useSelector } from "react-redux";
 import { userThunks } from "../../../../toolkit/slices/userSlice";
 import { useNavigate } from "react-router-dom";
 import { userFetchDelete } from "../../../../https/user/userFetch";
+import { getLoginUserName } from "../../../../utils/tokenUtils";
 
 const today = new Date().toISOString().slice(0, 10);
 const limitDateSet = new Date();
 limitDateSet.setDate(limitDateSet.getDate() - 30);
 // const limitDate = limitDateSet.toISOString().slice(0, 10);
+
+const loginUserName = getLoginUserName();
 
 const defaultSearchKeyword = {
   usrId: "",
@@ -348,7 +351,7 @@ const UserList = () => {
                     <td>{user.usrRegistDate}</td>
                     <td>{user.usrModifyDate || "-"}</td>
                     <td>등록자</td>
-                    <td>{user.usrModifier || "수정자"}</td>
+                    <td>{user.usrModifyId || "-"}</td>
                     {/* TODO: [28-2]css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
                     <td>{user.usrStatus}</td>
                   </tr>
