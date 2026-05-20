@@ -1,7 +1,7 @@
 import SurveyListTemplate from "../SurveyListTemplate";
 
 const DemandSurveyListMain = () => {
-  return <SurveyListTemplate envId="demand" />;
+  return <SurveyListTemplate envId="DEMAND" />;
 };
 
 export default DemandSurveyListMain;
