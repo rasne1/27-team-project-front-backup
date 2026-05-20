@@ -1,10 +1,9 @@
-import { useDispatch, useSelector } from "react-redux";
-import "./css/superUserSurveyModule.css";
-import Pagination from "./Pagination.jsx";
-import TableArea from "./TableArea.jsx";
-import TopArea from "./TopArea.jsx";
 import { useEffect, useState } from "react";
 import { surveyThunks } from "../../../../toolkit/slices/surveySlice";
+import { useDispatch, useSelector } from "react-redux";
+import TopArea from "./TopArea";
+import TableArea from "./TableArea";
+import Pagination from "./SurveyPagination";
 
 const defaultSearchKeyword = {
   searchKeyword: "",
@@ -13,30 +12,31 @@ const defaultSearchKeyword = {
   endDate: "",
 };
 
-const SuperUserSurveyListMain = () => {
+const SurveyListTemplate = ({ envId }) => {
   const dispatch = useDispatch();
   const pagination = useSelector((store) => store.survey.pagination);
   const [searchKeyword, setSearchKeyword] = useState(defaultSearchKeyword);
 
   useEffect(() => {
-    dispatch(surveyThunks.refresh({ currentPage: 1, pageSize: 10 }));
-  }, [dispatch]);
+    dispatch(surveyThunks.refresh({ envId, currentPage: 1, pageSize: 10 }));
+  }, [dispatch, envId]);
 
   const onSearchHandler = (searchKeyword) => {
     setSearchKeyword(searchKeyword);
     dispatch(
       surveyThunks.refresh({
         ...searchKeyword,
+        envId,
         currentPage: 1,
         pageSize: pagination.pageSize,
       }),
     );
   };
-
   const onPageChangeHandler = (currentPage) => {
     dispatch(
       surveyThunks.refresh({
         ...searchKeyword,
+        envId,
         currentPage,
         pageSize: pagination.pageSize,
       }),
@@ -52,4 +52,4 @@ const SuperUserSurveyListMain = () => {
   );
 };
 
-export default SuperUserSurveyListMain;
+export default SurveyListTemplate;

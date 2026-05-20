@@ -1,11 +1,11 @@
+import { fetchWrapper } from "../../component/login/utils/fetchWrapper";
+
 export const userFetch = async (searchKeyword) => {
   try {
     const queryString = new URLSearchParams(searchKeyword).toString();
-    const fetchResult = await fetch(
+    const userList = await fetchWrapper.get(
       `http://localhost:8080/api/user/list?${queryString}`,
     );
-    // const fetchResult = await fetch("http://20.41.124.28/api/user/list");
-    const userList = await fetchResult.json();
 
     return { body: userList };
   } catch (e) {
@@ -21,13 +21,12 @@ export const userFetch = async (searchKeyword) => {
 
 export const userFetchInfo = async (usrPkId) => {
   try {
-    const fetchResult = await fetch(
+    const userList = await fetchWrapper.get(
       `http://localhost:8080/api/user/${usrPkId}`,
     );
     // const fetchResult = await fetch("http://20.41.124.28/api/user/list");
-    const user = await fetchResult.json();
 
-    return { body: user };
+    return { body: userList };
   } catch (e) {
     return {
       errors: "사용자 목록을 불러오지 못했습니다.",
@@ -38,16 +37,10 @@ export const userFetchInfo = async (usrPkId) => {
 
 export const userFetchDelete = async (usrPkId, usrDelReason) => {
   try {
-    const fetchResult = await fetch(
+    const result = await fetchWrapper.patch(
       `http://localhost:8080/api/user/${usrPkId}/delete`,
-      {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ usrDelReason }),
-      },
+      { usrDelReason },
     );
-
-    const result = await fetchResult.json();
 
     return result;
   } catch (e) {
