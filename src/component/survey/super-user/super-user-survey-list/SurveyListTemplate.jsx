@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { surveyThunks } from "../../../../toolkit/slices/surveySlice";
 import { useDispatch, useSelector } from "react-redux";
+import { NavLink } from "react-router-dom";
+
 import TopArea from "./TopArea";
 import TableArea from "./TableArea";
 import Pagination from "./SurveyPagination";
@@ -45,6 +47,12 @@ const SurveyListTemplate = ({ envId }) => {
 
   return (
     <div className="wrapper">
+      <nav>
+        <NavLink to="/survey-list/demand">1</NavLink>
+        <NavLink to="/survey-list/pre">2</NavLink>
+        <NavLink to="/survey-list/post">3</NavLink>
+        <NavLink to="/survey-list/satisfaction">4</NavLink>
+      </nav>
       <TopArea onSearch={onSearchHandler} />
       <TableArea />
       <Pagination pagination={pagination} onPageChange={onPageChangeHandler} />
