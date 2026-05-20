@@ -14,31 +14,40 @@ const defaultSearchKeyword = {
   endDate: "",
 };
 
-const SurveyListTemplate = ({ envId }) => {
+const SurveyListTemplate = ({ envId, envIds }) => {
   const dispatch = useDispatch();
   const pagination = useSelector((store) => store.survey.pagination);
   const [searchKeyword, setSearchKeyword] = useState(defaultSearchKeyword);
 
+  const envCondition = envIds ? { envIds } : { envId };
+
   useEffect(() => {
-    dispatch(surveyThunks.refresh({ envId, currentPage: 1, pageSize: 10 }));
-  }, [dispatch, envId]);
+    dispatch(
+      surveyThunks.refresh({
+        ...envCondition,
+        currentPage: 1,
+        pageSize: 10,
+      }),
+    );
+  }, [dispatch, envId, envIds]);
 
   const onSearchHandler = (searchKeyword) => {
     setSearchKeyword(searchKeyword);
     dispatch(
       surveyThunks.refresh({
         ...searchKeyword,
-        envId,
+        ...envCondition,
         currentPage: 1,
         pageSize: pagination.pageSize,
       }),
     );
   };
+
   const onPageChangeHandler = (currentPage) => {
     dispatch(
       surveyThunks.refresh({
         ...searchKeyword,
-        envId,
+        ...envCondition,
         currentPage,
         pageSize: pagination.pageSize,
       }),
@@ -47,11 +56,11 @@ const SurveyListTemplate = ({ envId }) => {
 
   return (
     <div className="wrapper">
+      <span>임시 이동 버튼</span>
       <nav>
-        <NavLink to="/survey-list/demand">1</NavLink>
-        <NavLink to="/survey-list/pre">2</NavLink>
-        <NavLink to="/survey-list/post">3</NavLink>
-        <NavLink to="/survey-list/satisfaction">4</NavLink>
+        <NavLink to="/survey-list/demand">수요조사</NavLink>
+        <NavLink to="/survey-list/prepost">사전사후</NavLink>
+        <NavLink to="/survey-list/satisfaction">만족도</NavLink>
       </nav>
       <TopArea onSearch={onSearchHandler} />
       <TableArea />
