@@ -1,25 +1,26 @@
 import { createSlice } from "@reduxjs/toolkit";
 import {
+  fetchAddCategory,
   fetchAddFaq,
+  fetchCategoryList,
+  fetchDeleteCategory,
   fetchDeleteFaq,
   fetchFaqAdminList,
   fetchFaqByCategoryId,
+  fetchFindAllList,
   fetchQuestionsList,
   fetchRegisterFaq,
   fetchUpdateFaq,
-} from "../../https/faq/fetchFaq";
+} from "../../https/faq/faqfetch";
 
 export const faqSlice = createSlice({
   name: "faqSlice",
 
   initialState: {
-    categoryList: [
-      { id: 1, name: "로그인 관련" },
-      { id: 2, name: "설문 관련" },
-      { id: 3, name: "교육 관련" },
-    ],
+    categoryList: [],
     faqList: [],
     adminFaqList: [],
+    allFaqList: [],
     error: null,
     qnaList: [],
   },
@@ -34,11 +35,11 @@ export const faqSlice = createSlice({
     refreshAdmin: (store, action) => {
       store.adminFaqList = action.payload;
     },
+    refreshAllList: (store, action) => {
+      store.allFaqList = action.payload;
+    },
     viewCategoryList: (store, action) => {
       store.categoryList = action.payload;
-    },
-    addCategory: (store, action) => {
-      store.categoryList.push(action.payload);
     },
     error: (store, action) => {
       store.error = action.payload;
@@ -60,11 +61,17 @@ export const faqThunks = {
   refreshAdmin(envId) {
     return async (dispatcher) => {
       const list = await fetchFaqAdminList(envId);
-      console.log(list);
-      console.log(Array.isArray(list));
       dispatcher(faqActions.refreshAdmin(list));
     };
   },
+
+  refreshAllList() {
+    return async (dispatcher) => {
+      const list = await fetchFindAllList();
+      dispatcher(faqActions.refreshAllList(list));
+    };
+  },
+
   registerFaq(faqId, envId) {
     return async (dispatcher) => {
       await fetchRegisterFaq(faqId);
@@ -109,8 +116,35 @@ export const faqThunks = {
   questionsList() {
     return async (dispatcher) => {
       const qnaList = await fetchQuestionsList();
-
       dispatcher(faqActions.refreshQna(qnaList));
+    };
+  },
+
+  categoryList() {
+    return async (dispatcher) => {
+      const categoryList = await fetchCategoryList();
+      dispatcher(faqActions.viewCategoryList(categoryList));
+    };
+  },
+  addCategory(category) {
+    return async (dispatcher) => {
+      const result = await fetchAddCategory(category);
+      if (result.error) {
+        dispatcher(faqActions.error(result.error));
+      } else {
+        dispatcher(faqThunks.categoryList());
+      }
+    };
+  },
+  deleteCategory(envId) {
+    return async (dispatcher) => {
+      const result = await fetchDeleteCategory(envId);
+
+      if (!result.success) {
+        alert(result.message);
+        return;
+      }
+      dispatcher(faqThunks.categoryList());
     };
   },
 };

@@ -1,8 +1,10 @@
-export const FaqSearch = () => {
+export const FaqSearch = ({ setKeyword }) => {
   return (
     <div>
-      <input placeholder="검색어 입력" />
-      <button>검색</button>
+      <input
+        placeholder="제목을 입력 해주세요"
+        onChange={(e) => setKeyword(e.target.value)}
+      />
     </div>
   );
 };

@@ -1,20 +1,16 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+
+import styles from "../faq/css/Faq.module.css";
+
 import { faqThunks } from "../../toolkit/slices/faqSlice";
 
-export const FaqAdminList = ({ selectCategory, setEditFaq, setIsOpen }) => {
-  const onDeleteHandler = async (id) => {
-    await dispatcher(faqThunks.deleteFaq(id, selectCategory));
-    setEditFaq((prev) => {
-      if (prev?.fqId === id) {
-        setIsOpen(false);
-        return null;
-      }
-
-      return prev;
-    });
-  };
-
+export const FaqAdminList = ({
+  selectCategory,
+  setEditFaq,
+  setIsOpen,
+  keyword,
+}) => {
   const dispatcher = useDispatch();
 
   const { adminFaqList } = useSelector((store) => store.faq);
@@ -23,38 +19,92 @@ export const FaqAdminList = ({ selectCategory, setEditFaq, setIsOpen }) => {
     dispatcher(faqThunks.refreshAdmin(selectCategory));
   }, [selectCategory]);
 
-  const onRegisterClickHandler = (faqId) => {
-    dispatcher(faqThunks.registerFaq(faqId, selectCategory));
+  const onDeleteHandler = async (id) => {
+    if (confirm("삭제하시겠습니까?")) {
+      await dispatcher(faqThunks.deleteFaq(id, selectCategory));
+    }
+
+    setEditFaq((prev) => {
+      if (prev?.fqId === id) {
+        setIsOpen(false);
+
+        return null;
+      }
+
+      return prev;
+    });
   };
+
+  const onRegisterClickHandler = (faqId, fqDisplayYn) => {
+    if (
+      fqDisplayYn === "N"
+        ? confirm("등록하시겠습니까?")
+        : confirm("등록해제 하시겠습니까?")
+    ) {
+      dispatcher(faqThunks.registerFaq(faqId, selectCategory));
+    }
+  };
+
+  const filterList = adminFaqList.filter((faq) =>
+    faq.fqQuestion.toLowerCase().includes(keyword.toLowerCase()),
+  );
 
   return (
     <>
-      {adminFaqList.map((faq) => {
+      {filterList.map((faq) => {
         return (
-          <div className="faq-item" key={faq.fqId}>
-            {faq.fqDisplayYn !== "Y" ? (
-              <button onClick={() => onRegisterClickHandler(faq.fqId)}>
-                등록
+          <div className={styles.faqItem} key={faq.fqId}>
+            <div className={styles.faqItemTop}>
+              {faq.fqDisplayYn !== "Y" ? (
+                <button
+                  className={`${styles.faqActionButton} ${styles.registerButton}`}
+                  onClick={() =>
+                    onRegisterClickHandler(faq.fqId, faq.fqDisplayYn)
+                  }
+                >
+                  등록
+                </button>
+              ) : (
+                <button
+                  className={`${styles.faqActionButton} ${styles.unregisterButton}`}
+                  onClick={() =>
+                    onRegisterClickHandler(faq.fqId, faq.fqDisplayYn)
+                  }
+                >
+                  등록해제
+                </button>
+              )}
+
+              <button
+                className={`${styles.faqActionButton} ${styles.editButton}`}
+                onClick={() => {
+                  setEditFaq(faq);
+
+                  setIsOpen(true);
+                }}
+              >
+                수정
               </button>
-            ) : (
-              <button onClick={() => onRegisterClickHandler(faq.fqId)}>
-                등록해제
+
+              <button
+                className={`${styles.faqActionButton} ${styles.deleteButton}`}
+                onClick={() => onDeleteHandler(faq.fqId)}
+              >
+                삭제
               </button>
-            )}
+            </div>
 
-            <button
-              onClick={() => {
-                setEditFaq(faq);
-                setIsOpen(true);
-              }}
-            >
-              수정
-            </button>
+            <div className={styles.faqQuestionBox}>
+              <div className={styles.faqQuestionTitle}>질문</div>
 
-            <button onClick={() => onDeleteHandler(faq.fqId)}>삭제</button>
+              <div className={styles.faqQuestionText}>{faq.fqQuestion}</div>
+            </div>
 
-            <div>{faq.fqQuestion}</div>
-            <div>{faq.fqAnswer}</div>
+            <div className={styles.faqAnswerBox}>
+              <div className={styles.faqAnswerTitle}>답변</div>
+
+              <div className={styles.faqAnswerText}>{faq.fqAnswer}</div>
+            </div>
           </div>
         );
       })}
