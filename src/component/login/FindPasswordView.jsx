@@ -1,8 +1,8 @@
-import { loginPageActions } from '../../toolkit/slices/loginPageSlice';
-import { useDispatch } from 'react-redux';
-import { AuthActionLink } from './layout/AuthActionLink';
-import { AuthInput } from './layout/AuthInput';
-import { AuthLayout } from './layout/AuthLayout';
+import { loginPageActions } from "../../toolkit/slices/loginPageSlice";
+import { useDispatch } from "react-redux";
+import { AuthActionLink } from "./layout/AuthActionLink";
+import { AuthInput } from "./layout/AuthInput";
+import { AuthLayout } from "./layout/AuthLayout";
 
 export const FindPasswordView = () => {
   const dispatch = useDispatch();
@@ -26,7 +26,7 @@ export const FindPasswordView = () => {
         isFullText
         text="로그인하러갈래?"
         linkText="로그인 하러 가기"
-        onClick={() => handleChangeView('LOGIN')}
+        onClick={() => handleChangeView("LOGIN")}
       />
 
       <AuthActionLink

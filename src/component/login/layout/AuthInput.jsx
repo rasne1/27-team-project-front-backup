@@ -1,5 +1,5 @@
-import styles from '../css/LoginModal.module.css';
-export const AuthInput = ({ label, type = 'text', ...props }) => {
+import styles from "../css/LoginModal.module.css";
+export const AuthInput = ({ label, type = "text", ...props }) => {
   return (
     <div className={styles.inputGroup}>
       <label>{label}</label>
