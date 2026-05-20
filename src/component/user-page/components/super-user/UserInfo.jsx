@@ -11,6 +11,27 @@ const UserInfo = () => {
   const [userInfo, setUserInfo] = useState();
   const [deleteReason, setDeleteReason] = useState("");
 
+  useEffect(() => {
+    const loadUserInfo = async () => {
+      const userResult = await userFetchInfo(userPkId);
+      if (!userResult.errors) {
+        setUserInfo(userResult.body);
+      } else {
+        alert(userResult.errors);
+      }
+    };
+    loadUserInfo();
+  }, [userPkId]);
+  if (!userInfo) {
+    return <div>불러오는 중...</div>;
+  }
+
+  // TODO: 슈퍼 관리자(RL-20260513-000001)는 일반 관리자(RL-20260513-000002) 계정을 지울 수 있지만 반대는 불가
+
+  const passwordChangeHistory = userInfo.passwordChangeHistory || [];
+  const usrStatus = userInfo.usrStatus?.trim();
+  const isDeletedUser = usrStatus !== "ACTIVE";
+
   const deleteButtonClickHandler = async () => {
     const reason = deleteReason.trim();
     if (!reason) {
@@ -29,23 +50,6 @@ const UserInfo = () => {
     setDeleteReason("");
     setShowPopup();
   };
-
-  useEffect(() => {
-    const loadUserInfo = async () => {
-      const userResult = await userFetchInfo(userPkId);
-      if (!userResult.errors) {
-        setUserInfo(userResult.body);
-      } else {
-        alert(userResult.errors);
-      }
-    };
-    loadUserInfo();
-  }, [userPkId]);
-  if (!userInfo) {
-    return <div>불러오는 중...</div>;
-  }
-  const usrStatus = userInfo.usrStatus?.trim();
-  const isDeletedUser = usrStatus !== "ACTIVE";
 
   const closeButtonClickHandler = () => {
     setShowPopup();
@@ -90,7 +94,26 @@ const UserInfo = () => {
         )}
       </section>
       <section>
-        <span>비밀번호 변경이력</span>
+        <span>참여 설문조사 목록</span>
+        {/* TODO: [29-7] 해당 사용자의 참여 설문조사 목록 조회 */}
+        <table>
+          <thead>
+            <tr>
+              <th>순번</th>
+              <th>설문명</th>
+              <th>제출 상태</th>
+              <th>제출 날짜</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colSpan={4}>참여한 설문조사가 없습니다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <section>
+        <span>비밀번호 변경 이력</span>
         <table>
           <thead>
             <tr>
@@ -101,27 +124,21 @@ const UserInfo = () => {
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td colSpan={4}>변경 내역이 없습니다.</td>
-            </tr>
-            <tr>
-              <td>1</td>
-              <td>2025-11-12</td>
-              <td>관리자 A</td>
-              <td>사용자 요청에 의한 초기화</td>
-            </tr>
-            <tr>
-              <td>2</td>
-              <td>2025-11-13</td>
-              <td>김유저</td>
-              <td>직접 변경</td>
-            </tr>
-            <tr>
-              <td>3</td>
-              <td>2025-11-14</td>
-              <td>김유저</td>
-              <td>직접 변경</td>
-            </tr>
+            {passwordChangeHistory?.length === 0 ? (
+              <tr>
+                <td colSpan={4}>변경 내역이 없습니다.</td>
+              </tr>
+            ) : (
+              passwordChangeHistory.map((history, index) => (
+                <tr key={history.pchId}>
+                  <td>{index + 1}</td>
+                  <td>{history.pchDate}</td>
+                  {/* <td>{history.pchEditor}</td> */}
+                  <td>{history.pchEditor}</td>
+                  <td>{history.pchReason}</td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </section>
@@ -142,6 +159,9 @@ const UserInfo = () => {
       )}
 
       {showPopup === "password" && (
+        // TODO: [29-5]관리자가 비밀번호 변경 수행시 난수 비밀번호 생성 및 DB의 수정자에 관리자 아이디, 변경 사유 보내기
+        // TODO: [29-5]해당 사용자에게 이메일로 변경 사유 및 난수 비밀번호 전송
+        // TODO: [29-5]관리자에게 비밀번호 변경을 당한 사용자는 직후 로그인 때 비밀번호 재설정 필수
         <div>
           <div>
             <h2>비밀번호 변경</h2>

@@ -44,7 +44,7 @@ const ParticipantList = ({ data, startIndex, sort, onSortButtonClick }) => {
           const isNotParticipated = !row.participated;
           return (
             <tr
-              key={row.id || index}
+              key={`${row.id}-${index}`}
               className={isNotParticipated ? "no-participate" : ""}
             >
               <td>{startIndex + index + 1}</td>
