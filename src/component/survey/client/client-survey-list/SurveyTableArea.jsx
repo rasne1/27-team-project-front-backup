@@ -1,42 +1,18 @@
-import { useNavigate } from "react-router-dom";
-
-const SurveyTableArea = ({ surveys }) => {
-  const navigate = useNavigate();
+const SurveyTableArea = ({ surveys, onSurveyActionClick }) => {
   const getStatusClassName = (status) => {
     switch (status) {
       case "응답하기":
         return "survey-action-button start";
       case "응답 중":
         return "survey-action-button progress";
+      // 조회하기 로 변경
       case "응답완료":
         return "survey-action-button complete";
+      // 응답취소는 버튼이 아닌 텍스트로 변경(클릭시 alert 표시하는건 같음)
       case "응답취소":
         return "survey-action-button canceled";
       default:
         return "survey-action-button";
-    }
-  };
-
-  const onSurveyActionClick = (survey) => {
-    switch (survey.action) {
-      case "응답하기":
-        navigate(`/surveys/${survey.id}/response`);
-        break;
-
-      case "응답 중":
-        navigate(`/surveys/${survey.id}/response?mode=continue`);
-        break;
-
-      case "응답완료":
-        navigate(`/surveys/${survey.id}/answer`);
-        break;
-
-      case "응답취소":
-        alert("응답 취소된 설문은 재응답이 불가능합니다.");
-        break;
-
-      default:
-        break;
     }
   };
 
