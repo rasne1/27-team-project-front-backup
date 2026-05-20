@@ -193,6 +193,7 @@ const UserInfo = () => {
               onChange={(event) => setDeleteReason(event.target.value)}
               placeholder="삭제 사유를 입력하세요."
             />
+            {/* TODO: 삭제 사유 이메일로 전송 */}
             <div className="user-caution">
               삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게
               전송됩니다.
