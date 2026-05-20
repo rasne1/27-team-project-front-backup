@@ -113,9 +113,9 @@ export const faqThunks = {
     };
   },
 
-  questionsList() {
+  questionsList(searchOption) {
     return async (dispatcher) => {
-      const qnaList = await fetchQuestionsList();
+      const qnaList = await fetchQuestionsList(searchOption);
       dispatcher(faqActions.refreshQna(qnaList));
     };
   },

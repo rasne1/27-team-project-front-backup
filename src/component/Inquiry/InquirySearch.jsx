@@ -1,20 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { faqThunks } from "../../toolkit/slices/faqSlice";
 
-export const InquirySearch = () => {
+export const InquirySearch = ({ searchOption, setSearchOption }) => {
   const dispatcher = useDispatch();
   const { categoryList } = useSelector((store) => store.faq);
 
   useEffect(() => {
     dispatcher(faqThunks.categoryList());
+    dispatcher(faqThunks.questionsList());
   }, []);
 
-  const [searchOption, setSearchOption] = useState({
-    envId: "",
-    qnaState: "",
-    qnaName: "",
-  });
+  const onSearchClickHandler = () => {
+    console.log(searchOption);
+    dispatcher(faqThunks.questionsList(searchOption));
+  };
 
   return (
     <div className="inquiry-search-box">
@@ -33,17 +33,34 @@ export const InquirySearch = () => {
         ))}
       </select>
 
-      <select value={searchOption.qnaState}>
+      <select
+        value={searchOption.qnaState}
+        onChange={(e) =>
+          setSearchOption({ ...searchOption, qnaState: e.target.value })
+        }
+      >
         <option value="">전체 상태</option>
         <option value="N">답변 대기</option>
         <option value="Y">답변 완료</option>
       </select>
 
-      <input value={searchOption.qnaName} placeholder="문의 제목 입력" />
+      <input
+        value={searchOption.qnaTitle}
+        onChange={(e) =>
+          setSearchOption({ ...searchOption, qnaTitle: e.target.value })
+        }
+        placeholder="문의 제목 입력"
+      />
 
-      <input value={searchOption.usrId} placeholder="문의 등록자 입력" />
+      <input
+        value={searchOption.qnaName}
+        onChange={(e) =>
+          setSearchOption({ ...searchOption, qnaName: e.target.value })
+        }
+        placeholder="문의 등록자 입력"
+      />
 
-      <button>검색</button>
+      <button onClick={onSearchClickHandler}>검색</button>
     </div>
   );
 };
