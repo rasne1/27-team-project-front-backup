@@ -1,21 +1,31 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import UserInfo from "./UserInfo";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import "../css/inquiry.css";
 import { questionThunk } from "../../../toolkit/slices/questionSlice";
 
 function QuestionCreateMain() {
   const titleRef = useRef();
   const contentRef = useRef();
-  const envNameRef = useRef();
+  const envIdRef = useRef();
 
   const questionDispatcher = useDispatch();
 
-  //token 없으니까 일단 token 설정
-  const token = "asd";
+  const token = sessionStorage.getItem("accessToken");
   if (!token) {
     <></>;
   }
+
+  useEffect(() => {
+    questionDispatcher(questionThunk.userInfo());
+    questionDispatcher(questionThunk.envList());
+  }, [questionDispatcher, token]);
+
+  const questionUserInfo = useSelector(
+    (state) => state.question.questionUserInfo,
+  );
+  const envList = useSelector((state) => state.question.envList);
+
   // 1. 파일들은 '상태(state)'로 관리해야 목록 업데이트가 즉각 반영됩니다.
   const [files, setFiles] = useState([]);
   const [isDragActive, setIsDragActive] = useState(false);
@@ -64,7 +74,7 @@ function QuestionCreateMain() {
   const cancelSubmit = () => {
     titleRef.current.value = "";
     contentRef.current.value = "";
-    envNameRef.current.value = "";
+    envIdRef.current.value = "";
     setFiles([]);
     alert("취소되었습니다.");
   };
@@ -78,14 +88,17 @@ function QuestionCreateMain() {
       questionThunk.write(
         titleRef.current.value,
         contentRef.current.value,
-        envNameRef.current.value,
+        envIdRef.current.value,
+        questionUserInfo.usrName,
+        questionUserInfo.usrCompanyName,
+        questionUserInfo.usrEmail,
         files,
       ),
     );
 
     titleRef.current.value = "";
     contentRef.current.value = "";
-    envNameRef.current.value = "";
+    envIdRef.current.value = "";
     setFiles([]);
 
     alert("문의가 등록되었습니다.");
@@ -96,15 +109,19 @@ function QuestionCreateMain() {
       <div className="inquiry-box">
         <h2 className="main-title">문의등록</h2>
         <form>
-          <UserInfo />
+          <UserInfo userInfo={questionUserInfo} />
           <h3 className="sec-title">문의 내용 입력</h3>
           <div className="form-group">
             <label className="form-label">질문 분야</label>
-            <select name="category" ref={envNameRef} className="form-select">
-              <option value="">문의 유형 선택</option>
-              <option value="1">분야1</option>
-              <option value="2">분야2</option>
-              <option value="3">분야3</option>
+            <select name="category" ref={envIdRef} className="form-select">
+              <option value="" disabled>
+                문의 유형 선택
+              </option>
+              {envList.map((env) => (
+                <option key={env.envId} value={env.envId}>
+                  {env.envName}
+                </option>
+              ))}
             </select>
           </div>
           <div className="form-group">
