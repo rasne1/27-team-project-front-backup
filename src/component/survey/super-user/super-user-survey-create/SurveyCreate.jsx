@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import "./css/surveyCreate.css";
 import SurveyBasicCard from "./SurveyBasicCard";
 import SurveyQuestionHeader from "./SurveyQuestionHeader";
@@ -72,6 +72,8 @@ const createSection = () => ({
 
 const SurveyCreate = () => {
   const { surveyCategory } = useParams();
+
+  const navigate = useNavigate();
 
   const getSurveyEnvId = (surveyCategory) => {
     switch (surveyCategory) {
@@ -571,6 +573,8 @@ const SurveyCreate = () => {
 
       if (result.result) {
         alert("설문이 저장되었습니다.");
+
+        navigate(`/survey-list/${surveyCategory}`);
       } else {
         alert("설문 저장에 실패했습니다.");
       }
@@ -610,7 +614,10 @@ const SurveyCreate = () => {
         onDeleteSection={onDeleteSection}
       />
 
-      <BottomButtonArea onSaveSurvey={onSaveSurveyHandler} />
+      <BottomButtonArea
+        onSaveSurvey={onSaveSurveyHandler}
+        onAddSection={onAddSection}
+      />
     </div>
   );
 };
