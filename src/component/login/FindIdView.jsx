@@ -5,9 +5,12 @@ import { useDispatch } from "react-redux";
 import { AuthActionLink } from "./layout/AuthActionLink";
 import { AuthLayout } from "./layout/AuthLayout";
 import { AuthInput } from "./layout/AuthInput";
+import { useRef } from "react";
 
 export const FindIdView = () => {
   const dispatch = useDispatch();
+
+  const formAreaRef = useRef(null);
 
   const handleClose = () => {
     dispatch(loginPageActions.closeModal());
@@ -17,11 +20,59 @@ export const FindIdView = () => {
     dispatch(loginPageActions.changeView(view));
   };
 
+  const onClickSubmitButton = async () => {
+    const formData = new FormData(formAreaRef.current);
+    const findIdData = Object.fromEntries(formData.entries());
+
+    try {
+      const currentIp = window.location.hostname;
+      const response = await fetch(`http://${currentIp}:8080/api/user/findId`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(findIdData),
+      });
+
+      if (!response.ok) {
+        dispatch(loginPageActions.changeView("NOT_FOUND_USER"));
+        return;
+      }
+
+      const data = await response.json();
+
+      if (data.success) {
+        dispatch(
+          loginPageActions.changeViewWithData({
+            view: "FOUND_ID",
+            message: data.message,
+            data: data.maskedId,
+          }),
+        );
+      } else {
+        dispatch(
+          loginPageActions.changeViewWithData({
+            view: "NOT_FOUND_USER",
+            message: data.message,
+            data: data.maskedId,
+          }),
+        );
+      }
+    } catch (error) {
+      console.error("아이디 찾기 실패:", error.message);
+    }
+  };
+
   return (
     <AuthLayout title="아이디 찾기">
-      <AuthInput label="회사명" />
-      <AuthInput label="회원명" />
-      <AuthInput label="이메일" type="email" />
+      <form ref={formAreaRef} onSubmit={(e) => e.preventDefault()}>
+        <AuthInput label="회사명" name="usrCompanyName" />
+        <AuthInput label="회원명" name="usrName" />
+        <AuthInput label="이메일" name="usrEmail" />
+        <div className={styles.buttonRow}>
+          <button className={styles.loginBtn} onClick={onClickSubmitButton}>
+            아이디 찾기
+          </button>
+        </div>
+      </form>
 
       <div className={styles.findLinks}>
         <AuthActionLink
@@ -32,7 +83,6 @@ export const FindIdView = () => {
 
       <AuthActionLink
         isFullText
-        text="로그인 하러갈래?"
         linkText="로그인 하러 가기"
         onClick={() => handleChangeView("LOGIN")}
       />

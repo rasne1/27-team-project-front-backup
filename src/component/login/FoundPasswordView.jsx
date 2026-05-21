@@ -33,7 +33,6 @@ export const FoundPasswordView = () => {
 
       <AuthActionLink
         isFullText
-        text="로그인 하러갈래?"
         linkText="로그인 하러 가기"
         onClick={() => handleChangeView("LOGIN")}
       />

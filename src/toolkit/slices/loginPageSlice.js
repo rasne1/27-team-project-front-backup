@@ -7,6 +7,7 @@ export const loginPageSlice = createSlice({
     view: "LOGIN",
     // LOGIN, FIND_ID, FIND_PW, SIGN_UP
     // NOT_FOUND_USER, FOUND_ID, FOUND_PWD
+    tempData: null,
   },
   reducers: {
     openModal: (state) => {
@@ -18,6 +19,10 @@ export const loginPageSlice = createSlice({
     },
     changeView: (state, action) => {
       state.view = action.payload;
+    },
+    changeViewWithData: (state, action) => {
+      state.view = action.payload.view;
+      state.tempData = action.payload.data;
     },
   },
 });
