@@ -33,12 +33,14 @@ const SurveyPage = () => {
 
   useEffect(() => {
     // 임시 테스트용 - 나중에 삭제
-    const testId = "SV-20260514-000002";
+    const testId = "SV-20260514-000001";
     dispatch(surveyThunks.getSurveyDetail(testId));
+    dispatch(surveyThunks.getSurveyQuestions(testId));
   }, []);
-  // useEffect(() => {
+  //   useEffect(() => {
   //   if (selectedSurveyId) {
   //     dispatch(surveyThunks.getSurveyDetail(selectedSurveyId));
+  //     dispatch(surveyThunks.getSurveyQuestions(selectedSurveyId));
   //   }
   // }, [selectedSurveyId]);
 
@@ -58,11 +60,18 @@ const SurveyPage = () => {
   };
 
   const onConfirmButtonClickHandler = () => {
+    // 진행중으로 변경할 때 이메일 발송
+    if (nextStatus === "진행중") {
+      dispatch(surveyThunks.sendSurveyEmail(selectedSurveyId, true));
+    }
+
     setSurveyState((prevData) => ({
       ...prevData,
       currentStatus: nextStatus,
       isModalOpen: false,
     }));
+
+    console.log("상태 변경:", nextStatus);
   };
 
   const onCancelButtonClickHandler = () => {

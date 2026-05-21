@@ -10,7 +10,6 @@ export const InquiryTable = () => {
   }, []);
 
   const { qnaList } = useSelector((store) => store.faq);
-  console.log(qnaList);
 
   return (
     <>
@@ -38,13 +37,13 @@ export const InquiryTable = () => {
             >
               <td>{number + 1}</td>
 
-              <td>{inquiry.qnaEnvName}</td>
+              <td>{inquiry.qnaEnvname}</td>
 
               <td>{inquiry.qnaState === "N" ? "답변 대기" : "답변 완료"}</td>
 
               <td>{inquiry.qnaUpdateDate}</td>
 
-              <td>{inquiry.answer}일</td>
+              <td>{inquiry.calculatedDate}일</td>
 
               <td>{inquiry.qnaCompany}</td>
 

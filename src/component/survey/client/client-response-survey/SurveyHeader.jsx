@@ -1,13 +1,14 @@
-const SurveyHeader = () => {
-  return (
-    <div className="survey-header">
-      <div className="survey-title">2026 서비스 만족도 조사</div>
+import SurveyInfoBox from "./SurveyInfoBox";
+import SurveySectionBox from "./SurveySectionBox";
 
-      <div className="progress-info">
-        <span>1 / 5</span>
-        <span>20%</span>
-      </div>
-    </div>
+const SurveyHeader = ({ surveyData, currentQuestion }) => {
+  return (
+    <section className="survey-header">
+      <h1 className="survey-title">{surveyData.title}</h1>
+
+      <SurveyInfoBox surveyData={surveyData} />
+      <SurveySectionBox currentQuestion={currentQuestion} />
+    </section>
   );
 };
 

@@ -14,7 +14,18 @@ const defaultSearch = {
 
 const ParticipantMain = () => {
   const dispatch = useDispatch();
-  const { participants, loading, error } = useSelector((state) => state.survey);
+  const { surveyDetail, participants, loading, error } = useSelector(
+    (state) => state.survey,
+  );
+  useEffect(() => {
+    // 확인용 임시 데이터-> 수정필요
+    const testId = "SV-20260514-000001";
+    dispatch(surveyThunks.getSurveyDetail(testId));
+    dispatch(surveyThunks.getParticipantList());
+  }, []);
+  useEffect(() => {
+    console.log("participants:", participants);
+  }, [participants]);
 
   const [{ search, appliedSearch, pageSize, currentPage, sort }, setListState] =
     useState({
@@ -24,10 +35,6 @@ const ParticipantMain = () => {
       currentPage: 1,
       sort: { field: "company", direction: "asc" },
     });
-
-  useEffect(() => {
-    dispatch(surveyThunks.getParticipantList());
-  }, []);
 
   const onSearchChangeHandler = (field, value) => {
     setListState((prevData) => ({
@@ -79,7 +86,7 @@ const ParticipantMain = () => {
     setListState((prevData) => ({ ...prevData, currentPage: page }));
   };
 
-  const filteredData = participants
+  const filteredData = (participants ?? [])
     .map((row) => ({
       id: row.trgtId,
       company: row.usrCompanyName,
@@ -136,7 +143,7 @@ const ParticipantMain = () => {
   return (
     <div className="participant-page">
       <h2>참여 회원 목록</h2>
-      <p>설문명 : 2026년 하반기 교육 수요 조사</p>
+      <p>설문명 : {surveyDetail?.svTitle ?? "설문명"}</p>
 
       <ParticipantHeader
         search={search}

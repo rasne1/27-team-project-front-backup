@@ -1,15 +1,22 @@
 import "../css/inquiryview.css";
 import AnswerDetail from "./AnswerDetail";
 import AnswerBox from "./AnswerBox";
-import FileUpload from "../../questions/components/FileUpload";
+import FileUpload from "./FileUpload";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { questionThunk } from "../../../toolkit/slices/questionSlice";
+import { answerThunk } from "../../../toolkit/slices/answerSlice";
 
 function AnswerMain() {
   const answerDispatcher = useDispatch();
   const { qnaId } = useParams();
+
+  const contentRef = useRef(null);
+  const [ansFiles, setAnsFiles] = useState([]);
+
+  // 삭제 예정
+  const detailData = useSelector((state) => state.question.questionDetail);
 
   useEffect(() => {
     const questionId = qnaId;
@@ -17,13 +24,32 @@ function AnswerMain() {
     answerDispatcher(questionThunk.detail(questionId));
   }, [answerDispatcher, qnaId]);
 
-  const detailData = useSelector((state) => state.question.questionDetail);
-
   if (!detailData) {
     return (
       <div className="detail-box">문의 상세 정보를 불러오는 중입니다...</div>
     );
   }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    // 답변 등록 로직 구현
+    const content = contentRef.current.value;
+
+    if (!content) {
+      alert("답변 내용을 입력해주세요.");
+      return;
+    }
+    const resultCheck = await answerDispatcher(
+      answerThunk.write(qnaId, content, ansFiles), // qnaId는 URL에서 가져온 질문 ID
+    );
+
+    if (resultCheck) {
+      contentRef.current.value = "";
+      setAnsFiles([]);
+      alert("답변이 등록되었습니다.");
+    }
+  };
+
   console.log("AnswerMain - detailData:", detailData);
   console.log(detailData?.qnaState);
   return (
@@ -33,14 +59,15 @@ function AnswerMain() {
         <AnswerDetail />
         <AnswerBox />
         {detailData && detailData?.qnaState === "N" ? (
-          <form className="reply-box">
+          <form className="reply-box" onSubmit={handleSubmit}>
             <textarea
               className="reply-textarea"
               placeholder="답변 내용을 입력해주세요"
               rows="4"
+              ref={contentRef}
             />
             <div className="reply-footer">
-              <FileUpload files={[]} setFiles={null} mode="button" />
+              <FileUpload files={ansFiles} setFiles={setAnsFiles} />
               <button type="submit" className="btn-submit ml-2">
                 답변 등록
               </button>

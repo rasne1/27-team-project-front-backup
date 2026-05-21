@@ -1,10 +1,21 @@
+import { fetchWrapper } from "../../component/login/utils/fetchWrapper";
+
 export const surveyFetch = async (searchKeyword) => {
   try {
+    const params = new URLSearchParams();
+
+    Object.entries(searchKeyword).forEach(([key, value]) => {
+      if (Array.isArray(value)) {
+        value.forEach((item) => params.append(key, item));
+      } else {
+        params.append(key, value);
+      }
+    });
+
     const queryString = new URLSearchParams(searchKeyword).toString();
-    const fetchResult = await fetch(
+    const surveyList = await fetchWrapper.get(
       `http://localhost:8080/api/surveys?${queryString}`,
     );
-    const surveyList = await fetchResult.json();
 
     return {
       body: {
@@ -22,13 +33,30 @@ export const surveyFetch = async (searchKeyword) => {
     };
   }
 };
+
 export const fetchSurveyDetail = async (surveyId) => {
-  const response = await fetch(`http://localhost:8080/api/surveys/${surveyId}`);
-  const data = await response.json();
+  const response = await fetchWrapper.get(
+    `http://localhost:8080/api/surveys/${surveyId}`,
+  );
+  return response;
+};
+
+export const fetchParticipantList = async () => {
+  const response = await fetchWrapper.get(
+    "http://localhost:8080/api/participant",
+  );
+  return response.result.result;
+};
+
+export const fetchSendSurveyEmail = async (svId, sendToAll) => {
+  const data = await fetchWrapper.post(
+    `http://localhost:8080/api/surveys/${svId}/send-email?sendToAll=${sendToAll}`,
+  );
   return data;
 };
-export const fetchParticipantList = async () => {
-  const response = await fetch("http://localhost:8080/api/participant");
-  const data = await response.json();
-  return data.result.result;
+export const fetchSurveyQuestions = async (svId) => {
+  const response = await fetchWrapper.get(
+    `http://localhost:8080/api/surveys/${svId}/detail`,
+  );
+  return response?.result ?? [];
 };

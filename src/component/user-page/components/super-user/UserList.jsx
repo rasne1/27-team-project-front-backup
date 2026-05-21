@@ -7,13 +7,13 @@ import { userFetchDelete } from "../../../../https/user/userFetch";
 const today = new Date().toISOString().slice(0, 10);
 const limitDateSet = new Date();
 limitDateSet.setDate(limitDateSet.getDate() - 30);
-const limitDate = limitDateSet.toISOString().slice(0, 10);
+// const limitDate = limitDateSet.toISOString().slice(0, 10);
 
 const defaultSearchKeyword = {
   usrId: "",
   usrCompanyName: "",
   usrName: "",
-  startDate: limitDate,
+  startDate: "",
   endDate: today,
   usrEmail: "",
 };
@@ -31,18 +31,15 @@ const UserList = () => {
   const storeDispatcher = useDispatch();
   const [selectedUserPkIds, setSelectedUserPkIds] = useState([]);
   const [deleteReason, setDeleteReason] = useState("");
-  const disabledUsers = users.filter((user) => user.usrStatus === "INACTIVE");
+  const activeUsers = users.filter(
+    (user) => user.usrStatus?.trim() === "ACTIVE",
+  );
   const isAllChecked =
-    users.length > disabledUsers.length &&
-    selectedUserPkIds.length === users.length - disabledUsers.length;
+    activeUsers.length > 0 && selectedUserPkIds.length === activeUsers.length;
 
   const onChangeAllCheckedHandler = (event) => {
     if (event.target.checked) {
-      setSelectedUserPkIds(
-        users
-          .filter((user) => !disabledUsers.includes(user))
-          .map((user) => user.usrPkId.trim()),
-      );
+      setSelectedUserPkIds(activeUsers.map((user) => user.usrPkId.trim()));
       return;
     }
     setSelectedUserPkIds([]);
@@ -69,6 +66,7 @@ const UserList = () => {
     const { name, value } = event.target;
     setSearchKeyword((prevData) => ({ ...prevData, [name]: value }));
   };
+
   const onSearchSubmitHandler = (event) => {
     event.preventDefault();
     setAppliedSearchKeyword(searchKeyword);
@@ -104,6 +102,17 @@ const UserList = () => {
       }),
     );
   };
+
+  const pages =
+    pagination.totalPages > 0
+      ? Array.from(
+          {
+            length: pagination.endPage - pagination.startPage + 1,
+          },
+          (_, index) => pagination.startPage + index,
+        )
+      : [];
+
   const closeButtonClickHandler = () => {
     setShowPopup();
   };
@@ -124,16 +133,17 @@ const UserList = () => {
       return;
     }
 
-    const deleteResults = await Promise.all(
+    const deleteResults = await Promise.allSettled(
       selectedUserPkIds.map((usrPkId) => userFetchDelete(usrPkId, reason)),
     );
 
     const hasError = deleteResults.some(
       (result) =>
-        result === false ||
-        result?.result === false ||
-        result?.errors ||
-        result?.error,
+        result.status === "rejected" ||
+        result.value === false ||
+        result.value?.result === false ||
+        result.value?.errors ||
+        result.value?.error,
     );
 
     await storeDispatcher(
@@ -143,7 +153,10 @@ const UserList = () => {
         pageSize: pagination.pageSize,
       }),
     );
+
     setSelectedUserPkIds([]);
+    setDeleteReason("");
+    setShowPopup();
 
     if (hasError) {
       alert("일부 사용자 탈퇴 처리에 실패했습니다.");
@@ -166,6 +179,9 @@ const UserList = () => {
   };
 
   const maskEmail = (email) => {
+    if (!email) {
+      return "-";
+    }
     return email.replace(
       /(...)(.*)(@.*)/,
       "$1" + "*".repeat(email.split("@")[0].length - 2) + "$3",
@@ -208,7 +224,7 @@ const UserList = () => {
                 value={searchKeyword.startDate}
                 onChange={onChangeSearchKeywordHandler}
                 type="date"
-                min={limitDate}
+                // min={limitDate}
                 max={today}
               />
               <span>-</span>
@@ -255,7 +271,19 @@ const UserList = () => {
               }}>
               이전
             </button>
-            <span>{pagination.currentPage}</span>
+            {pages.map((page) => {
+              return (
+                <button
+                  type="button"
+                  key={page}
+                  disabled={page === pagination.currentPage}
+                  onClick={() => {
+                    onPageChangeHandler(page);
+                  }}>
+                  {page}
+                </button>
+              );
+            })}
             <button
               type="button"
               disabled={!pagination.hasNextPage}
@@ -271,7 +299,7 @@ const UserList = () => {
                   <input
                     type="checkbox"
                     checked={isAllChecked}
-                    disabled={users.length === disabledUsers.length}
+                    disabled={activeUsers.length === 0}
                     onChange={onChangeAllCheckedHandler}
                   />
                 </th>
@@ -281,10 +309,9 @@ const UserList = () => {
                 <th>회원명</th>
                 <th>이메일</th>
                 <th>등록일</th>
-                <th>등록자</th>
                 <th>마지막 수정일</th>
+                <th>등록자</th>
                 <th>마지막 수정자</th>
-                {/* TODO: css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
                 <th>계정 상태</th>
               </tr>
             </thead>
@@ -311,7 +338,7 @@ const UserList = () => {
                         onChange={(event) =>
                           onChangeUserCheckedHandler(event, user.usrPkId)
                         }
-                        disabled={user.usrStatus === "INACTIVE"}
+                        disabled={user.usrStatus?.trim() !== "ACTIVE"}
                       />
                     </td>
                     <td>{pagination.startRow + index + 1}</td>
@@ -320,10 +347,10 @@ const UserList = () => {
                     <td>{maskName(user.usrName)}</td>
                     <td>{maskEmail(user.usrEmail)}</td>
                     <td>{user.usrRegistDate}</td>
-                    <td>-</td>
                     <td>{user.usrModifyDate || "-"}</td>
-                    <td>-</td>
-                    {/* TODO: css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
+                    <td>등록자</td>
+                    <td>{user.usrModifyId || "-"}</td>
+                    {/* TODO: [28-2]css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
                     <td>{user.usrStatus}</td>
                   </tr>
                 ))
@@ -334,11 +361,17 @@ const UserList = () => {
       </section>
       <section>
         <button type="button">엑셀 다운로드</button>
+        {/* TODO: [30-1]검색 조건에 해당하는 모든 회원 정보 다운로드(필터에 데이터 없으면 전체, 있으면 그것만) */}
+        {/* TODO: [30-1]엑셀에 사용자 정보를 넣을 땐 마스킹(이름, 이메일) 삭제 */}
         <button
           type="button"
           onClick={buttonClickHandler.bind(this, "password")}>
           비밀번호 초기화
         </button>
+        {/* TODO: [31-1]체크한 사용자의 비밀번호 초기화 */}
+        {/* TODO: [31-1]관리자가 비밀번호 변경 수행시 난수 비밀번호 생성 및 DB의 수정자에 관리자 아이디, 변경 사유 보내기*/}
+        {/* TODO: [31-1]체크한 사용자에게 이메일로 변경 사유 및 난수 비밀번호 전송 */}
+        {/* TODO: [31-1]관리자에게 비밀번호 변경을 당한 사용자는 직후 로그인 때 비밀번호 재설정 필수 */}
         <button type="button" onClick={buttonClickHandler.bind(this, "delete")}>
           일괄 탈퇴
         </button>
@@ -376,6 +409,7 @@ const UserList = () => {
               onChange={(event) => setDeleteReason(event.target.value)}
               placeholder="삭제 사유를 입력하세요."
             />
+            {/* TODO: 삭제 사유 각자 ㅌ이메일로 전송 */}
             <div className="user-caution">
               삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게
               전송됩니다.
