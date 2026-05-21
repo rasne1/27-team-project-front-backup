@@ -281,6 +281,14 @@ const UserList = () => {
               type="button"
               disabled={!pagination.hasPrevPage}
               onClick={() => {
+                onPageChangeHandler(1);
+              }}>
+              처음
+            </button>
+            <button
+              type="button"
+              disabled={!pagination.hasPrevPage}
+              onClick={() => {
                 onPageChangeHandler(pagination.currentPage - 1);
               }}>
               이전
@@ -301,8 +309,18 @@ const UserList = () => {
             <button
               type="button"
               disabled={!pagination.hasNextPage}
-              onClick={() => onPageChangeHandler(pagination.currentPage + 1)}>
+              onClick={() => {
+                onPageChangeHandler(pagination.currentPage + 1);
+              }}>
               다음
+            </button>
+            <button
+              type="button"
+              disabled={!pagination.hasNextPage}
+              onClick={() => {
+                onPageChangeHandler(pagination.totalPages);
+              }}>
+              맨 끝
             </button>
           </div>
 
