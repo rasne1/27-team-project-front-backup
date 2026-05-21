@@ -18,13 +18,12 @@ const ParticipantMain = () => {
     (state) => state.survey,
   );
   useEffect(() => {
+    // 확인용 임시 데이터-> 수정필요
     const testId = "SV-20260514-000001";
     dispatch(surveyThunks.getSurveyDetail(testId));
     dispatch(surveyThunks.getParticipantList());
   }, []);
-  useEffect(() => {
-    console.log("participants:", participants);
-  }, [participants]);
+  useEffect(() => {}, [participants]);
 
   const [{ search, appliedSearch, pageSize, currentPage, sort }, setListState] =
     useState({

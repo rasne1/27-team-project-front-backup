@@ -184,6 +184,9 @@
   text-decoration: none;
   color: #444;
   cursor: pointer;
+
+  /* color: #0077b6; */
+  /* font-weight: bold; */
 }
 
 .signupLink {
@@ -192,6 +195,7 @@
   cursor: pointer;
   font-weight: bold;
   font-size: 0.875rem;
+  display: contents;
 }
 
 /* 소셜 로그인 박스 */
@@ -228,9 +232,16 @@
 }
 
 .footerText {
-  text-align: right;
+  /* text-align: right;
   margin-top: 0.9375rem;
+  font-size: 0.75rem; */
+  display: flex;
+  align-items: center;
+  justify-content: right;
+  gap: 6px;
+
   font-size: 0.75rem;
+  margin-top: 0.9375rem;
 }
 
 .closeBtn {

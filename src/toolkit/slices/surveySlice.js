@@ -3,7 +3,10 @@ import {
   fetchParticipantList,
   fetchSendSurveyEmail,
   fetchSurveyDetail,
+  fetchSurveyQuestions,
   surveyFetch,
+  fetchSurveyStat,
+  fetchSurveyTextAnswer,
 } from "../../https/survey/surveyFetch";
 
 export const surveySlice = createSlice({
@@ -22,6 +25,10 @@ export const surveySlice = createSlice({
     },
     selectedSurveyId: null,
     participants: [],
+    surveyDetail: null,
+    surveyQuestions: [],
+    surveyStat: [],
+    surveyTextAnswer: [],
   },
   reducers: {
     addSurvey: (state, action) => {
@@ -45,6 +52,15 @@ export const surveySlice = createSlice({
     setPagination: (state, action) => {
       state.pagination = action.payload;
     },
+    setSurveyQuestions: (state, action) => {
+      state.surveyQuestions = action.payload;
+    },
+    setSurveyStat: (state, action) => {
+      state.surveyStat = action.payload;
+    },
+    setSurveyTextAnswer: (state, action) => {
+      state.surveyTextAnswer = action.payload;
+    },
     // setSelectedSurveyId: (state, action) => {
     //   state.selectedSurveyId = action.payload;
     // },
@@ -57,7 +73,6 @@ export const surveyThunks = {
   getParticipantList() {
     return async (dispatcher) => {
       const participantList = await fetchParticipantList();
-      console.log("fetchParticipantList 결과:", participantList);
       dispatcher(surveyActions.setParticipants(participantList));
 
       if (participantList.errors) {
@@ -94,6 +109,25 @@ export const surveyThunks = {
       if (response.errors) {
         alert(response.errors);
       }
+    };
+  },
+  getSurveyQuestions(svId) {
+    return async (dispatcher) => {
+      const questions = await fetchSurveyQuestions(svId);
+      dispatcher(surveyActions.setSurveyQuestions(questions));
+    };
+  },
+  getSurveyStat(svId) {
+    return async (dispatcher) => {
+      const result = await fetchSurveyStat(svId);
+      dispatcher(surveyActions.setSurveyStat(result));
+    };
+  },
+  getSurveyTextAnswer(svid) {
+    return async (dispatcher) => {
+      const response = await fetchSurveyTextAnswer(svid);
+      const surveyTextAnswer = response.result;
+      dispatcher(surveyActions.setSurveyTextAnswer(surveyTextAnswer));
     };
   },
 
