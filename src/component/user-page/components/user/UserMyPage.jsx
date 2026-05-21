@@ -1,10 +1,43 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import InfoChange from "./component/InfoChange";
+import {
+  userFetchMyInfo,
+  userFetchUpdateMyInfo,
+} from "../../../../https/user/userFetch";
 const UserMyPage = () => {
   const [showPopup, setShowPopup] = useState();
-  const [usrName, setUsrName] = useState("user");
-  const [usrCompanyName, setUsrCompanyName] = useState("company");
+  const [usrId, setUsrId] = useState();
+  const [usrName, setUsrName] = useState("");
+  const [usrCompanyName, setUsrCompanyName] = useState("");
+  const [usrEmail, setUsrEmail] = useState();
   const [changeValue, setChangeValue] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const loadMyInfo = async () => {
+      setIsLoading(true);
+
+      try {
+        const userResult = await userFetchMyInfo();
+
+        if (userResult.errors || !userResult.body) {
+          alert(userResult.errors || "내 정보를 찾을 수 없습니다.");
+          return;
+        }
+        setUsrId(userResult.body.usrId || "");
+        setUsrName(userResult.body.usrName || "");
+        setUsrCompanyName(userResult.body.usrCompanyName || "");
+        setUsrEmail(userResult.body.usrEmail || "");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadMyInfo();
+  }, []);
+
+  if (isLoading) {
+    return <div>불러오는 중...</div>;
+  }
 
   const buttonClickHandler = (func) => {
     setChangeValue("");
@@ -16,21 +49,28 @@ const UserMyPage = () => {
     setShowPopup();
   };
 
-  const changeButtonClickHandler = () => {
-    if (!changeValue.trim()) {
+  const changeButtonClickHandler = async () => {
+    const nextValue = changeValue.trim();
+
+    if (!nextValue) {
       alert("변경할 값을 입력하세요.");
       return;
     }
 
-    if (showPopup === "name") {
-      setUsrName(changeValue);
+    const nextMyInfo = {
+      usrName: showPopup === "name" ? nextValue : usrName,
+      usrCompanyName: showPopup === "company" ? nextValue : usrCompanyName,
+    };
+
+    const updateResult = await userFetchUpdateMyInfo(nextMyInfo);
+
+    if (updateResult.errors || !updateResult.body) {
+      alert(updateResult.errors || "회원 정보를 수정하지 못했습니다.");
+      return;
     }
 
-    if (showPopup === "company") {
-      setUsrCompanyName(changeValue);
-    }
-
-    // TODO: 회원 정보 변경 API 호출
+    setUsrName(updateResult.body.usrName || "");
+    setUsrCompanyName(updateResult.body.usrCompanyName || "");
     closeButtonClickHandler();
   };
   // TODO: [72-1]해당 페이지 입장시 비밀번호 인증{PasswordCheck.jsx}
@@ -43,10 +83,10 @@ const UserMyPage = () => {
           {/* TODO: [74-1]아이디를 제외한 나머지 수정 가능 */}
           {/* TODO: [74-3]수정할 때마다 인증 토큰 새로 발급 */}
           <span>아이디</span>
-          <span>testuser</span>
+          <span>{usrId || "-"}</span>
 
           <span>회원명</span>
-          <span>{usrName}</span>
+          <span>{usrName || "-"}</span>
           <button
             type="button"
             onClick={() => {
@@ -57,7 +97,7 @@ const UserMyPage = () => {
         </div>
         <div>
           <span>회사명</span>
-          <span>{usrCompanyName}</span>
+          <span>{usrCompanyName || "-"}</span>
           <button
             type="button"
             onClick={() => {
@@ -69,7 +109,7 @@ const UserMyPage = () => {
           {/* TODO: [74-2, 75-2]이메일 수정은 이메일 인증(인증번호/링크) 필요{EmailChange.jsx} */}
           {/* TODO: [74-2, 75-1]이메일 수정하면 로그아웃 -> 로그인 때 이메일 인증 완료했는지 확인 */}
           <span>이메일</span>
-          <span>testuser@ktds.co.kr</span>
+          <span>{usrEmail || "-"}</span>
           <button type="button">이메일 변경</button>
         </div>
       </section>

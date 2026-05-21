@@ -202,6 +202,7 @@ const UserList = () => {
     );
   };
 
+  // TODO: 환경변수로 ACTIVE, INACTIVE 받기
   return (
     <>
       <form onSubmit={onSearchSubmitHandler}>
