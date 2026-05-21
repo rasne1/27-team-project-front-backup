@@ -3,6 +3,7 @@ import {
   fetchParticipantList,
   fetchSendSurveyEmail,
   fetchSurveyDetail,
+  fetchSurveyQuestions,
   surveyFetch,
 } from "../../https/survey/surveyFetch";
 
@@ -22,6 +23,8 @@ export const surveySlice = createSlice({
     },
     selectedSurveyId: null,
     participants: [],
+    surveyDetail: null,
+    surveyQuestions: [],
   },
   reducers: {
     addSurvey: (state, action) => {
@@ -44,6 +47,9 @@ export const surveySlice = createSlice({
     },
     setPagination: (state, action) => {
       state.pagination = action.payload;
+    },
+    setSurveyQuestions: (state, action) => {
+      state.surveyQuestions = action.payload;
     },
     // setSelectedSurveyId: (state, action) => {
     //   state.selectedSurveyId = action.payload;
@@ -94,6 +100,13 @@ export const surveyThunks = {
       if (response.errors) {
         alert(response.errors);
       }
+    };
+  },
+  getSurveyQuestions(svId) {
+    return async (dispatcher) => {
+      const questions = await fetchSurveyQuestions(svId);
+      dispatcher(surveyActions.setSurveyQuestions(questions));
+      // console.log("설문 문항:", questions);
     };
   },
 

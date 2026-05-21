@@ -78,11 +78,12 @@ export const RouterAppProvider = () => {
           element: <SatisfactionSurveyListMain />,
         },
         {
-          path: "user",
-          children: [
-            { index: true, element: <UserList /> },
-            { path: ":userPkId", element: <UserInfo /> },
-          ],
+          path: "user-list",
+          element: <UserList />,
+        },
+        {
+          path: "user/:userPkId",
+          element: <UserInfo />,
         },
         {
           path: "superadmintest",
