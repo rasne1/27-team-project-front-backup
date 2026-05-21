@@ -31,18 +31,15 @@ const UserList = () => {
   const storeDispatcher = useDispatch();
   const [selectedUserPkIds, setSelectedUserPkIds] = useState([]);
   const [deleteReason, setDeleteReason] = useState("");
-  const disabledUsers = users.filter((user) => user.usrStatus === "INACTIVE");
+  const activeUsers = users.filter(
+    (user) => user.usrStatus?.trim() === "ACTIVE",
+  );
   const isAllChecked =
-    users.length > disabledUsers.length &&
-    selectedUserPkIds.length === users.length - disabledUsers.length;
+    activeUsers.length > 0 && selectedUserPkIds.length === activeUsers.length;
 
   const onChangeAllCheckedHandler = (event) => {
     if (event.target.checked) {
-      setSelectedUserPkIds(
-        users
-          .filter((user) => !disabledUsers.includes(user))
-          .map((user) => user.usrPkId.trim()),
-      );
+      setSelectedUserPkIds(activeUsers.map((user) => user.usrPkId.trim()));
       return;
     }
     setSelectedUserPkIds([]);
@@ -69,6 +66,7 @@ const UserList = () => {
     const { name, value } = event.target;
     setSearchKeyword((prevData) => ({ ...prevData, [name]: value }));
   };
+
   const onSearchSubmitHandler = (event) => {
     event.preventDefault();
     setAppliedSearchKeyword(searchKeyword);
@@ -135,16 +133,17 @@ const UserList = () => {
       return;
     }
 
-    const deleteResults = await Promise.all(
+    const deleteResults = await Promise.allSettled(
       selectedUserPkIds.map((usrPkId) => userFetchDelete(usrPkId, reason)),
     );
 
     const hasError = deleteResults.some(
       (result) =>
-        result === false ||
-        result?.result === false ||
-        result?.errors ||
-        result?.error,
+        result.status === "rejected" ||
+        result.value === false ||
+        result.value?.result === false ||
+        result.value?.errors ||
+        result.value?.error,
     );
 
     await storeDispatcher(
@@ -154,7 +153,10 @@ const UserList = () => {
         pageSize: pagination.pageSize,
       }),
     );
+
     setSelectedUserPkIds([]);
+    setDeleteReason("");
+    setShowPopup();
 
     if (hasError) {
       alert("일부 사용자 탈퇴 처리에 실패했습니다.");
@@ -297,7 +299,7 @@ const UserList = () => {
                   <input
                     type="checkbox"
                     checked={isAllChecked}
-                    disabled={users.length === disabledUsers.length}
+                    disabled={activeUsers.length === 0}
                     onChange={onChangeAllCheckedHandler}
                   />
                 </th>
@@ -310,7 +312,6 @@ const UserList = () => {
                 <th>마지막 수정일</th>
                 <th>등록자</th>
                 <th>마지막 수정자</th>
-                {/* TODO: css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
                 <th>계정 상태</th>
               </tr>
             </thead>
@@ -337,7 +338,7 @@ const UserList = () => {
                         onChange={(event) =>
                           onChangeUserCheckedHandler(event, user.usrPkId)
                         }
-                        disabled={user.usrStatus === "INACTIVE"}
+                        disabled={user.usrStatus?.trim() !== "ACTIVE"}
                       />
                     </td>
                     <td>{pagination.startRow + index + 1}</td>
@@ -348,7 +349,7 @@ const UserList = () => {
                     <td>{user.usrRegistDate}</td>
                     <td>{user.usrModifyDate || "-"}</td>
                     <td>등록자</td>
-                    <td>{user.usrModifier || "수정자"}</td>
+                    <td>{user.usrModifyId || "-"}</td>
                     {/* TODO: [28-2]css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
                     <td>{user.usrStatus}</td>
                   </tr>
@@ -408,6 +409,7 @@ const UserList = () => {
               onChange={(event) => setDeleteReason(event.target.value)}
               placeholder="삭제 사유를 입력하세요."
             />
+            {/* TODO: 삭제 사유 각자 ㅌ이메일로 전송 */}
             <div className="user-caution">
               삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게
               전송됩니다.

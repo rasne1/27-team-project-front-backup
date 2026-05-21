@@ -17,8 +17,7 @@ import UserList from "../component/user-page/components/super-user/UserList.jsx"
 import { generateRoute } from "../utils/routerUtils.jsx";
 import { Layout } from "./Layout.jsx";
 import DemandSurveyListMain from "../component/survey/super-user/super-user-survey-list/survey-list-main/DemandSurveyListMain";
-import PreSurveyListMain from "../component/survey/super-user/super-user-survey-list/survey-list-main/PreSurveyListMain";
-import PostSurveyListMain from "../component/survey/super-user/super-user-survey-list/survey-list-main/PostSurveyListMain";
+import PrePostSurveyListMain from "../component/survey/super-user/super-user-survey-list/survey-list-main/PrePostSurveyListMain.jsx";
 import SatisfactionSurveyListMain from "../component/survey/super-user/super-user-survey-list/survey-list-main/SatisfactionSurveyListMain";
 
 export const RouterAppProvider = () => {
@@ -71,23 +70,20 @@ export const RouterAppProvider = () => {
           element: <DemandSurveyListMain />,
         },
         {
-          path: "/survey-list/pre",
-          element: <PreSurveyListMain />,
-        },
-        {
-          path: "/survey-list/post",
-          element: <PostSurveyListMain />,
+          path: "/survey-list/prepost",
+          element: <PrePostSurveyListMain />,
         },
         {
           path: "/survey-list/satisfaction",
           element: <SatisfactionSurveyListMain />,
         },
         {
-          path: "user",
-          children: [
-            { index: true, element: <UserList /> },
-            { path: ":userPkId", element: <UserInfo /> },
-          ],
+          path: "user-list",
+          element: <UserList />,
+        },
+        {
+          path: "user/:userPkId",
+          element: <UserInfo />,
         },
         {
           path: "superadmintest",
