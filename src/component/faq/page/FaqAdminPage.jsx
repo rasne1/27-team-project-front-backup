@@ -21,7 +21,7 @@ const FaqAdminPage = () => {
 
   const [modalOpen, setModalOpen] = useState(false);
 
-  const [parentEnvId] = useState("0200");
+  const [parentEnvId] = useState("040000");
 
   const dispatcher = useDispatch();
 

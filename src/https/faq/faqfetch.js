@@ -77,9 +77,13 @@ export const fetchAddFaq = async (envId, fqQuestion, fqAnswer) => {
 };
 
 export const fetchDeleteFaq = async (fqId) => {
-  await fetchWrapper.post(
-    `http://192.168.211.23:8080/api/admin/faq/delete/${fqId}`,
-  );
+  try {
+    await fetchWrapper.post(
+      `http://192.168.211.23:8080/api/admin/faq/delete/${fqId}`,
+    );
+  } catch (e) {
+    return { error: "삭제 실패" };
+  }
 };
 
 export const fetchCategoryList = async () => {
@@ -106,6 +110,13 @@ export const fetchQuestionsList = async (searchOption = {}) => {
   }
   if (searchOption.qnaTitle) {
     search.append("qnaTitle", searchOption.qnaTitle);
+  }
+  if (searchOption.currentPage) {
+    search.append("currentPage", searchOption.currentPage);
+  }
+
+  if (searchOption.pageSize) {
+    search.append("pageSize", searchOption.pageSize);
   }
   try {
     return await fetchWrapper.get(

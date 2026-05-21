@@ -23,6 +23,15 @@ export const faqSlice = createSlice({
     allFaqList: [],
     error: null,
     qnaList: [],
+    pagination: {
+      currentPage: 1,
+      pageSize: 10,
+      totalCount: 0,
+      totalPages: 0,
+      startRow: 0,
+      hasPrevPage: false,
+      hasNextPage: false,
+    },
   },
 
   reducers: {
@@ -31,6 +40,7 @@ export const faqSlice = createSlice({
     },
     refreshQna: (store, action) => {
       store.qnaList = action.payload;
+      store.pagination = action.payload;
     },
     refreshAdmin: (store, action) => {
       store.adminFaqList = action.payload;
@@ -113,9 +123,19 @@ export const faqThunks = {
     };
   },
 
-  questionsList(searchOption) {
+  questionsList(searchOption, currentPage, pageSize) {
     return async (dispatcher) => {
-      const qnaList = await fetchQuestionsList(searchOption);
+      const qnaList = await fetchQuestionsList({
+        ...searchOption,
+        currentPage,
+        pageSize,
+      });
+
+      console.log(qnaList);
+      if (qnaList.error) {
+        dispatcher(faqActions.error(qnaList.error));
+        return;
+      }
       dispatcher(faqActions.refreshQna(qnaList));
     };
   },
