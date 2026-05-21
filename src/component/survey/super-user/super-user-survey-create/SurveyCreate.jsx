@@ -22,9 +22,9 @@ const createClientId = () => {
 };
 
 const QUESTION_TYPE_ENV_ID = {
-  척도형: "0101",
-  입력형: "0102",
-  선택형: "0103",
+  척도형: "050100",
+  입력형: "050200",
+  선택형: "050300",
 };
 
 const getQuestionTypeEnvId = (questionType) => {
@@ -78,13 +78,13 @@ const SurveyCreate = () => {
   const getSurveyEnvId = (surveyCategory) => {
     switch (surveyCategory) {
       case "satisfaction":
-        return "0303";
+        return "010300";
 
       case "demand":
-        return "0301";
+        return "010100";
 
       case "prepost":
-        return "0302";
+        return "010200";
 
       default:
         return "";

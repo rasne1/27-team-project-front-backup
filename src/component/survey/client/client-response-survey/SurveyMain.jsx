@@ -4,12 +4,12 @@ import SurveyHeader from "./SurveyHeader";
 import SurveyProgressArea from "./SurveyProgressArea";
 import QuestionCard from "./QuestionCard";
 import ButtonArea from "./ButtonArea";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { fetchWrapper } from "../../../login/utils/fetchWrapper";
 
 const SurveyMain = () => {
   const { svId } = useParams();
-
+  const navigate = useNavigate();
   const [surveyData, setSurveyData] = useState(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState({});
@@ -98,12 +98,96 @@ const SurveyMain = () => {
     setCurrentQuestionIndex((prev) => prev + 1);
   };
 
-  const onSubmitClickHandler = () => {
-    console.log("제출할 답변:", answers);
-    alert("설문이 제출되었습니다.");
+  const onSubmitClickHandler = async () => {
+    const submitAnswers = allQuestions.map((question) => {
+      const answerValue = answers[question.questionId];
 
-    // 나중에 최종 제출 API 연결
-    // POST /api/surveys/{svId}/answers/submit
+      if (question.type === "입력형") {
+        return {
+          questionId: question.questionId,
+          questionType: question.type,
+          answerText: answerValue || "",
+          selectedOptions: [],
+        };
+      }
+
+      if (question.type === "척도형") {
+        return {
+          questionId: question.questionId,
+          questionType: question.type,
+          answerText: null,
+          selectedOptions: answerValue ? [answerValue] : [],
+        };
+      }
+
+      if (question.type === "선택형") {
+        return {
+          questionId: question.questionId,
+          questionType: question.type,
+          answerText: null,
+          selectedOptions: Array.isArray(answerValue) ? answerValue : [],
+        };
+      }
+
+      return {
+        questionId: question.questionId,
+        questionType: question.type,
+        answerText: null,
+        selectedOptions: [],
+      };
+    });
+
+    const requiredNotAnswered = allQuestions.some((question) => {
+      if (question.requiredYn !== "Y") {
+        return false;
+      }
+
+      const answerValue = answers[question.questionId];
+
+      if (question.type === "입력형") {
+        return !answerValue || answerValue.trim() === "";
+      }
+
+      if (question.type === "척도형") {
+        return !answerValue;
+      }
+
+      if (question.type === "선택형") {
+        return !Array.isArray(answerValue) || answerValue.length === 0;
+      }
+
+      return false;
+    });
+
+    if (requiredNotAnswered) {
+      alert("필수 문항에 모두 응답해주세요.");
+      return;
+    }
+
+    const requestBody = {
+      answers: submitAnswers,
+    };
+
+    try {
+      const currentIp = window.location.hostname;
+
+      const response = await fetchWrapper.post(
+        `http://${currentIp}:8080/api/surveys/${svId}/answers/submit`,
+        requestBody,
+      );
+
+      console.log("설문 제출 결과:", response);
+
+      if (response.result) {
+        alert("설문이 제출되었습니다.");
+        navigate("/survey-list");
+      } else {
+        alert("설문 제출에 실패했습니다.");
+      }
+    } catch (error) {
+      console.error("설문 제출 오류:", error);
+      alert("설문 제출 중 오류가 발생했습니다.");
+    }
   };
 
   if (isLoading) {
