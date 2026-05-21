@@ -202,7 +202,6 @@ const UserList = () => {
     );
   };
 
-  // TODO: 환경변수로 ACTIVE, INACTIVE 받기
   return (
     <>
       <form onSubmit={onSearchSubmitHandler}>
@@ -365,7 +364,7 @@ const UserList = () => {
               ) : (
                 users.map((user, index) => (
                   <tr
-                    key={user.usrPkId.trim()}
+                    key={user.usrStatus?.trim() === "030200" ? "INACTIVE" : ""}
                     onClick={navigate.bind(
                       this,
                       `/user/${user.usrPkId.trim()}`,
@@ -373,7 +372,7 @@ const UserList = () => {
                     <td
                       onClick={(event) => {
                         event.stopPropagation();
-                        if (user.usrStatus?.trim() !== "ACTIVE") {
+                        if (user.usrStatus?.trim() !== "030100") {
                           return;
                         }
                         onChangeUserCheckedHandler(user.usrPkId);
@@ -387,7 +386,7 @@ const UserList = () => {
                         onChange={() =>
                           onChangeUserCheckedHandler(user.usrPkId)
                         }
-                        disabled={user.usrStatus?.trim() !== "ACTIVE"}
+                        disabled={user.usrStatus?.trim() !== "030100"}
                       />
                     </td>
                     <td>{pagination.startRow + index + 1}</td>
