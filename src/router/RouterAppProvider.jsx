@@ -19,6 +19,7 @@ import { Layout } from "./Layout.jsx";
 import DemandSurveyListMain from "../component/survey/super-user/super-user-survey-list/survey-list-main/DemandSurveyListMain";
 import PrePostSurveyListMain from "../component/survey/super-user/super-user-survey-list/survey-list-main/PrePostSurveyListMain.jsx";
 import SatisfactionSurveyListMain from "../component/survey/super-user/super-user-survey-list/survey-list-main/SatisfactionSurveyListMain";
+import SurveyResult from "../component/survey/super-user/super-user-survey-result/SurveyResult.jsx";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -64,6 +65,10 @@ export const RouterAppProvider = () => {
         {
           path: "/surveyPage",
           element: <SurveyPage />,
+        },
+        {
+          path: "/surveyResult",
+          element: <SurveyResult />,
         },
         {
           path: "/survey-list/demand",

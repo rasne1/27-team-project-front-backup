@@ -1,62 +1,98 @@
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { surveyThunks } from "../../../../toolkit/slices/surveySlice.js";
 import "./SurveyResult.css";
 import SurveyResultHeader from "./SurveyResultHeader.jsx";
 import SurveyResultItem from "./SurveyResultItem.jsx";
 
-const surveyData = {
-  surveyName: "2026년 하반기 교육 수요 조사",
-  field: "A",
-  totalResponse: 100,
-  questions: [
-    {
-      id: 1,
-      type: "척도형",
-      text: "얼마나 만족하십니까?",
-      answers: [
-        { label: "매우 불만족", count: 5 },
-        { label: "불만족", count: 20 },
-        { label: "보통", count: 30 },
-        { label: "만족", count: 25 },
-        { label: "매우 만족", count: 20 },
-      ],
-    },
-    {
-      id: 2,
-      type: "선택형",
-      text: "듣고 싶은 과목?(복수 선택 가능)",
-      answers: [
-        { label: "Java", count: 10 },
-        { label: "Spring", count: 40 },
-        { label: "React", count: 60 },
-        { label: "DB", count: 50 },
-        { label: "Frontend", count: 40 },
-      ],
-    },
-    {
-      id: 3,
-      type: "입력형",
-      text: "자유롭게 듣고 싶은 과목을 작성해주세요",
-      answers: Array.from({ length: 20 }, (_, i) => `답변${i + 1}`),
-    },
-  ],
-};
-
 const SurveyResult = () => {
-  const { surveyName, field, totalResponse, questions } = surveyData;
+  const dispatch = useDispatch();
+  const {
+    selectedSurveyId,
+    surveyQuestions,
+    surveyDetail,
+    surveyStat,
+    surveyTextAnswer,
+  } = useSelector((state) => state.survey);
+
+  useEffect(() => {
+    // 확인용 임시 데이터-> 수정필요
+    const testId = "SV-20260514-000001";
+    dispatch(surveyThunks.getSurveyDetail(testId));
+    dispatch(surveyThunks.getSurveyQuestions(testId));
+    dispatch(surveyThunks.getSurveyStat(testId));
+    dispatch(surveyThunks.getSurveyTextAnswer(testId));
+  }, []);
+
+  // useEffect(() => {
+  //   if (selectedSurveyId) {
+  //     dispatch(surveyThunks.getSurveyDetail(selectedSurveyId));
+  //     dispatch(surveyThunks.getSurveyStat(selectedSurveyId));
+  //     dispatch(surveyThunks.getSurveyQuestions(selectedSurveyId));
+  //     dispatch(surveyThunks.getSurveyTextAnswer(selectedSurveyId));
+  //   }
+  // }, [selectedSurveyId]);
+
+  // 척도형/선택형 - 질문별 그룹핑
+  const statByQuestion = (surveyStat ?? []).reduce((acc, row) => {
+    const qst = row.qstContent;
+    if (!acc[qst]) acc[qst] = { envId: row.envId, options: [] };
+    acc[qst].options.push({
+      label: row.optContent,
+      count: row.answCount,
+    });
+    return acc;
+  }, {});
+
+  // 입력형 - 질문별 그룹핑
+  const textByQuestion = (surveyTextAnswer ?? []).reduce((acc, row) => {
+    const qst = row.qstContent;
+    if (!acc[qst]) acc[qst] = [];
+    acc[qst].push(row.answText);
+    return acc;
+  }, {});
+
+  // 전체 질문 목록 (순서 유지)
+  const statQuestions = Object.entries(statByQuestion).map(
+    ([qstContent, { envId, options }]) => ({
+      qstContent,
+      envId,
+      options,
+      type: "stat",
+    }),
+  );
+
+  const textQuestions = Object.entries(textByQuestion).map(
+    ([qstContent, answers]) => ({
+      qstContent,
+      answers,
+      type: "text",
+    }),
+  );
+
+  const totalRespondents = surveyDetail?.svTrgtCount ?? 0;
 
   return (
     <div className="result-page">
       <SurveyResultHeader
-        surveyName={surveyName}
-        field={field}
-        totalRespondents={totalResponse}
+        surveyName={surveyDetail?.svTitle ?? "설문명"}
+        field={surveyQuestions?.[0]?.ptTitle ?? "분야명"}
+        totalRespondents={totalRespondents}
       />
+
       <div className="result-list">
-        {questions.map((question, idx) => (
+        {statQuestions.map((question, idx) => (
           <SurveyResultItem
-            key={question.id}
+            key={idx}
             question={question}
-            questionNumber={idx + 1}
-            totalRespondents={totalResponse}
+            totalRespondents={totalRespondents}
+          />
+        ))}
+        {textQuestions.map((question, idx) => (
+          <SurveyResultItem
+            key={`text-${idx}`}
+            question={question}
+            totalRespondents={totalRespondents}
           />
         ))}
       </div>
