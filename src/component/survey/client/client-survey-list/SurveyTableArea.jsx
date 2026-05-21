@@ -30,7 +30,7 @@ const SurveyTableArea = ({ surveys, onSurveyActionClick }) => {
 
         <tbody>
           {surveys.map((survey) => (
-            <tr key={survey.id}>
+            <tr key={survey.trgtId || survey.svId}>
               <td>{survey.title}</td>
               <td>{survey.period}</td>
 
