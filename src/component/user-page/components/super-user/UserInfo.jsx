@@ -31,7 +31,7 @@ const UserInfo = () => {
 
   const passwordChangeHistory = userInfo.passwordChangeHistory || [];
   const usrStatus = userInfo.usrStatus?.trim();
-  const isDeletedUser = usrStatus !== "ACTIVE";
+  const isDeletedUser = usrStatus !== "030100";
 
   const deleteButtonClickHandler = async () => {
     const reason = deleteReason.trim();

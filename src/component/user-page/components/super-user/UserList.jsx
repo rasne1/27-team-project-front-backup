@@ -33,7 +33,7 @@ const UserList = () => {
   const [deleteReason, setDeleteReason] = useState("");
   const [isLoading, setIsLoading] = useState();
   const activeUsers = users.filter(
-    (user) => user.usrStatus?.trim() === "ACTIVE",
+    (user) => user.usrStatus?.trim() === "030100",
   );
   const isAllChecked =
     activeUsers.length > 0 && selectedUserPkIds.length === activeUsers.length;
