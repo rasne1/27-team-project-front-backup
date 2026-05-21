@@ -180,6 +180,35 @@ const UserMyPage = () => {
           />
         </div>
       )}
+      {showPopup === "delete" && (
+        // TODO: 탈퇴 후 로그아웃
+        <div>
+          <div>
+            <h2>사용자 계정 탈퇴</h2>
+          </div>
+          <div>
+            <textarea
+              maxLength={100}
+              placeholder="삭제 사유를 입력하세요."
+              disabled={isLoading}
+            />
+            {isLoading && <div>로딩 중...</div>}
+
+            <div className="user-caution">
+              삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게
+              전송됩니다.
+            </div>
+          </div>
+          <div>
+            <button type="button" disabled={isLoading}>
+              취소
+            </button>
+            <button type="button" disabled={isLoading}>
+              탈퇴
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 };
