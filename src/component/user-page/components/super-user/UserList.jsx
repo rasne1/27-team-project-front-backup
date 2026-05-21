@@ -31,30 +31,28 @@ const UserList = () => {
   const storeDispatcher = useDispatch();
   const [selectedUserPkIds, setSelectedUserPkIds] = useState([]);
   const [deleteReason, setDeleteReason] = useState("");
+  const [isLoading, setIsLoading] = useState();
   const activeUsers = users.filter(
     (user) => user.usrStatus?.trim() === "ACTIVE",
   );
   const isAllChecked =
     activeUsers.length > 0 && selectedUserPkIds.length === activeUsers.length;
 
-  const onChangeAllCheckedHandler = (event) => {
-    if (event.target.checked) {
+  const onChangeAllCheckedHandler = (checked) => {
+    if (checked) {
       setSelectedUserPkIds(activeUsers.map((user) => user.usrPkId.trim()));
       return;
     }
     setSelectedUserPkIds([]);
   };
 
-  const onChangeUserCheckedHandler = (event, usrPkId) => {
+  const onChangeUserCheckedHandler = (usrPkId) => {
     const checkedUsrPkId = usrPkId.trim();
 
-    if (event.target.checked) {
-      setSelectedUserPkIds((prev) => [...prev, checkedUsrPkId]);
-      return;
-    }
-
     setSelectedUserPkIds((prev) =>
-      prev.filter((selectedUserPkIds) => selectedUserPkIds !== checkedUsrPkId),
+      prev.includes(checkedUsrPkId)
+        ? prev.filter((selectedUserPkId) => selectedUserPkId !== checkedUsrPkId)
+        : [...prev, checkedUsrPkId],
     );
   };
 
@@ -120,6 +118,9 @@ const UserList = () => {
       : [];
 
   const closeButtonClickHandler = () => {
+    if (isLoading) {
+      return;
+    }
     setShowPopup();
   };
 
@@ -134,43 +135,49 @@ const UserList = () => {
   const deleteButtonClickHandler = async () => {
     const reason = deleteReason.trim();
 
+    if (isLoading) {
+      return;
+    }
+
     if (!reason) {
       alert("탈퇴 사유를 입력하세요.");
       return;
     }
 
-    const deleteResults = await Promise.allSettled(
-      selectedUserPkIds.map((usrPkId) => userFetchDelete(usrPkId, reason)),
-    );
+    setIsLoading(true);
 
-    const hasError = deleteResults.some(
-      (result) =>
-        result.status === "rejected" ||
-        result.value === false ||
-        result.value?.result === false ||
-        result.value?.errors ||
-        result.value?.error,
-    );
+    try {
+      const deleteResults = await Promise.allSettled(
+        selectedUserPkIds.map((usrPkId) => userFetchDelete(usrPkId, reason)),
+      );
 
-    await storeDispatcher(
-      userThunks.refresh({
-        ...appliedSearchKeyword,
-        currentPage: pagination.currentPage,
-        pageSize: pagination.pageSize,
-      }),
-    );
+      const hasError = deleteResults.some(
+        (result) =>
+          result.status === "rejected" ||
+          result.value === false ||
+          result.value?.result === false ||
+          result.value?.errors ||
+          result.value?.error,
+      );
 
-    setSelectedUserPkIds([]);
-    setDeleteReason("");
-    setShowPopup();
+      await storeDispatcher(
+        userThunks.refresh({
+          ...appliedSearchKeyword,
+          currentPage: pagination.currentPage,
+          pageSize: pagination.pageSize,
+        }),
+      );
 
-    if (hasError) {
-      alert("일부 사용자 탈퇴 처리에 실패했습니다.");
-      return;
+      setSelectedUserPkIds([]);
+      setDeleteReason("");
+      setShowPopup();
+
+      if (hasError) {
+        alert("일부 사용자 탈퇴 처리에 실패했습니다.");
+      }
+    } finally {
+      setIsLoading(false);
     }
-
-    setDeleteReason("");
-    setShowPopup();
   };
 
   const maskName = (name) => {
@@ -302,12 +309,21 @@ const UserList = () => {
           <table>
             <thead>
               <tr>
-                <th>
+                <th
+                  onClick={() => {
+                    if (activeUsers.length === 0) {
+                      return;
+                    }
+                    onChangeAllCheckedHandler(!isAllChecked);
+                  }}>
                   <input
                     type="checkbox"
                     checked={isAllChecked}
                     disabled={activeUsers.length === 0}
-                    onChange={onChangeAllCheckedHandler}
+                    onClick={(event) => event.stopPropagation()}
+                    onChange={(event) =>
+                      onChangeAllCheckedHandler(event.target.checked)
+                    }
                   />
                 </th>
                 <th>순번</th>
@@ -335,15 +351,22 @@ const UserList = () => {
                       this,
                       `/user/${user.usrPkId.trim()}`,
                     )}>
-                    <td onClick={(event) => event.stopPropagation()}>
+                    <td
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        if (user.usrStatus?.trim() !== "ACTIVE") {
+                          return;
+                        }
+                        onChangeUserCheckedHandler(user.usrPkId);
+                      }}>
                       <input
                         type="checkbox"
                         value={user.usrPkId}
                         checked={selectedUserPkIds.includes(
                           user.usrPkId.trim(),
                         )}
-                        onChange={(event) =>
-                          onChangeUserCheckedHandler(event, user.usrPkId)
+                        onChange={() =>
+                          onChangeUserCheckedHandler(user.usrPkId)
                         }
                         disabled={user.usrStatus?.trim() !== "ACTIVE"}
                       />
@@ -415,17 +438,26 @@ const UserList = () => {
               maxLength={100}
               onChange={(event) => setDeleteReason(event.target.value)}
               placeholder="삭제 사유를 입력하세요."
+              disabled={isLoading}
             />
+            {isLoading && <div>로딩 중...</div>}
+
             <div className="user-caution">
               삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게
               전송됩니다.
             </div>
           </div>
           <div>
-            <button type="button" onClick={closeButtonClickHandler}>
+            <button
+              type="button"
+              onClick={closeButtonClickHandler}
+              disabled={isLoading}>
               취소
             </button>
-            <button type="button" onClick={deleteButtonClickHandler}>
+            <button
+              type="button"
+              onClick={deleteButtonClickHandler}
+              disabled={isLoading}>
               탈퇴
             </button>
           </div>

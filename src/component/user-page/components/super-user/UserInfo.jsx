@@ -10,6 +10,7 @@ const UserInfo = () => {
   const [showPopup, setShowPopup] = useState();
   const [userInfo, setUserInfo] = useState();
   const [deleteReason, setDeleteReason] = useState("");
+  const [isLoading, setIsLoading] = useState();
 
   useEffect(() => {
     const loadUserInfo = async () => {
@@ -34,24 +35,38 @@ const UserInfo = () => {
 
   const deleteButtonClickHandler = async () => {
     const reason = deleteReason.trim();
+
+    if (!isLoading) {
+      return;
+    }
+
     if (!reason) {
       alert("삭제 사유를 입력하세요.");
       return;
     }
 
-    const deleteResult = await userFetchDelete(userPkId, reason);
-    if (deleteResult.errors) {
-      alert(deleteResult.errors);
-      return;
-    }
+    setIsLoading(true);
 
-    const userResult = await userFetchInfo(userPkId);
-    setUserInfo(userResult.body);
-    setDeleteReason("");
-    setShowPopup();
+    try {
+      const deleteResult = await userFetchDelete(userPkId, reason);
+      if (deleteResult.errors) {
+        alert(deleteResult.errors);
+        return;
+      }
+
+      const userResult = await userFetchInfo(userPkId);
+      setUserInfo(userResult.body);
+      setDeleteReason("");
+      setShowPopup();
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const closeButtonClickHandler = () => {
+    if (isLoading) {
+      return;
+    }
     setShowPopup();
   };
 
@@ -214,7 +229,10 @@ const UserInfo = () => {
               maxLength={100}
               onChange={(event) => setDeleteReason(event.target.value)}
               placeholder="삭제 사유를 입력하세요."
+              disabled={isLoading}
             />
+            {isLoading && <div>로딩 중...</div>}
+
             {/* TODO: 삭제 사유 이메일로 전송 */}
             <div className="user-caution">
               삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게
@@ -222,10 +240,16 @@ const UserInfo = () => {
             </div>
           </div>
           <div>
-            <button type="button" onClick={closeButtonClickHandler}>
+            <button
+              type="button"
+              onClick={closeButtonClickHandler}
+              disabled={isLoading}>
               취소
             </button>
-            <button type="button" onClick={deleteButtonClickHandler}>
+            <button
+              type="button"
+              onClick={deleteButtonClickHandler}
+              disabled={isLoading}>
               삭제
             </button>
           </div>
