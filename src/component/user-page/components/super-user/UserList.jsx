@@ -364,7 +364,10 @@ const UserList = () => {
               ) : (
                 users.map((user, index) => (
                   <tr
-                    key={user.usrStatus?.trim() === "030200" ? "INACTIVE" : ""}
+                    key={user.usrPkId}
+                    className={
+                      user.usrStatus?.trim() === "030200" ? "INACTIVE" : ""
+                    }
                     onClick={navigate.bind(
                       this,
                       `/user/${user.usrPkId.trim()}`,

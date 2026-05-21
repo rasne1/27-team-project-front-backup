@@ -69,8 +69,10 @@ const UserMyPage = () => {
       return;
     }
 
-    setUsrName(updateResult.body.usrName || "");
-    setUsrCompanyName(updateResult.body.usrCompanyName || "");
+    sessionStorage.setItem("accessToken", updateResult.body.token);
+
+    setUsrName(updateResult.body.user?.usrName || "");
+    setUsrCompanyName(updateResult.body.user?.usrCompanyName || "");
     closeButtonClickHandler();
   };
   // TODO: [72-1]해당 페이지 입장시 비밀번호 인증{PasswordCheck.jsx}
