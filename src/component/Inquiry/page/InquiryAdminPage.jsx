@@ -4,6 +4,7 @@ import { InquirySearch } from "../InquirySearch";
 import { InquiryTable } from "../InquiryTable";
 
 const InquiryAdminPage = () => {
+  const [envParentId] = useState("060000");
   const [searchOption, setSearchOption] = useState({
     envId: "",
     qnaState: "",
@@ -13,6 +14,7 @@ const InquiryAdminPage = () => {
   return (
     <div className="inquiry-admin-page">
       <InquirySearch
+        envParentId={envParentId}
         searchOption={searchOption}
         setSearchOption={setSearchOption}
       />
