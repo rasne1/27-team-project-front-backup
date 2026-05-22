@@ -1,21 +1,24 @@
 .survey-cancel-wrapper {
   width: 100%;
   min-height: 100vh;
-  padding: 1.5rem 3.875rem;
+  padding: 1.5rem 3.875rem 3rem;
   box-sizing: border-box;
   background-color: #ffffff;
   color: #111;
 }
 
-.page-title {
-  margin: 0 0 1.125rem;
+.survey-cancel-wrapper .page-title {
+  margin: 0 0 1.875rem;
   font-size: 1.5rem;
-  font-weight: 600;
+  font-weight: 700;
+  background-color: transparent;
 }
 
-.warning-box {
-  width: 55.75rem;
+/* 상단 경고 박스 */
+.survey-cancel-wrapper .warning-box {
+  width: 35rem;
   height: 4rem;
+  margin: 0 auto 2.5rem;
   border: 0.0625rem solid #ff303c;
   background-color: #fff4f4;
   border-radius: 0.1875rem;
@@ -25,41 +28,45 @@
   padding: 0 1.5rem;
   box-sizing: border-box;
   color: #ff303c;
-  font-size: 1.125rem;
-  margin-bottom: 2.5rem;
+  font-size: 0.95rem;
 }
 
-.warning-icon {
+.survey-cancel-wrapper .warning-box span,
+.survey-cancel-wrapper .warning-box div,
+.survey-cancel-wrapper .warning-box p {
+  background-color: transparent;
+}
+
+.survey-cancel-wrapper .warning-icon {
   font-size: 1.75rem;
   color: #222;
+  flex-shrink: 0;
+  background-color: transparent;
 }
 
-.content-layout {
-  display: flex;
-  gap: 4.125rem;
-  align-items: flex-start;
+/* 중앙 콘텐츠 영역 */
+.survey-cancel-wrapper .content-layout {
+  width: 35rem;
+  margin: 0 auto;
+  box-sizing: border-box;
+  background-color: transparent;
 }
 
-.left-area {
-  width: 25.0625rem;
-}
-
-.right-area {
-  width: 25.0625rem;
-}
-
-.survey-info-card {
-  width: 25.0625rem;
-  height: 12.4375rem;
+/* 설문 정보 표 */
+.survey-cancel-wrapper .survey-info-card {
+  width: 100%;
   border: 0.0625rem solid #bdbdbd;
   border-radius: 0.4375rem;
   display: grid;
-  grid-template-columns: 8.25rem 1fr;
+  grid-template-columns: 8.75rem 1fr;
   overflow: hidden;
   margin-bottom: 1.4375rem;
+  box-sizing: border-box;
+  background-color: #ffffff;
 }
 
-.info-label {
+.survey-cancel-wrapper .info-label {
+  min-height: 4.125rem;
   background-color: #f0f0f0;
   font-size: 1.125rem;
   font-weight: 700;
@@ -69,64 +76,81 @@
   box-sizing: border-box;
 }
 
-.info-value {
+.survey-cancel-wrapper .info-value {
+  min-height: 4.125rem;
   display: flex;
   align-items: center;
-  padding-left: 0.9375rem;
+  padding: 0 1rem;
   box-sizing: border-box;
   font-size: 0.9375rem;
+  background-color: #ffffff;
 }
 
-.status-badge {
+/* 상태 뱃지 */
+.survey-cancel-wrapper .status-badge {
   min-width: 5.5rem;
   height: 1.75rem;
+  padding: 0 0.75rem;
   border-radius: 0.4375rem;
   font-size: 0.9375rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: #fff;
+  box-sizing: border-box;
 }
 
-.status-badge.canceled {
+.survey-cancel-wrapper .status-badge.canceled {
   color: #ff303c;
   border: 0.0625rem solid #ff6470;
+  background-color: #fff4f4;
 }
 
-.status-badge.progress {
+.survey-cancel-wrapper .status-badge.progress {
   color: #1575e8;
   border: 0.0625rem solid #6aa9ff;
+  background-color: #ffffff;
 }
 
-.status-badge.completed {
+.survey-cancel-wrapper .status-badge.completed {
   color: #25ad5f;
   border: 0.0625rem solid #63d78f;
+  background-color: #ffffff;
 }
 
-.agree-box {
-  width: 25.0625rem;
-  height: 4rem;
+/* 동의 박스 */
+.survey-cancel-wrapper .agree-box {
+  width: 100%;
+  min-height: 4rem;
   border: 0.0625rem solid #ff303c;
   background-color: #fff4f4;
   display: flex;
   align-items: center;
   gap: 0.8125rem;
-  padding: 0 1.0625rem;
+  padding: 0.75rem 1.0625rem;
   box-sizing: border-box;
   color: #ff303c;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
   margin-bottom: 1.375rem;
-}
-
-.agree-box input {
-  width: 1.75rem;
-  height: 1.75rem;
   cursor: pointer;
 }
 
-.cancel-button {
-  width: 25.0625rem;
+.survey-cancel-wrapper .agree-box span {
+  background-color: transparent;
+}
+
+.survey-cancel-wrapper .agree-box input {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: #0d84d8;
+}
+
+/* 응답 취소 버튼 */
+.survey-cancel-wrapper .cancel-button {
+  width: 100%;
   height: 3.375rem;
   border: none;
   border-radius: 0.375rem;
@@ -138,31 +162,37 @@
   margin-bottom: 2.0625rem;
 }
 
-.cancel-button:hover {
+.survey-cancel-wrapper .cancel-button:hover {
   background-color: #ed1f29;
 }
 
-.notice-box {
-  width: 25.0625rem;
-  height: 6.75rem;
+/* 안내 박스 */
+.survey-cancel-wrapper .notice-box {
+  width: 100%;
   background-color: #eef2ff;
   padding: 1.125rem 1.1875rem;
   box-sizing: border-box;
 }
 
-.notice-row {
+.survey-cancel-wrapper .notice-row {
   display: flex;
   align-items: center;
   gap: 1.125rem;
   color: #001eff;
   font-size: 1.125rem;
+  line-height: 1.5;
+  background-color: transparent;
 }
 
-.notice-row + .notice-row {
+.survey-cancel-wrapper .notice-row + .notice-row {
   margin-top: 1.125rem;
 }
 
-.notice-icon {
+.survey-cancel-wrapper .notice-row span {
+  background-color: transparent;
+}
+
+.survey-cancel-wrapper .notice-icon {
   width: 1.6875rem;
   height: 1.6875rem;
   border-radius: 50%;
@@ -173,67 +203,5 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-
-.status-card {
-  width: 25.0625rem;
-  height: 23.25rem;
-  border: 0.0625rem solid #bdbdbd;
-  border-radius: 0.5rem;
-  overflow: hidden;
-  box-sizing: border-box;
-  margin-bottom: 1.625rem;
-}
-
-.status-card-title {
-  height: 3.125rem;
-  border-bottom: 0.0625rem solid #8d8d8d;
-  display: flex;
-  align-items: center;
-  padding-left: 1.0625rem;
-  box-sizing: border-box;
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-.survey-status-list {
-  padding: 0.875rem;
-  box-sizing: border-box;
-}
-
-.survey-status-item {
-  width: 23.3125rem;
-  height: 4.125rem;
-  border: 0.0625rem solid #d9d9d9;
-  border-radius: 0.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 2.1875rem 0 0.875rem;
-  box-sizing: border-box;
-  margin-bottom: 0.5625rem;
-}
-
-.survey-title {
-  font-size: 0.9375rem;
-}
-
-.disabled-answer-button {
-  width: 25.0625rem;
-  height: 3.9375rem;
-  border: 0.0625rem solid #c6c6c6;
-  border-radius: 0.9375rem;
-  background-color: #e5e5e5;
-  color: #8d8d8d;
-  font-size: 1.375rem;
-  font-weight: 600;
-  cursor: not-allowed;
-}
-
-.disabled-message {
-  text-align: center;
-  color: #8d8d8d;
-  font-size: 1.375rem;
-  font-weight: 600;
-  margin-top: 1.5rem;
+  flex-shrink: 0;
 }

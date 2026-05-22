@@ -35,19 +35,6 @@ const SurveyCancelPage = () => {
     status: "응답 취소",
   };
 
-  const getStatusClassName = (status) => {
-    switch (status) {
-      case "응답 취소":
-        return "canceled";
-      case "응답 중":
-        return "progress";
-      case "응답 완료":
-        return "completed";
-      default:
-        return "";
-    }
-  };
-
   return (
     <div className="survey-cancel-wrapper">
       <h2 className="page-title">응답 취소</h2>
@@ -58,7 +45,6 @@ const SurveyCancelPage = () => {
         checked={checked}
         setChecked={setChecked}
         surveys={surveys}
-        getStatusClassName={getStatusClassName}
       />
     </div>
   );

@@ -270,3 +270,20 @@
   color: #999;
   cursor: default;
 }
+
+.action-button-group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.action-button.cancel-outline {
+  background-color: #fff;
+  color: #d93025;
+  border: 1px solid #d93025;
+}
+
+.action-button.cancel-outline:hover {
+  background-color: #fff1f0;
+}

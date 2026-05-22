@@ -16,18 +16,22 @@ const SurveyListMain = () => {
       Y: {
         status: "응답완료",
         action: "조회하기",
+        canCancel: true,
       },
       I: {
         status: "응답 중",
         action: "이어하기",
+        canCancel: false,
       },
       C: {
         status: "응답취소",
         action: "응답취소",
+        canCancel: false,
       },
       N: {
         status: "미참여",
         action: "응답하기",
+        canCancel: false,
       },
     };
 
@@ -41,6 +45,7 @@ const SurveyListMain = () => {
       period: `${survey.svStartDate} ~ ${survey.svEndDate}`,
       status: statusInfo.status,
       action: statusInfo.action,
+      canCancel: statusInfo.canCancel,
     };
   };
 
@@ -83,8 +88,8 @@ const SurveyListMain = () => {
     };
   }, []);
 
-  const onSurveyActionClick = (survey) => {
-    switch (survey.action) {
+  const onSurveyActionClick = async (survey, action = survey.action) => {
+    switch (action) {
       case "응답하기":
         navigate(`/surveys/${survey.svId}/response`);
         break;
@@ -97,6 +102,49 @@ const SurveyListMain = () => {
       case "조회하기":
         navigate(`/surveys/${survey.svId}/answer`);
         break;
+
+      case "응답취소하기": {
+        const isConfirm = window.confirm(
+          "응답을 취소하면 재응답이 불가능합니다. 취소하시겠습니까?",
+        );
+
+        if (!isConfirm) {
+          return;
+        }
+
+        try {
+          const currentIp = window.location.hostname;
+
+          const response = await fetchWrapper.post(
+            `http://${currentIp}:8080/api/surveys/${survey.svId}/target/cancel`,
+            {},
+          );
+
+          if (response.result) {
+            alert("응답이 취소되었습니다.");
+
+            setSurveys((prevSurveys) =>
+              prevSurveys.map((item) =>
+                item.trgtId === survey.trgtId
+                  ? {
+                      ...item,
+                      status: "응답취소",
+                      action: "응답취소",
+                      canCancel: false,
+                    }
+                  : item,
+              ),
+            );
+          } else {
+            alert("응답 취소에 실패했습니다.");
+          }
+        } catch (error) {
+          console.error("응답 취소 오류:", error);
+          alert("응답 취소 중 오류가 발생했습니다.");
+        }
+
+        break;
+      }
 
       case "응답취소":
         alert("응답 취소된 설문은 재응답이 불가능합니다.");
