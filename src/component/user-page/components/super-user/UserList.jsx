@@ -302,7 +302,7 @@ const UserList = () => {
               type="button"
               disabled={!pagination.hasPrevPage}
               onClick={() => {
-                onPageChangeHandler(pagination.currentPage - 1);
+                onPageChangeHandler(pagination.currentPage - 10);
               }}>
               이전
             </button>
@@ -323,7 +323,7 @@ const UserList = () => {
               type="button"
               disabled={!pagination.hasNextPage}
               onClick={() => {
-                onPageChangeHandler(pagination.currentPage + 1);
+                onPageChangeHandler(pagination.currentPage + 10);
               }}>
               다음
             </button>
