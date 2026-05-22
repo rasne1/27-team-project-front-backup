@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { userThunks } from "../../../../toolkit/slices/userSlice";
 import { useNavigate } from "react-router-dom";
-import { userFetchDelete } from "../../../../https/user/userFetch";
+import {
+  userFetchDelete,
+  userFetchExcelDownload,
+} from "../../../../https/user/userFetch";
 
 const today = new Date().toISOString().slice(0, 10);
 const limitDateSet = new Date();
@@ -130,6 +133,16 @@ const UserList = () => {
       return;
     }
     setShowPopup(func);
+  };
+
+  const excelDownloadButtonClickHandler = async () => {
+    const downloadResult = await userFetchExcelDownload(appliedSearchKeyword);
+
+    if (downloadResult.errors) {
+      alert(downloadResult.errors);
+      return;
+    }
+    alert("엑셀 파일이 생성되었습니다.");
   };
 
   const deleteButtonClickHandler = async () => {
@@ -413,7 +426,9 @@ const UserList = () => {
         </div>
       </section>
       <section>
-        <button type="button">엑셀 다운로드</button>
+        <button type="button" onClick={excelDownloadButtonClickHandler}>
+          엑셀 다운로드
+        </button>
         {/* TODO: [30-1]검색 조건에 해당하는 모든 회원 정보 다운로드(필터에 데이터 없으면 전체, 있으면 그것만) */}
         {/* TODO: [30-1]엑셀에 사용자 정보를 넣을 땐 마스킹(이름, 이메일) 삭제 */}
         <button

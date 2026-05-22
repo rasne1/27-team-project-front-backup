@@ -81,3 +81,19 @@ export const userFetchDelete = async (usrPkId, usrDelReason) => {
     };
   }
 };
+
+export const userFetchExcelDownload = async (searchKeyword) => {
+  try {
+    const queryString = new URLSearchParams(searchKeyword).toString();
+    await fetchWrapper.get(
+      `http://localhost:8080/api/user/excel/download?${queryString}`,
+    );
+
+    return { body: true };
+  } catch (e) {
+    return {
+      errors: "엑셀 파일을 생성하지 못했습니다.",
+      body: false,
+    };
+  }
+};
