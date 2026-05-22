@@ -429,8 +429,6 @@ const UserList = () => {
         <button type="button" onClick={excelDownloadButtonClickHandler}>
           엑셀 다운로드
         </button>
-        {/* TODO: [30-1]검색 조건에 해당하는 모든 회원 정보 다운로드(필터에 데이터 없으면 전체, 있으면 그것만) */}
-        {/* TODO: [30-1]엑셀에 사용자 정보를 넣을 땐 마스킹(이름, 이메일) 삭제 */}
         <button
           type="button"
           onClick={buttonClickHandler.bind(this, "password")}>

@@ -3,8 +3,11 @@ import InfoChange from "./component/InfoChange";
 import {
   userFetchMyInfo,
   userFetchUpdateMyInfo,
+  userFetchWithdrawMyInfo,
 } from "../../../../https/user/userFetch";
+import { useNavigate } from "react-router-dom";
 const UserMyPage = () => {
+  const navigate = useNavigate();
   const [showPopup, setShowPopup] = useState();
   const [usrId, setUsrId] = useState();
   const [usrName, setUsrName] = useState("");
@@ -12,7 +15,8 @@ const UserMyPage = () => {
   const [usrEmail, setUsrEmail] = useState();
   const [changeValue, setChangeValue] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-
+  const [deleteReason, setDeleteReason] = useState("");
+  const [isDelete, setIsDelete] = useState(false);
   useEffect(() => {
     const loadMyInfo = async () => {
       setIsLoading(true);
@@ -45,7 +49,11 @@ const UserMyPage = () => {
   };
 
   const closeButtonClickHandler = () => {
+    if (isDelete) {
+      return;
+    }
     setChangeValue("");
+    setDeleteReason("");
     setShowPopup();
   };
 
@@ -74,6 +82,36 @@ const UserMyPage = () => {
     setUsrName(updateResult.body.user?.usrName || "");
     setUsrCompanyName(updateResult.body.user?.usrCompanyName || "");
     closeButtonClickHandler();
+  };
+
+  const withdrawButtonClickHandler = async () => {
+    const reason = deleteReason.trim();
+
+    if (isDelete) {
+      return;
+    }
+
+    if (!reason) {
+      alert("탈퇴 사유를 입력하세요.");
+      return;
+    }
+
+    setIsDelete(true);
+
+    try {
+      const withdrawResult = await userFetchWithdrawMyInfo(reason);
+
+      if (withdrawResult.errors || !withdrawResult.body) {
+        alert(withdrawResult.errors || "회원 탈퇴에 실패했습니다.");
+        return;
+      }
+
+      sessionStorage.removeItem("accessToken");
+      alert("탈퇴가 완료됐습니다. 첫 화면으로 돌아갑니다.");
+      navigate("/");
+    } finally {
+      setIsDelete(false);
+    }
   };
   // TODO: [72-1]해당 페이지 입장시 비밀번호 인증{PasswordCheck.jsx}
   // TODO: [72-3]5회 이상 틀리면 로그아웃 및 로그인 제한 30분
@@ -118,12 +156,9 @@ const UserMyPage = () => {
         <div>
           {/* TODO: [73-3]비밀번호 변경하면 로그아웃 후 재로그인 */}
           <button type="button">비밀번호 변경</button>
-          {/* TODO: [76-1]탈퇴 기능 */}
-          {/* TODO: [76-2]설문 참여 정보는 제거되지 않고 이름, 아이디, 이메일만 제거됨을 고지 */}
-          {/* TODO: [76-3]탈퇴 후 동일한 이메일, 아이디로 가입해도 설문 참여 정보 조회 불가 고지 */}
-          {/* TODO: [76-4]탈퇴 사유 반드시 작성 */}
-          {/* TODO: [76-4]탈퇴 완료 후 로그아웃 */}
-          <button type="button">탈퇴</button>
+          <button type="button" onClick={() => buttonClickHandler("withdraw")}>
+            탈퇴
+          </button>
         </div>
       </section>
       <section>
@@ -180,7 +215,6 @@ const UserMyPage = () => {
         </div>
       )}
       {showPopup === "withdraw" && (
-        // TODO: 탈퇴 후 로그아웃
         <div>
           <div>
             <h2>사용자 계정 탈퇴</h2>
@@ -192,16 +226,24 @@ const UserMyPage = () => {
               않습니다.
             </div>
             <textarea
+              value={deleteReason}
               maxLength={100}
+              onChange={(event) => setDeleteReason(event.target.value)}
               placeholder="삭제 사유를 입력하세요."
-              disabled={isLoading}
+              disabled={isDelete}
             />
           </div>
           <div>
-            <button type="button" disabled={isLoading}>
+            <button
+              type="button"
+              onClick={closeButtonClickHandler}
+              disabled={isDelete}>
               취소
             </button>
-            <button type="button" disabled={isLoading}>
+            <button
+              type="button"
+              onClick={withdrawButtonClickHandler}
+              disabled={isDelete}>
               탈퇴
             </button>
           </div>

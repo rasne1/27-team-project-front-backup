@@ -66,6 +66,22 @@ export const userFetchUpdateMyInfo = async (myInfo) => {
   }
 };
 
+export const userFetchWithdrawMyInfo = async (usrDelReason) => {
+  try {
+    const result = await fetchWrapper.patch(
+      "http://localhost:8080/api/user/my-page/delete",
+      { usrDelReason },
+    );
+
+    return { body: result };
+  } catch (e) {
+    return {
+      errors: "회원 탈퇴에 실패했습니다.",
+      body: false,
+    };
+  }
+};
+
 export const userFetchDelete = async (usrPkId, usrDelReason) => {
   try {
     const result = await fetchWrapper.patch(
