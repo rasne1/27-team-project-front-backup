@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { userThunks } from "../../../../toolkit/slices/userSlice";
 import { useNavigate } from "react-router-dom";
-import { userFetchDelete } from "../../../../https/user/userFetch";
+import {
+  userFetchDelete,
+  userFetchExcelDownload,
+} from "../../../../https/user/userFetch";
 
 const today = new Date().toISOString().slice(0, 10);
 const limitDateSet = new Date();
@@ -16,6 +19,7 @@ const defaultSearchKeyword = {
   startDate: "",
   endDate: today,
   usrEmail: "",
+  withdrawUserFilter: "EXCLUDE",
 };
 
 const UserList = () => {
@@ -33,7 +37,7 @@ const UserList = () => {
   const [deleteReason, setDeleteReason] = useState("");
   const [isLoading, setIsLoading] = useState();
   const activeUsers = users.filter(
-    (user) => user.usrStatus?.trim() === "030100",
+    (user) => user.usrStatus?.envId?.trim() === "030100",
   );
   const isAllChecked =
     activeUsers.length > 0 && selectedUserPkIds.length === activeUsers.length;
@@ -130,6 +134,16 @@ const UserList = () => {
       return;
     }
     setShowPopup(func);
+  };
+
+  const excelDownloadButtonClickHandler = async () => {
+    const downloadResult = await userFetchExcelDownload(appliedSearchKeyword);
+
+    if (downloadResult.errors) {
+      alert(downloadResult.errors);
+      return;
+    }
+    alert("엑셀 파일이 생성되었습니다.");
   };
 
   const deleteButtonClickHandler = async () => {
@@ -257,6 +271,15 @@ const UserList = () => {
               onChange={onChangeSearchKeywordHandler}
               placeholder="이메일을 입력하세요."
             />
+            <span>탈퇴 사용자</span>
+            <select
+              name="withdrawUserFilter"
+              value={searchKeyword.withdrawUserFilter}
+              onChange={onChangeSearchKeywordHandler}>
+              <option value="EXCLUDE">탈퇴 사용자 제외</option>
+              <option value="INCLUDE">탈퇴 사용자 포함</option>
+              <option value="ONLY">탈퇴자만</option>
+            </select>
           </div>
           <div>
             <button type="submit">검색</button>
@@ -289,7 +312,7 @@ const UserList = () => {
               type="button"
               disabled={!pagination.hasPrevPage}
               onClick={() => {
-                onPageChangeHandler(pagination.currentPage - 1);
+                onPageChangeHandler(pagination.currentPage - 10);
               }}>
               이전
             </button>
@@ -310,7 +333,7 @@ const UserList = () => {
               type="button"
               disabled={!pagination.hasNextPage}
               onClick={() => {
-                onPageChangeHandler(pagination.currentPage + 1);
+                onPageChangeHandler(pagination.currentPage + 10);
               }}>
               다음
             </button>
@@ -366,7 +389,9 @@ const UserList = () => {
                   <tr
                     key={user.usrPkId}
                     className={
-                      user.usrStatus?.trim() === "030200" ? "INACTIVE" : ""
+                      user.usrStatus?.envId?.trim() === "030200"
+                        ? "INACTIVE"
+                        : ""
                     }
                     onClick={navigate.bind(
                       this,
@@ -375,7 +400,7 @@ const UserList = () => {
                     <td
                       onClick={(event) => {
                         event.stopPropagation();
-                        if (user.usrStatus?.trim() !== "030100") {
+                        if (user.usrStatus?.envId?.trim() !== "030100") {
                           return;
                         }
                         onChangeUserCheckedHandler(user.usrPkId);
@@ -389,7 +414,7 @@ const UserList = () => {
                         onChange={() =>
                           onChangeUserCheckedHandler(user.usrPkId)
                         }
-                        disabled={user.usrStatus?.trim() !== "030100"}
+                        disabled={user.usrStatus?.envId?.trim() !== "030100"}
                       />
                     </td>
                     <td>{pagination.startRow + index + 1}</td>
@@ -402,7 +427,7 @@ const UserList = () => {
                     <td>등록자</td>
                     <td>{user.usrModifyId || "-"}</td>
                     {/* TODO: [28-2]css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
-                    <td>{user.usrStatus}</td>
+                    <td>{user.usrStatus?.envName || "-"}</td>
                   </tr>
                 ))
               )}
@@ -411,9 +436,9 @@ const UserList = () => {
         </div>
       </section>
       <section>
-        <button type="button">엑셀 다운로드</button>
-        {/* TODO: [30-1]검색 조건에 해당하는 모든 회원 정보 다운로드(필터에 데이터 없으면 전체, 있으면 그것만) */}
-        {/* TODO: [30-1]엑셀에 사용자 정보를 넣을 땐 마스킹(이름, 이메일) 삭제 */}
+        <button type="button" onClick={excelDownloadButtonClickHandler}>
+          엑셀 다운로드
+        </button>
         <button
           type="button"
           onClick={buttonClickHandler.bind(this, "password")}>

@@ -36,7 +36,7 @@ const UserInfo = () => {
   const deleteButtonClickHandler = async () => {
     const reason = deleteReason.trim();
 
-    if (!isLoading) {
+    if (isLoading) {
       return;
     }
 
@@ -101,7 +101,7 @@ const UserInfo = () => {
       <section>
         <div>
           <span>회사 아이디</span>
-          <span>{userInfo.usrId}</span>
+          <span>{userInfo.usrId || "-"}</span>
 
           <span>회사명</span>
           <span>{userInfo.usrCompanyName}</span>
