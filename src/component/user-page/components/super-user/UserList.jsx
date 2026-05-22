@@ -33,7 +33,7 @@ const UserList = () => {
   const [deleteReason, setDeleteReason] = useState("");
   const [isLoading, setIsLoading] = useState();
   const activeUsers = users.filter(
-    (user) => user.usrStatus?.trim() === "030100",
+    (user) => user.usrStatus?.envId?.trim() === "030100",
   );
   const isAllChecked =
     activeUsers.length > 0 && selectedUserPkIds.length === activeUsers.length;
@@ -366,7 +366,9 @@ const UserList = () => {
                   <tr
                     key={user.usrPkId}
                     className={
-                      user.usrStatus?.trim() === "030200" ? "INACTIVE" : ""
+                      user.usrStatus?.envId?.trim() === "030200"
+                        ? "INACTIVE"
+                        : ""
                     }
                     onClick={navigate.bind(
                       this,
@@ -375,7 +377,7 @@ const UserList = () => {
                     <td
                       onClick={(event) => {
                         event.stopPropagation();
-                        if (user.usrStatus?.trim() !== "030100") {
+                        if (user.usrStatus?.envId?.trim() !== "030100") {
                           return;
                         }
                         onChangeUserCheckedHandler(user.usrPkId);
@@ -389,7 +391,7 @@ const UserList = () => {
                         onChange={() =>
                           onChangeUserCheckedHandler(user.usrPkId)
                         }
-                        disabled={user.usrStatus?.trim() !== "030100"}
+                        disabled={user.usrStatus?.envId?.trim() !== "030100"}
                       />
                     </td>
                     <td>{pagination.startRow + index + 1}</td>
@@ -402,7 +404,7 @@ const UserList = () => {
                     <td>등록자</td>
                     <td>{user.usrModifyId || "-"}</td>
                     {/* TODO: [28-2]css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
-                    <td>{user.usrStatus}</td>
+                    <td>{user.usrStatus?.envName || "-"}</td>
                   </tr>
                 ))
               )}
