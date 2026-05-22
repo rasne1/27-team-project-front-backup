@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import styles from "./css/Environment.module.css";
-import { createEnvironment } from "../../https/environment/environmentFetch";
+// import { createEnvironment } from "../../https/environment/environmentFetch";
 
 function ENVChild({
   selectedParentName,
@@ -79,12 +79,12 @@ function ENVChild({
       envOrder: order ? Number(order) : null,
     };
 
-    const response = await createEnvironment(requestData);
+    // const response = await createEnvironment(requestData);
 
-    if (!response.result) {
-      alert("저장 실패");
-      return;
-    }
+    // if (!response.result) {
+    //   alert("저장 실패");
+    //   return;
+    // }
 
     await addChild();
 
