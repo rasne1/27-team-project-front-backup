@@ -2,12 +2,16 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { faqThunks } from "../../toolkit/slices/faqSlice";
 
-export const InquirySearch = ({ searchOption, setSearchOption }) => {
+export const InquirySearch = ({
+  searchOption,
+  setSearchOption,
+  envParentId,
+}) => {
   const dispatcher = useDispatch();
   const { categoryList } = useSelector((store) => store.faq);
 
   useEffect(() => {
-    dispatcher(faqThunks.categoryList());
+    dispatcher(faqThunks.categoryList(envParentId));
     dispatcher(faqThunks.questionsList());
   }, []);
 

@@ -140,9 +140,10 @@ export const faqThunks = {
     };
   },
 
-  categoryList() {
+  categoryList(envParentId) {
     return async (dispatcher) => {
-      const categoryList = await fetchCategoryList();
+      const categoryList = await fetchCategoryList(envParentId);
+      console.log(categoryList);
       dispatcher(faqActions.viewCategoryList(categoryList));
     };
   },
@@ -152,19 +153,19 @@ export const faqThunks = {
       if (result.error) {
         dispatcher(faqActions.error(result.error));
       } else {
-        dispatcher(faqThunks.categoryList());
+        dispatcher(faqThunks.categoryList(category.envParentId));
       }
     };
   },
-  deleteCategory(envId) {
+  deleteCategory(envId, envParentId) {
     return async (dispatcher) => {
-      const result = await fetchDeleteCategory(envId);
+      const result = await fetchDeleteCategory(envId, envParentId);
 
       if (!result.success) {
-        alert(result.message);
+        alert("최소 한개의 분야는 있어야 합니다.");
         return;
       }
-      dispatcher(faqThunks.categoryList());
+      dispatcher(faqThunks.categoryList(envParentId));
     };
   },
 };

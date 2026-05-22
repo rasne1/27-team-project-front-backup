@@ -86,16 +86,6 @@ export const fetchDeleteFaq = async (fqId) => {
   }
 };
 
-export const fetchCategoryList = async () => {
-  try {
-    return await fetchWrapper.get(
-      `http://192.168.211.23:8080/api/faq/categoryList`,
-    );
-  } catch (e) {
-    return { error: "서비스 중지" };
-  }
-};
-
 export const fetchQuestionsList = async (searchOption = {}) => {
   const search = new URLSearchParams();
 
@@ -127,6 +117,17 @@ export const fetchQuestionsList = async (searchOption = {}) => {
   }
 };
 
+export const fetchCategoryList = async (envParentId) => {
+  console.log(envParentId);
+  try {
+    return await fetchWrapper.get(
+      `http://192.168.211.23:8080/api/faq/categoryList?envParentId=${envParentId}`,
+    );
+  } catch (e) {
+    return { error: "서비스 중지" };
+  }
+};
+
 export const fetchAddCategory = async (category) => {
   try {
     return await fetchWrapper.post(
@@ -138,8 +139,9 @@ export const fetchAddCategory = async (category) => {
   }
 };
 
-export const fetchDeleteCategory = async (envId) => {
+export const fetchDeleteCategory = async (envId, envParentId) => {
+  console.log("dk" + envParentId);
   return await fetchWrapper.post(
-    `http://192.168.211.23:8080/api/admin/faq/delete/category/${envId}`,
+    `http://192.168.211.23:8080/api/admin/faq/delete/category/${envId}?envParentId=${envParentId}`,
   );
 };
