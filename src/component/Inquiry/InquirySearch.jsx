@@ -16,7 +16,6 @@ export const InquirySearch = ({
   }, []);
 
   const onSearchClickHandler = () => {
-    console.log(searchOption);
     dispatcher(faqThunks.questionsList(searchOption));
   };
 

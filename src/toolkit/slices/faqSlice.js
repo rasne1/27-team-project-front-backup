@@ -36,7 +36,8 @@ export const faqSlice = createSlice({
 
   reducers: {
     refresh: (store, action) => {
-      store.faqList = action.payload;
+      store.faqList = action.payload.list;
+      store.pagination = action.payload.pagination;
     },
     refreshQna: (store, action) => {
       store.qnaList = action.payload;
@@ -60,9 +61,9 @@ export const faqSlice = createSlice({
 export const faqActions = faqSlice.actions;
 
 export const faqThunks = {
-  refresh(envId) {
+  refresh(envId, currentPage, pageSize) {
     return async (dispatcher) => {
-      const list = await fetchFaqByCategoryId(envId);
+      const list = await fetchFaqByCategoryId(envId, currentPage, pageSize);
 
       dispatcher(faqActions.refresh(list));
     };
@@ -131,7 +132,6 @@ export const faqThunks = {
         pageSize,
       });
 
-      console.log(qnaList);
       if (qnaList.error) {
         dispatcher(faqActions.error(qnaList.error));
         return;
@@ -143,7 +143,6 @@ export const faqThunks = {
   categoryList(envParentId) {
     return async (dispatcher) => {
       const categoryList = await fetchCategoryList(envParentId);
-      console.log(categoryList);
       dispatcher(faqActions.viewCategoryList(categoryList));
     };
   },

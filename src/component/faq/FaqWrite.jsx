@@ -31,7 +31,6 @@ export const FaqWrite = ({
 
   useEffect(() => {
     if (isOpen && editFaq && categoryRef.current) {
-      console.log(editFaq);
       questionRef.current.value = editFaq.fqQuestion;
 
       answerRef.current.value = editFaq.fqAnswer;
