@@ -52,7 +52,7 @@ export const RouterAppProvider = () => {
           element: <InquiryAdminPage />,
         },
         {
-          path: "/enviroment",
+          path: "/environment",
           element: <EnvironmentMain />,
         },
         {
