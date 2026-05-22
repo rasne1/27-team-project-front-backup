@@ -1,14 +1,7 @@
-import { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import { faqThunks } from "../../toolkit/slices/faqSlice";
 
 export const InquiryTable = () => {
-  const dispatcher = useDispatch();
-  useEffect(() => {
-    dispatcher(faqThunks.questionsList());
-  }, []);
-
   const { qnaList } = useSelector((store) => store.faq);
 
   return (
@@ -47,7 +40,7 @@ export const InquiryTable = () => {
 
               <td>{inquiry.qnaCompany}</td>
 
-              <td>{inquiry.usrId}</td>
+              <td>{inquiry.qnaName}</td>
 
               <td>{inquiry.qnaCreateDate}</td>
 
@@ -55,7 +48,7 @@ export const InquiryTable = () => {
 
               <td className="inquiry-title">
                 <Link to={`/admin/inquiry/${inquiry.qnaId}`}>
-                  {inquiry.qnaName}
+                  {inquiry.qnaTitle}
                 </Link>
               </td>
             </tr>
