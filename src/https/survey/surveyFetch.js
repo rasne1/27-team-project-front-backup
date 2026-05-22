@@ -12,7 +12,7 @@ export const surveyFetch = async (searchKeyword) => {
       }
     });
 
-    const queryString = new URLSearchParams(searchKeyword).toString();
+    const queryString = params.toString();
     const surveyList = await fetchWrapper.get(
       `http://localhost:8080/api/surveys?${queryString}`,
     );
