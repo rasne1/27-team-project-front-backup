@@ -11,17 +11,17 @@ const QuestionCard = ({ currentQuestion, answers, onAnswerChange }) => {
       {currentQuestion.type === "척도형" && (
         <div className="option-list">
           {currentQuestion.options.map((option) => (
-            <label className="option-item" key={option}>
+            <label className="option-item" key={option.optId}>
               <input
                 type="radio"
                 name={currentQuestion.questionId}
-                value={option}
-                checked={answers[currentQuestion.questionId] === option}
+                value={option.optId}
+                checked={answers[currentQuestion.questionId] === option.optId}
                 onChange={(event) =>
                   onAnswerChange(currentQuestion.questionId, event.target.value)
                 }
               />
-              <span className="option-span">{option}</span>
+              <span className="option-span">{option.optContent}</span>
             </label>
           ))}
         </div>
@@ -37,30 +37,26 @@ const QuestionCard = ({ currentQuestion, answers, onAnswerChange }) => {
               : [];
 
             return (
-              <label className="option-item" key={option}>
+              <label className="option-item" key={option.optId}>
                 <input
                   type="checkbox"
                   name={currentQuestion.questionId}
-                  value={option}
-                  checked={selectedOptions.includes(option)}
+                  value={option.optId}
+                  checked={selectedOptions.includes(option.optId)}
                   onChange={(event) => {
                     const checked = event.target.checked;
 
-                    let nextOptions;
-
-                    if (checked) {
-                      nextOptions = [...selectedOptions, option];
-                    } else {
-                      nextOptions = selectedOptions.filter(
-                        (selectedOption) => selectedOption !== option,
-                      );
-                    }
+                    const nextOptions = checked
+                      ? [...selectedOptions, option.optId]
+                      : selectedOptions.filter(
+                          (selectedOptionId) =>
+                            selectedOptionId !== option.optId,
+                        );
 
                     onAnswerChange(currentQuestion.questionId, nextOptions);
                   }}
                 />
-
-                <span className="option-span">{option}</span>
+                <span className="option-span">{option.optContent}</span>
               </label>
             );
           })}

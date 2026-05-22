@@ -78,13 +78,13 @@ const SurveyCreate = () => {
   const getSurveyEnvId = (surveyCategory) => {
     switch (surveyCategory) {
       case "satisfaction":
-        return "010300";
+        return "070300";
 
       case "demand":
-        return "010100";
+        return "070100";
 
       case "prepost":
-        return "010200";
+        return "070100";
 
       default:
         return "";

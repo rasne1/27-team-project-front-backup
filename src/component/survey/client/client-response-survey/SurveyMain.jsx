@@ -98,32 +98,40 @@ const SurveyMain = () => {
     setCurrentQuestionIndex((prev) => prev + 1);
   };
 
+  const QUESTION_TYPE_ENV_ID = {
+    척도형: "050100",
+    입력형: "050200",
+    선택형: "050300",
+  };
+
   const onSubmitClickHandler = async () => {
     const submitAnswers = allQuestions.map((question) => {
       const answerValue = answers[question.questionId];
+      const questionType = question.type?.trim();
+      const envId = QUESTION_TYPE_ENV_ID[questionType];
 
-      if (question.type === "입력형") {
+      if (questionType === "척도형") {
         return {
           questionId: question.questionId,
-          questionType: question.type,
-          answerText: answerValue || "",
-          selectedOptions: [],
-        };
-      }
-
-      if (question.type === "척도형") {
-        return {
-          questionId: question.questionId,
-          questionType: question.type,
+          envId: envId,
           answerText: null,
           selectedOptions: answerValue ? [answerValue] : [],
         };
       }
 
-      if (question.type === "선택형") {
+      if (questionType === "입력형") {
         return {
           questionId: question.questionId,
-          questionType: question.type,
+          envId: envId,
+          answerText: answerValue || "",
+          selectedOptions: [],
+        };
+      }
+
+      if (questionType === "선택형") {
+        return {
+          questionId: question.questionId,
+          envId: envId,
           answerText: null,
           selectedOptions: Array.isArray(answerValue) ? answerValue : [],
         };
@@ -131,7 +139,7 @@ const SurveyMain = () => {
 
       return {
         questionId: question.questionId,
-        questionType: question.type,
+        envId: envId || null,
         answerText: null,
         selectedOptions: [],
       };
@@ -171,16 +179,17 @@ const SurveyMain = () => {
     try {
       const currentIp = window.location.hostname;
 
+      // console.log("제출 requestBody:", requestBody);
       const response = await fetchWrapper.post(
         `http://${currentIp}:8080/api/surveys/${svId}/answers/submit`,
         requestBody,
       );
 
-      console.log("설문 제출 결과:", response);
+      // console.log("설문 제출 결과:", response);
 
       if (response.result) {
         alert("설문이 제출되었습니다.");
-        navigate("/survey-list");
+        navigate("/surveyList");
       } else {
         alert("설문 제출에 실패했습니다.");
       }
