@@ -4,6 +4,7 @@ import { surveyThunks } from "../../../../toolkit/slices/surveySlice.js";
 import "./SurveyResult.css";
 import SurveyResultHeader from "./SurveyResultHeader.jsx";
 import SurveyResultItem from "./SurveyResultItem.jsx";
+import InputAnswerList from "./InputAnswerList.jsx";
 
 const SurveyResult = () => {
   const dispatch = useDispatch();
@@ -70,7 +71,7 @@ const SurveyResult = () => {
     }),
   );
 
-  const totalRespondents = surveyDetail?.svTrgtCount ?? 0;
+  const totalRespondents = surveyDetail?.cntSbmtId ?? 0;
 
   return (
     <div className="result-page">
@@ -88,13 +89,18 @@ const SurveyResult = () => {
             totalRespondents={totalRespondents}
           />
         ))}
-        {textQuestions.map((question, idx) => (
-          <SurveyResultItem
-            key={`text-${idx}`}
-            question={question}
-            totalRespondents={totalRespondents}
-          />
-        ))}
+        {textQuestions.length > 0 && (
+          <div className="result-item">
+            {textQuestions.map((question, idx) => (
+              <div key={idx} className="text-question-group">
+                <p className="result-item-title">
+                  (입력형) {question.qstContent}
+                </p>
+                <InputAnswerList answers={question.answers ?? []} />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

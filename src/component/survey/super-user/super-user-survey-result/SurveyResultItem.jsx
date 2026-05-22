@@ -2,8 +2,8 @@ import BarChart from "./BarChart.jsx";
 import InputAnswerList from "./InputAnswerList.jsx";
 
 const envTypeMap = {
-  "0101": "척도형",
-  "0103": "선택형",
+  "050100": "척도형",
+  "050300": "선택형",
 };
 
 const SurveyResultItem = ({ question, totalRespondents }) => {
