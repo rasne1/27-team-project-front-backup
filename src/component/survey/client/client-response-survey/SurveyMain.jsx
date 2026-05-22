@@ -72,6 +72,12 @@ const SurveyMain = () => {
   const currentNumber = currentQuestionIndex + 1;
   const progressPercent = Math.round((currentNumber / totalCount) * 100);
 
+  const QUESTION_TYPE_ENV_ID = {
+    척도형: "050100",
+    입력형: "050200",
+    선택형: "050300",
+  };
+
   const onAnswerChangeHandler = (questionId, value) => {
     setAnswers((prev) => ({
       ...prev,
@@ -96,12 +102,6 @@ const SurveyMain = () => {
     }
 
     setCurrentQuestionIndex((prev) => prev + 1);
-  };
-
-  const QUESTION_TYPE_ENV_ID = {
-    척도형: "050100",
-    입력형: "050200",
-    선택형: "050300",
   };
 
   const onSubmitClickHandler = async () => {
