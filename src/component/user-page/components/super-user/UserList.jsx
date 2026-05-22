@@ -19,6 +19,7 @@ const defaultSearchKeyword = {
   startDate: "",
   endDate: today,
   usrEmail: "",
+  withdrawUserFilter: "EXCLUDE",
 };
 
 const UserList = () => {
@@ -270,6 +271,15 @@ const UserList = () => {
               onChange={onChangeSearchKeywordHandler}
               placeholder="이메일을 입력하세요."
             />
+            <span>탈퇴 사용자</span>
+            <select
+              name="withdrawUserFilter"
+              value={searchKeyword.withdrawUserFilter}
+              onChange={onChangeSearchKeywordHandler}>
+              <option value="EXCLUDE">탈퇴 사용자 제외</option>
+              <option value="INCLUDE">탈퇴 사용자 포함</option>
+              <option value="ONLY">탈퇴자만</option>
+            </select>
           </div>
           <div>
             <button type="submit">검색</button>
