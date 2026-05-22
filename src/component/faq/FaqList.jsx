@@ -40,8 +40,6 @@ export const FaqList = ({ keyword }) => {
               <span className={styles.faqQMark}>Q.</span>
 
               <span className={styles.faqQuestionText}>{faq.fqQuestion}</span>
-
-              <span className={styles.faqToggleIcon}>{isOpen ? "−" : "+"}</span>
             </div>
 
             {isOpen && (

@@ -31,7 +31,7 @@ export const fetchFindAllList = async () => {
 };
 
 export const fetchRegisterFaq = async (faqId) => {
-  fetchWrapper.post(
+  return await fetchWrapper.post(
     `http://192.168.211.23:8080/api/admin/faq/display/${faqId}`,
   );
 };
@@ -77,9 +77,13 @@ export const fetchAddFaq = async (envId, fqQuestion, fqAnswer) => {
 };
 
 export const fetchDeleteFaq = async (fqId) => {
-  await fetchWrapper.post(
-    `http://192.168.211.23:8080/api/admin/faq/delete/${fqId}`,
-  );
+  try {
+    await fetchWrapper.post(
+      `http://192.168.211.23:8080/api/admin/faq/delete/${fqId}`,
+    );
+  } catch (e) {
+    return { error: "삭제 실패" };
+  }
 };
 
 export const fetchCategoryList = async () => {
@@ -92,10 +96,31 @@ export const fetchCategoryList = async () => {
   }
 };
 
-export const fetchQuestionsList = async () => {
+export const fetchQuestionsList = async (searchOption = {}) => {
+  const search = new URLSearchParams();
+
+  if (searchOption.envId) {
+    search.append("envId", searchOption.envId);
+  }
+  if (searchOption.qnaState) {
+    search.append("qnaState", searchOption.qnaState);
+  }
+  if (searchOption.qnaName) {
+    search.append("qnaName", searchOption.qnaName);
+  }
+  if (searchOption.qnaTitle) {
+    search.append("qnaTitle", searchOption.qnaTitle);
+  }
+  if (searchOption.currentPage) {
+    search.append("currentPage", searchOption.currentPage);
+  }
+
+  if (searchOption.pageSize) {
+    search.append("pageSize", searchOption.pageSize);
+  }
   try {
     return await fetchWrapper.get(
-      `http://192.168.211.23:8080/api/question/admin/questions`,
+      `http://192.168.211.23:8080/api/question/admin/questions?${search.toString()}`,
     );
   } catch (e) {
     return { error: "서비스 중지" };
@@ -114,7 +139,7 @@ export const fetchAddCategory = async (category) => {
 };
 
 export const fetchDeleteCategory = async (envId) => {
-  return await fetchWrapper.delete(
+  return await fetchWrapper.post(
     `http://192.168.211.23:8080/api/admin/faq/delete/category/${envId}`,
   );
 };

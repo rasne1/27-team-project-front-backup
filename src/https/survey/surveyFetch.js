@@ -38,6 +38,7 @@ export const fetchSurveyDetail = async (surveyId) => {
   const response = await fetchWrapper.get(
     `http://localhost:8080/api/surveys/${surveyId}`,
   );
+
   return response;
 };
 
@@ -45,6 +46,7 @@ export const fetchParticipantList = async () => {
   const response = await fetchWrapper.get(
     "http://localhost:8080/api/participant",
   );
+
   return response?.result?.result ?? [];
 };
 
@@ -52,8 +54,10 @@ export const fetchSendSurveyEmail = async (svId, sendToAll) => {
   const response = await fetchWrapper.post(
     `http://localhost:8080/api/surveys/${svId}/send-email?sendToAll=${sendToAll}`,
   );
+
   return response;
 };
+
 export const fetchSurveyQuestions = async (svId) => {
   const response = await fetchWrapper.get(
     `http://localhost:8080/api/surveys/${svId}/detail`,

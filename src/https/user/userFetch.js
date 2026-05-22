@@ -35,6 +35,37 @@ export const userFetchInfo = async (usrPkId) => {
   }
 };
 
+export const userFetchMyInfo = async () => {
+  try {
+    const userInfo = await fetchWrapper.get(
+      "http://localhost:8080/api/user/my-page",
+    );
+
+    return { body: userInfo };
+  } catch (e) {
+    return {
+      errors: "내 정보를 불러오지 못했습니다.",
+      body: null,
+    };
+  }
+};
+
+export const userFetchUpdateMyInfo = async (myInfo) => {
+  try {
+    const userInfo = await fetchWrapper.patch(
+      "http://localhost:8080/api/user/my-page",
+      myInfo,
+    );
+
+    return { body: userInfo };
+  } catch (e) {
+    return {
+      errors: "회원 정보를 수정하지 못했습니다.",
+      body: null,
+    };
+  }
+};
+
 export const userFetchDelete = async (usrPkId, usrDelReason) => {
   try {
     const result = await fetchWrapper.patch(
