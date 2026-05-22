@@ -83,7 +83,6 @@ const UserMyPage = () => {
       <section>
         <div>
           {/* TODO: [74-1]아이디를 제외한 나머지 수정 가능 */}
-          {/* TODO: [74-3]수정할 때마다 인증 토큰 새로 발급 */}
           <span>아이디</span>
           <span>{usrId || "-"}</span>
 
@@ -137,7 +136,7 @@ const UserMyPage = () => {
               <th>설문명</th>
               <th>설문 기간(시작날짜-종료날짜)</th>
               {/* TODO: [78-1]설문 기간이 종료되지 않았으면 제출 철회 가능 */}
-              {/* TODO: [78-2]제출 철회한 설문은 재응답 부락 */}
+              {/* TODO: [78-2]제출 철회한 설문은 재응답 불가 */}
               <th>제출 철회</th>
             </tr>
           </thead>
@@ -180,24 +179,23 @@ const UserMyPage = () => {
           />
         </div>
       )}
-      {showPopup === "delete" && (
+      {showPopup === "withdraw" && (
         // TODO: 탈퇴 후 로그아웃
         <div>
           <div>
             <h2>사용자 계정 탈퇴</h2>
           </div>
           <div>
+            <div className="user-caution">
+              탈퇴는 되돌릴 수 없으며, 설문 참여 기록은 사라지지 않습니다. 탈퇴
+              후 동일한 이메일, 아이디로 가입해도 이전 설문 참여 기록은 조회되지
+              않습니다.
+            </div>
             <textarea
               maxLength={100}
               placeholder="삭제 사유를 입력하세요."
               disabled={isLoading}
             />
-            {isLoading && <div>로딩 중...</div>}
-
-            <div className="user-caution">
-              삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게
-              전송됩니다.
-            </div>
           </div>
           <div>
             <button type="button" disabled={isLoading}>
