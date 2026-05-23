@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  userFetchChangePassword,
   userFetchDelete,
   userFetchInfo,
 } from "../../../../https/user/userFetch";
@@ -10,6 +11,7 @@ const UserInfo = () => {
   const [showPopup, setShowPopup] = useState();
   const [userInfo, setUserInfo] = useState();
   const [deleteReason, setDeleteReason] = useState("");
+  const [passwordChangeReason, setPasswordChangeReason] = useState("");
   const [isLoading, setIsLoading] = useState();
 
   useEffect(() => {
@@ -30,8 +32,8 @@ const UserInfo = () => {
   // TODO: 슈퍼 관리자(RL-20260513-000001)는 일반 관리자(RL-20260513-000002) 계정을 지울 수 있지만 반대는 불가
 
   const passwordChangeHistory = userInfo.passwordChangeHistory || [];
-  const usrStatus = userInfo.usrStatus?.trim();
-  const isDeletedUser = usrStatus !== "030100";
+  const usrStatus = userInfo.usrStatus?.envId?.trim();
+  const isDeletedUser = usrStatus === "030200";
 
   const deleteButtonClickHandler = async () => {
     const reason = deleteReason.trim();
@@ -58,6 +60,37 @@ const UserInfo = () => {
       setUserInfo(userResult.body);
       setDeleteReason("");
       setShowPopup();
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const passwordChangeButtonClickHandler = async () => {
+    const reason = passwordChangeReason.trim();
+
+    if (isLoading) {
+      return;
+    }
+
+    if (!reason) {
+      alert("비밀번호 변경 사유를 입력하세요.");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const changeResult = await userFetchChangePassword(userPkId, reason);
+      if (changeResult.errors || changeResult.error) {
+        alert(changeResult.errors || changeResult.error);
+        return;
+      }
+
+      const userResult = await userFetchInfo(userPkId);
+      setUserInfo(userResult.body);
+      setPasswordChangeReason("");
+      setShowPopup();
+      alert("임시 비밀번호가 회원 이메일로 전송되었습니다.");
     } finally {
       setIsLoading(false);
     }
@@ -204,7 +237,14 @@ const UserInfo = () => {
             <h2>비밀번호 변경</h2>
           </div>
           <div>
-            <input type="text" placeholder="비밀번호 변경 사유를 입력하세요." />
+            <input
+              type="text"
+              value={passwordChangeReason}
+              maxLength={100}
+              onChange={(event) => setPasswordChangeReason(event.target.value)}
+              placeholder="비밀번호 변경 사유를 입력하세요."
+              disabled={isLoading}
+            />
             <div className="user-caution">
               변경된 비밀번호와 변경 사유가 회원에게 전송됩니다.
             </div>
@@ -213,7 +253,12 @@ const UserInfo = () => {
             <button type="button" onClick={closeButtonClickHandler}>
               취소
             </button>
-            <button type="button">변경</button>
+            <button
+              type="button"
+              onClick={passwordChangeButtonClickHandler}
+              disabled={isLoading}>
+              변경
+            </button>
           </div>
         </div>
       )}
