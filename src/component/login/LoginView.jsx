@@ -28,7 +28,7 @@ export const LoginView = () => {
     try {
       const currentIp = window.location.hostname;
       const data = await fetchWrapper.post(
-        `http://${currentIp}:8080/api/user/test/login`,
+        `http://${currentIp}:8080/api/user/login`,
         loginData,
       );
       sessionStorage.setItem("accessToken", data.token);

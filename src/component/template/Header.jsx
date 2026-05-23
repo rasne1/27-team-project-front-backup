@@ -27,9 +27,28 @@ export const Header = () => {
     dispatch(uiActions.changeAsideToggle());
   };
 
-  const onClickLoginHandler = (e) => {
+  const onClickAdminLoginHandler = async () => {
+    try {
+      const currentIp = window.location.hostname;
+      const response = await fetch(
+        `http://${currentIp}:8080/api/admin/checkIp`,
+      );
+      const result = await response.json();
+
+      if (result.isAllowed) {
+        dispatch(loginPageActions.openModal("ADMIN"));
+      } else {
+        dispatch(loginPageActions.openModal("ADMIN_IP_ACCESS_FAIL"));
+      }
+    } catch (error) {
+      alert("IP 검증을 할 수 없습니다.", error.message);
+      dispatch(loginPageActions.openModal("NOT_FOUND_USER"));
+    }
+  };
+
+  const onClickUserLoginHandler = (e) => {
     e.preventDefault();
-    dispatch(loginPageActions.openModal());
+    dispatch(loginPageActions.openModal("LOGIN"));
   };
 
   const rootItem = menuList.find(
@@ -60,7 +79,16 @@ export const Header = () => {
         <div className="user-info">
           {!token ? (
             <>
-              <span className="cursor-pointer" onClick={onClickLoginHandler}>
+              <span
+                className="cursor-pointer"
+                onClick={onClickAdminLoginHandler}
+              >
+                관리자 로그인
+              </span>
+              <span
+                className="cursor-pointer"
+                onClick={onClickUserLoginHandler}
+              >
                 로그인
               </span>
               <Link to="/sign-up">
