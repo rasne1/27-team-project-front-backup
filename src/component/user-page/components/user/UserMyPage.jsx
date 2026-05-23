@@ -145,7 +145,7 @@ const UserMyPage = () => {
             회사명 변경
           </button>
 
-          {/* TODO: [74-2, 75-2]이메일 수정은 이메일 인증(인증번호/링크) 필요{EmailChange.jsx} */}
+          {/* TODO: [74-2, 75-2]이메일 수정은 이메일 인증(인증번호) 필요{EmailChange.jsx} */}
           {/* TODO: [74-2, 75-1]이메일 수정하면 로그아웃 -> 로그인 때 이메일 인증 완료했는지 확인 */}
           <span>이메일</span>
           <span>{usrEmail || "-"}</span>
