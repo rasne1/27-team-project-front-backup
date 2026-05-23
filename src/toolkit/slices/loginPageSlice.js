@@ -6,7 +6,7 @@ export const loginPageSlice = createSlice({
     isOpen: false, // 디폴트는 닫힘
     view: null,
     // 일반 사용자 : LOGIN, FIND_ID, FIND_PW, SIGN_UP
-    // 관리자 : ADMIN_LOGIN, ADMIN_FIND_ID, ADMIN_FIND_PW
+    // 관리자 : ADMIN_LOGIN
     // 결과창 : NOT_FOUND_USER, FOUND_ID, FOUND_PWD
     tempData: null,
   },
