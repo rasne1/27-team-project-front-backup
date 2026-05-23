@@ -5,7 +5,7 @@ import styles from "../faq/css/Faq.module.css";
 
 import { faqThunks } from "../../toolkit/slices/faqSlice";
 
-export const FaqModal = ({ closeModal, parentEnvId }) => {
+export const FaqModal = ({ closeModal, envParentId }) => {
   const [envId, setEnvId] = useState("");
 
   const [envName, setEnvName] = useState("");
@@ -32,7 +32,7 @@ export const FaqModal = ({ closeModal, parentEnvId }) => {
 
       envName,
 
-      envParentId: parentEnvId,
+      envParentId: envParentId,
     };
 
     dispatcher(faqThunks.addCategory(newCategory));
@@ -45,7 +45,7 @@ export const FaqModal = ({ closeModal, parentEnvId }) => {
       <div className={styles.modalContainer}>
         <h3>분야 추가</h3>
 
-        <input value={parentEnvId} disabled />
+        <input value={envParentId} disabled />
 
         <input
           value={envId}

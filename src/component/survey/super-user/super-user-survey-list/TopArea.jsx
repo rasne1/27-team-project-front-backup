@@ -39,7 +39,8 @@ const TopArea = ({ onSearch }) => {
           <select
             name="svStatus"
             value={searchKeyword.svStatus}
-            onChange={onSearchChangeHandler}>
+            onChange={onSearchChangeHandler}
+          >
             <option value="">전체</option>
             <option value="1">작성중</option>
             <option value="2">진행중</option>
@@ -79,7 +80,8 @@ const TopArea = ({ onSearch }) => {
         <button
           type="button"
           className="register-button"
-          onClick={onCreateNewSurveyClickHandler}>
+          onClick={onCreateNewSurveyClickHandler}
+        >
           새 설문 등록
         </button>
         <button type="button" className="excel-button">

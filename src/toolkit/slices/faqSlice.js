@@ -23,6 +23,15 @@ export const faqSlice = createSlice({
     allFaqList: [],
     error: null,
     qnaList: [],
+    pagination: {
+      currentPage: 1,
+      pageSize: 10,
+      totalCount: 0,
+      totalPages: 0,
+      startRow: 0,
+      hasPrevPage: false,
+      hasNextPage: false,
+    },
   },
 
   reducers: {
@@ -31,6 +40,7 @@ export const faqSlice = createSlice({
     },
     refreshQna: (store, action) => {
       store.qnaList = action.payload;
+      store.pagination = action.payload;
     },
     refreshAdmin: (store, action) => {
       store.adminFaqList = action.payload;
@@ -113,16 +123,27 @@ export const faqThunks = {
     };
   },
 
-  questionsList() {
+  questionsList(searchOption, currentPage, pageSize) {
     return async (dispatcher) => {
-      const qnaList = await fetchQuestionsList();
+      const qnaList = await fetchQuestionsList({
+        ...searchOption,
+        currentPage,
+        pageSize,
+      });
+
+      console.log(qnaList);
+      if (qnaList.error) {
+        dispatcher(faqActions.error(qnaList.error));
+        return;
+      }
       dispatcher(faqActions.refreshQna(qnaList));
     };
   },
 
-  categoryList() {
+  categoryList(envParentId) {
     return async (dispatcher) => {
-      const categoryList = await fetchCategoryList();
+      const categoryList = await fetchCategoryList(envParentId);
+      console.log(categoryList);
       dispatcher(faqActions.viewCategoryList(categoryList));
     };
   },
@@ -132,19 +153,19 @@ export const faqThunks = {
       if (result.error) {
         dispatcher(faqActions.error(result.error));
       } else {
-        dispatcher(faqThunks.categoryList());
+        dispatcher(faqThunks.categoryList(category.envParentId));
       }
     };
   },
-  deleteCategory(envId) {
+  deleteCategory(envId, envParentId) {
     return async (dispatcher) => {
-      const result = await fetchDeleteCategory(envId);
+      const result = await fetchDeleteCategory(envId, envParentId);
 
       if (!result.success) {
-        alert(result.message);
+        alert("최소 한개의 분야는 있어야 합니다.");
         return;
       }
-      dispatcher(faqThunks.categoryList());
+      dispatcher(faqThunks.categoryList(envParentId));
     };
   },
 };

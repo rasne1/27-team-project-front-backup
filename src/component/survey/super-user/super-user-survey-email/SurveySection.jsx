@@ -3,9 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { surveyActions } from "../../../../toolkit/slices/surveySlice.js";
 
 const envTypeMap = {
-  "0101": "척도형",
-  "0102": "입력형",
-  "0103": "선택형",
+  "050100": "척도형",
+  "050200": "입력형",
+  "050300": "선택형",
 };
 
 const SurveySection = ({ surveyDetail, currentStatus }) => {
@@ -61,7 +61,7 @@ const SurveySection = ({ surveyDetail, currentStatus }) => {
                         {qstContent}
                       </p>
 
-                      {envId === "0101" && options.length > 0 && (
+                      {envId === "050100" && options.length > 0 && (
                         <div className="scale-result-row">
                           {options.map((opt, i) => (
                             <span key={i} className="scale-result-label">
@@ -71,11 +71,11 @@ const SurveySection = ({ surveyDetail, currentStatus }) => {
                         </div>
                       )}
 
-                      {envId === "0102" && (
+                      {envId === "050200" && (
                         <div className="input-result-box">사용자 자유 입력</div>
                       )}
 
-                      {envId === "0103" && options.length > 0 && (
+                      {envId === "050300" && options.length > 0 && (
                         <div className="options-result-col">
                           {options.map((opt, i) => (
                             <span key={i} className="option-result-item">

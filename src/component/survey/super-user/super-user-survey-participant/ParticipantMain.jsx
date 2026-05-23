@@ -23,9 +23,7 @@ const ParticipantMain = () => {
     dispatch(surveyThunks.getSurveyDetail(testId));
     dispatch(surveyThunks.getParticipantList());
   }, []);
-  useEffect(() => {
-    console.log("participants:", participants);
-  }, [participants]);
+  useEffect(() => {}, [participants]);
 
   const [{ search, appliedSearch, pageSize, currentPage, sort }, setListState] =
     useState({

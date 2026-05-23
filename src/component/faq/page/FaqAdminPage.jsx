@@ -21,7 +21,7 @@ const FaqAdminPage = () => {
 
   const [modalOpen, setModalOpen] = useState(false);
 
-  const [parentEnvId] = useState("0200");
+  const [envParentId] = useState("040000");
 
   const dispatcher = useDispatch();
 
@@ -42,7 +42,7 @@ const FaqAdminPage = () => {
 
         {modalOpen && (
           <FaqModal
-            parentEnvId={parentEnvId}
+            envParentId={envParentId}
             closeModal={() => setModalOpen(false)}
           />
         )}

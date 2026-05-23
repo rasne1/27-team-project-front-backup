@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { userThunks } from "../../../../toolkit/slices/userSlice";
 import { useNavigate } from "react-router-dom";
-import { userFetchDelete } from "../../../../https/user/userFetch";
+import {
+  userFetchDelete,
+  userFetchExcelDownload,
+} from "../../../../https/user/userFetch";
 
 const today = new Date().toISOString().slice(0, 10);
 const limitDateSet = new Date();
@@ -16,6 +19,7 @@ const defaultSearchKeyword = {
   startDate: "",
   endDate: today,
   usrEmail: "",
+  withdrawUserFilter: "EXCLUDE",
 };
 
 const UserList = () => {
@@ -31,35 +35,39 @@ const UserList = () => {
   const storeDispatcher = useDispatch();
   const [selectedUserPkIds, setSelectedUserPkIds] = useState([]);
   const [deleteReason, setDeleteReason] = useState("");
+  const [isLoading, setIsLoading] = useState();
   const activeUsers = users.filter(
-    (user) => user.usrStatus?.trim() === "ACTIVE",
+    (user) => user.usrStatus?.envId?.trim() === "030100",
   );
   const isAllChecked =
     activeUsers.length > 0 && selectedUserPkIds.length === activeUsers.length;
 
-  const onChangeAllCheckedHandler = (event) => {
-    if (event.target.checked) {
+  const onChangeAllCheckedHandler = (checked) => {
+    if (checked) {
       setSelectedUserPkIds(activeUsers.map((user) => user.usrPkId.trim()));
       return;
     }
     setSelectedUserPkIds([]);
   };
 
-  const onChangeUserCheckedHandler = (event, usrPkId) => {
+  const onChangeUserCheckedHandler = (usrPkId) => {
     const checkedUsrPkId = usrPkId.trim();
 
-    if (event.target.checked) {
-      setSelectedUserPkIds((prev) => [...prev, checkedUsrPkId]);
-      return;
-    }
-
     setSelectedUserPkIds((prev) =>
-      prev.filter((selectedUserPkIds) => selectedUserPkIds !== checkedUsrPkId),
+      prev.includes(checkedUsrPkId)
+        ? prev.filter((selectedUserPkId) => selectedUserPkId !== checkedUsrPkId)
+        : [...prev, checkedUsrPkId],
     );
   };
 
   useEffect(() => {
-    storeDispatcher(userThunks.refresh());
+    storeDispatcher(
+      userThunks.refresh({
+        ...defaultSearchKeyword,
+        currentPage: 1,
+        pageSize: pagination.pageSize,
+      }),
+    );
   }, [storeDispatcher]);
 
   const onChangeSearchKeywordHandler = (event) => {
@@ -114,6 +122,9 @@ const UserList = () => {
       : [];
 
   const closeButtonClickHandler = () => {
+    if (isLoading) {
+      return;
+    }
     setShowPopup();
   };
 
@@ -125,47 +136,64 @@ const UserList = () => {
     setShowPopup(func);
   };
 
+  const excelDownloadButtonClickHandler = async () => {
+    const downloadResult = await userFetchExcelDownload(appliedSearchKeyword);
+
+    if (downloadResult.errors) {
+      alert(downloadResult.errors);
+      return;
+    }
+    alert("엑셀 파일이 생성되었습니다.");
+  };
+
   const deleteButtonClickHandler = async () => {
     const reason = deleteReason.trim();
+
+    if (isLoading) {
+      return;
+    }
 
     if (!reason) {
       alert("탈퇴 사유를 입력하세요.");
       return;
     }
 
-    const deleteResults = await Promise.allSettled(
-      selectedUserPkIds.map((usrPkId) => userFetchDelete(usrPkId, reason)),
-    );
+    setIsLoading(true);
 
-    const hasError = deleteResults.some(
-      (result) =>
-        result.status === "rejected" ||
-        result.value === false ||
-        result.value?.result === false ||
-        result.value?.errors ||
-        result.value?.error,
-    );
+    try {
+      const deleteResults = await Promise.allSettled(
+        selectedUserPkIds.map((usrPkId) => userFetchDelete(usrPkId, reason)),
+      );
 
-    await storeDispatcher(
-      userThunks.refresh({
-        ...appliedSearchKeyword,
-        currentPage: pagination.currentPage,
-        pageSize: pagination.pageSize,
-      }),
-    );
+      const hasError = deleteResults.some(
+        (result) =>
+          result.status === "rejected" ||
+          result.value === false ||
+          result.value?.result === false ||
+          result.value?.errors ||
+          result.value?.error,
+      );
 
-    setSelectedUserPkIds([]);
-    setDeleteReason("");
-    setShowPopup();
+      await storeDispatcher(
+        userThunks.refresh({
+          ...appliedSearchKeyword,
+          currentPage: pagination.currentPage,
+          pageSize: pagination.pageSize,
+        }),
+      );
 
-    if (hasError) {
-      alert("일부 사용자 탈퇴 처리에 실패했습니다.");
-      return;
+      setSelectedUserPkIds([]);
+      setDeleteReason("");
+      setShowPopup();
+
+      if (hasError) {
+        alert("일부 사용자 탈퇴 처리에 실패했습니다.");
+      }
+    } finally {
+      setIsLoading(false);
     }
-
-    setDeleteReason("");
-    setShowPopup();
   };
+
   const maskName = (name) => {
     if (!name) {
       return "-";
@@ -243,6 +271,15 @@ const UserList = () => {
               onChange={onChangeSearchKeywordHandler}
               placeholder="이메일을 입력하세요."
             />
+            <span>탈퇴 사용자</span>
+            <select
+              name="withdrawUserFilter"
+              value={searchKeyword.withdrawUserFilter}
+              onChange={onChangeSearchKeywordHandler}>
+              <option value="EXCLUDE">탈퇴 사용자 제외</option>
+              <option value="INCLUDE">탈퇴 사용자 포함</option>
+              <option value="ONLY">탈퇴자만</option>
+            </select>
           </div>
           <div>
             <button type="submit">검색</button>
@@ -267,7 +304,15 @@ const UserList = () => {
               type="button"
               disabled={!pagination.hasPrevPage}
               onClick={() => {
-                onPageChangeHandler(pagination.currentPage - 1);
+                onPageChangeHandler(1);
+              }}>
+              처음
+            </button>
+            <button
+              type="button"
+              disabled={!pagination.hasPrevPage}
+              onClick={() => {
+                onPageChangeHandler(pagination.currentPage - 10);
               }}>
               이전
             </button>
@@ -287,20 +332,39 @@ const UserList = () => {
             <button
               type="button"
               disabled={!pagination.hasNextPage}
-              onClick={() => onPageChangeHandler(pagination.currentPage + 1)}>
+              onClick={() => {
+                onPageChangeHandler(pagination.currentPage + 10);
+              }}>
               다음
+            </button>
+            <button
+              type="button"
+              disabled={!pagination.hasNextPage}
+              onClick={() => {
+                onPageChangeHandler(pagination.totalPages);
+              }}>
+              맨 끝
             </button>
           </div>
 
           <table>
             <thead>
               <tr>
-                <th>
+                <th
+                  onClick={() => {
+                    if (activeUsers.length === 0) {
+                      return;
+                    }
+                    onChangeAllCheckedHandler(!isAllChecked);
+                  }}>
                   <input
                     type="checkbox"
                     checked={isAllChecked}
                     disabled={activeUsers.length === 0}
-                    onChange={onChangeAllCheckedHandler}
+                    onClick={(event) => event.stopPropagation()}
+                    onChange={(event) =>
+                      onChangeAllCheckedHandler(event.target.checked)
+                    }
                   />
                 </th>
                 <th>순번</th>
@@ -323,22 +387,34 @@ const UserList = () => {
               ) : (
                 users.map((user, index) => (
                   <tr
-                    key={user.usrPkId.trim()}
+                    key={user.usrPkId}
+                    className={
+                      user.usrStatus?.envId?.trim() === "030200"
+                        ? "INACTIVE"
+                        : ""
+                    }
                     onClick={navigate.bind(
                       this,
                       `/user/${user.usrPkId.trim()}`,
                     )}>
-                    <td onClick={(event) => event.stopPropagation()}>
+                    <td
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        if (user.usrStatus?.envId?.trim() !== "030100") {
+                          return;
+                        }
+                        onChangeUserCheckedHandler(user.usrPkId);
+                      }}>
                       <input
                         type="checkbox"
                         value={user.usrPkId}
                         checked={selectedUserPkIds.includes(
                           user.usrPkId.trim(),
                         )}
-                        onChange={(event) =>
-                          onChangeUserCheckedHandler(event, user.usrPkId)
+                        onChange={() =>
+                          onChangeUserCheckedHandler(user.usrPkId)
                         }
-                        disabled={user.usrStatus?.trim() !== "ACTIVE"}
+                        disabled={user.usrStatus?.envId?.trim() !== "030100"}
                       />
                     </td>
                     <td>{pagination.startRow + index + 1}</td>
@@ -351,7 +427,7 @@ const UserList = () => {
                     <td>등록자</td>
                     <td>{user.usrModifyId || "-"}</td>
                     {/* TODO: [28-2]css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
-                    <td>{user.usrStatus}</td>
+                    <td>{user.usrStatus?.envName || "-"}</td>
                   </tr>
                 ))
               )}
@@ -360,9 +436,9 @@ const UserList = () => {
         </div>
       </section>
       <section>
-        <button type="button">엑셀 다운로드</button>
-        {/* TODO: [30-1]검색 조건에 해당하는 모든 회원 정보 다운로드(필터에 데이터 없으면 전체, 있으면 그것만) */}
-        {/* TODO: [30-1]엑셀에 사용자 정보를 넣을 땐 마스킹(이름, 이메일) 삭제 */}
+        <button type="button" onClick={excelDownloadButtonClickHandler}>
+          엑셀 다운로드
+        </button>
         <button
           type="button"
           onClick={buttonClickHandler.bind(this, "password")}>
@@ -408,18 +484,26 @@ const UserList = () => {
               maxLength={100}
               onChange={(event) => setDeleteReason(event.target.value)}
               placeholder="삭제 사유를 입력하세요."
+              disabled={isLoading}
             />
-            {/* TODO: 삭제 사유 각자 ㅌ이메일로 전송 */}
+            {isLoading && <div>로딩 중...</div>}
+
             <div className="user-caution">
               삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게
               전송됩니다.
             </div>
           </div>
           <div>
-            <button type="button" onClick={closeButtonClickHandler}>
+            <button
+              type="button"
+              onClick={closeButtonClickHandler}
+              disabled={isLoading}>
               취소
             </button>
-            <button type="button" onClick={deleteButtonClickHandler}>
+            <button
+              type="button"
+              onClick={deleteButtonClickHandler}
+              disabled={isLoading}>
               탈퇴
             </button>
           </div>

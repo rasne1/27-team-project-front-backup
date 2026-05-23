@@ -10,6 +10,7 @@ const UserInfo = () => {
   const [showPopup, setShowPopup] = useState();
   const [userInfo, setUserInfo] = useState();
   const [deleteReason, setDeleteReason] = useState("");
+  const [isLoading, setIsLoading] = useState();
 
   useEffect(() => {
     const loadUserInfo = async () => {
@@ -30,28 +31,42 @@ const UserInfo = () => {
 
   const passwordChangeHistory = userInfo.passwordChangeHistory || [];
   const usrStatus = userInfo.usrStatus?.trim();
-  const isDeletedUser = usrStatus !== "ACTIVE";
+  const isDeletedUser = usrStatus !== "030100";
 
   const deleteButtonClickHandler = async () => {
     const reason = deleteReason.trim();
+
+    if (isLoading) {
+      return;
+    }
+
     if (!reason) {
       alert("삭제 사유를 입력하세요.");
       return;
     }
 
-    const deleteResult = await userFetchDelete(userPkId, reason);
-    if (deleteResult.errors) {
-      alert(deleteResult.errors);
-      return;
-    }
+    setIsLoading(true);
 
-    const userResult = await userFetchInfo(userPkId);
-    setUserInfo(userResult.body);
-    setDeleteReason("");
-    setShowPopup();
+    try {
+      const deleteResult = await userFetchDelete(userPkId, reason);
+      if (deleteResult.errors) {
+        alert(deleteResult.errors);
+        return;
+      }
+
+      const userResult = await userFetchInfo(userPkId);
+      setUserInfo(userResult.body);
+      setDeleteReason("");
+      setShowPopup();
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const closeButtonClickHandler = () => {
+    if (isLoading) {
+      return;
+    }
     setShowPopup();
   };
 
@@ -59,22 +74,44 @@ const UserInfo = () => {
     setShowPopup(func);
   };
 
+  const maskName = (name) => {
+    if (!name) {
+      return "-";
+    }
+    if (name.length === 2) {
+      return name[0] + "*";
+    } else if (name.length > 2) {
+      return name[0] + "*".repeat(name.length - 2) + name[name.length - 1];
+    }
+    return name;
+  };
+
+  const maskEmail = (email) => {
+    if (!email) {
+      return "-";
+    }
+    return email.replace(
+      /(...)(.*)(@.*)/,
+      "$1" + "*".repeat(email.split("@")[0].length - 2) + "$3",
+    );
+  };
+
   return (
     <>
       <section>
         <div>
           <span>회사 아이디</span>
-          <span>{userInfo.usrId}</span>
+          <span>{userInfo.usrId || "-"}</span>
 
           <span>회사명</span>
           <span>{userInfo.usrCompanyName}</span>
         </div>
         <div>
           <span>회원명</span>
-          <span>{userInfo.usrName}</span>
+          <span>{maskName(userInfo.usrName)}</span>
 
           <span>회원 이메일</span>
-          <span>{userInfo.usrEmail}</span>
+          <span>{maskEmail(userInfo.usrEmail)}</span>
         </div>
         <div>
           <span>최초 등록일</span>
@@ -192,18 +229,26 @@ const UserInfo = () => {
               maxLength={100}
               onChange={(event) => setDeleteReason(event.target.value)}
               placeholder="삭제 사유를 입력하세요."
+              disabled={isLoading}
             />
-            {/* TODO: 삭제 사유 이메일로 전송 */}
+            {isLoading && <div>로딩 중...</div>}
+
             <div className="user-caution">
               삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게
               전송됩니다.
             </div>
           </div>
           <div>
-            <button type="button" onClick={closeButtonClickHandler}>
+            <button
+              type="button"
+              onClick={closeButtonClickHandler}
+              disabled={isLoading}>
               취소
             </button>
-            <button type="button" onClick={deleteButtonClickHandler}>
+            <button
+              type="button"
+              onClick={deleteButtonClickHandler}
+              disabled={isLoading}>
               삭제
             </button>
           </div>

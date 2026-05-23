@@ -15,8 +15,8 @@ function AnswerMain() {
   const contentRef = useRef(null);
   const [ansFiles, setAnsFiles] = useState([]);
 
-  // 삭제 예정
   const detailData = useSelector((state) => state.question.questionDetail);
+  const answerList = detailData ? detailData.answerList : [];
 
   useEffect(() => {
     const questionId = qnaId;
@@ -57,7 +57,7 @@ function AnswerMain() {
       <div className="view-box">
         <h2 className="main-title">문의 답변 조회</h2>
         <AnswerDetail />
-        <AnswerBox />
+        <AnswerBox detailData={detailData} answerList={answerList} />
         {detailData && detailData?.qnaState === "N" ? (
           <form className="reply-box" onSubmit={handleSubmit}>
             <textarea

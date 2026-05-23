@@ -4,12 +4,22 @@ import { InquirySearch } from "../InquirySearch";
 import { InquiryTable } from "../InquiryTable";
 
 const InquiryAdminPage = () => {
-  const [keyword, setKeyword] = useState("");
+  const [envParentId] = useState("060000");
+  const [searchOption, setSearchOption] = useState({
+    envId: "",
+    qnaState: "",
+    qnaTitle: "",
+    qnaName: "",
+  });
   return (
     <div className="inquiry-admin-page">
-      <InquirySearch setKeyword={setKeyword} />
+      <InquirySearch
+        envParentId={envParentId}
+        searchOption={searchOption}
+        setSearchOption={setSearchOption}
+      />
 
-      <InquiryTable />
+      <InquiryTable searchOption={searchOption} />
     </div>
   );
 };
