@@ -9,6 +9,8 @@ import { loginPageActions } from "../../toolkit/slices/loginPageSlice";
 import { NotFoundUserView } from "./NotFoundUserView";
 import { FoundIdView } from "./FoundIdView";
 import { FoundPasswordView } from "./FoundPasswordView";
+import { AdminLoginView } from "./AdminLoginView";
+import { AdminIpAccessFailView } from "./AdminIpAccessFailView";
 
 export const LoginModal = () => {
   const { isOpen, view } = useSelector((state) => state.login);
@@ -21,6 +23,10 @@ export const LoginModal = () => {
 
   const renderContent = () => {
     switch (view) {
+      case "LOGIN":
+        return <LoginView />;
+      case "ADMIN":
+        return <AdminLoginView />;
       case "FIND_ID":
         return <FindIdView />;
       case "FIND_PW":
@@ -33,6 +39,8 @@ export const LoginModal = () => {
         return <FoundIdView />;
       case "FOUND_PWD":
         return <FoundPasswordView />;
+      case "ADMIN_IP_ACCESS_FAIL":
+        return <AdminIpAccessFailView />;
       default:
         return <LoginView />;
     }
