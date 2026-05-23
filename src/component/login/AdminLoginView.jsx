@@ -5,39 +5,12 @@ import { loginPageActions } from "../../toolkit/slices/loginPageSlice";
 import { useDispatch } from "react-redux";
 import { AuthLayout } from "./layout/AuthLayout";
 import { AuthInput } from "./layout/AuthInput";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 
 export const AdminLoginView = () => {
   const dispatch = useDispatch();
 
   const formAreaRef = useRef(null);
-
-  const [isIpValid, setIsIpValid] = useState(false);
-
-  useEffect(() => {
-    const checkAdminIp = async () => {
-      try {
-        const currentIp = window.location.hostname;
-
-        const response = await fetch(
-          `http://${currentIp}:8080/api/admin/checkIp`,
-        );
-
-        const result = await response.json();
-
-        if (result.isAllowed) {
-          setIsIpValid(true);
-        } else {
-          dispatch(loginPageActions.changeView("ADMIN_IP_ACCESS_FAIL"));
-        }
-      } catch (error) {
-        alert("IP 검증을 할 수 없습니다.", error.message);
-        dispatch(loginPageActions.changeView("NOT_FOUND_USER"));
-      }
-    };
-
-    checkAdminIp();
-  }, [dispatch]);
 
   const onClickSaveButton = async () => {
     const formData = new FormData(formAreaRef.current);
@@ -57,10 +30,6 @@ export const AdminLoginView = () => {
       console.error("로그인 실패:", error.message);
     }
   };
-
-  if (!isIpValid) {
-    return <></>;
-  }
 
   return (
     <AuthLayout title="관리자 로그인">
