@@ -13,7 +13,7 @@ import menuImg from "./image/menu.png";
 import cancelImg from "./image/cancle.png";
 import { useDispatch, useSelector } from "react-redux";
 import { uiActions } from "../../toolkit/slices/uiSlice.js";
-import { Link } from "react-router-dom";
+import { generatePath, Link } from "react-router-dom";
 import { loginPageActions } from "../../toolkit/slices/loginPageSlice.js";
 
 export const Header = () => {
@@ -66,15 +66,12 @@ export const Header = () => {
           <Link to="/">
             <img className="logo-img" src={logoImg} alt="logo 이미지" />
           </Link>
-          {/*{topMenu.map((menu) => (*/}
-          {/*  <Link key={menu.id} to={`/${generatePath(menu.name)}`}>*/}
-          {/*    <div>{menu.name}</div>*/}
-          {/*  </Link>*/}
-          {/*))}*/}
+          {topMenu.map((menu) => (
+            <Link key={menu.id} to={`/${generatePath(menu.name)}`}>
+              <div>{menu.name}</div>
+            </Link>
+          ))}
           {/* TODO Header 여기 아래에 메뉴 등록 */}
-          <Link to="">
-            <div>메뉴</div>
-          </Link>
         </div>
         <div className="user-info">
           {!token ? (
@@ -104,8 +101,8 @@ export const Header = () => {
                 <img className="user-img" src={userImg} alt="user 이미지" />
               </a>
               <div>
-                <div>ㅇㅇㅇ님</div>
-                <div>19:59</div>
+                <div>박재현 님</div>
+                <div>kt ds</div>
               </div>
               <a href="#">
                 <img
