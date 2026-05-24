@@ -1,6 +1,11 @@
-import { Input } from "../../template/Input.jsx";
+import {Input} from "../template/Input.jsx";
+import style from "../template/css/input.module.css";
+import sign from "./css/signUpForm.module.css";
+import {MessageInput} from "../template/MessageInput.jsx";
+import {FileInput} from "../template/input/FileInput.jsx";
+import {useNavigate} from "react-router-dom";
 
-export const SignUpForm = ({ styles, formProps }) => {
+export const SignUpForm = ({ formProps }) => {
   const {
     formRef,
     message,
@@ -9,29 +14,49 @@ export const SignUpForm = ({ styles, formProps }) => {
     onChangePasswordHandler,
     onChangeConfirmPasswordHandler,
     onClickRegistHandler,
+    onClickAuthenticateCodeHandler,
   } = formProps;
 
-  return (
-    <div className={styles.signFormSection}>
-      <h2 className={styles.title}>회원가입</h2>
+  const navigate = useNavigate();
 
-      <Input
+  const onClickMainHandler = () => {
+    navigate("/");
+  };
+
+  return (
+    <div className={sign.signFormSection}>
+      <MessageInput
         id="id"
         label="아이디"
         ref={(el) => (formRef.current.id = el)}
+        placeholder="아이디를 입력해주세요"
         onChange={onChangeIdHandler}
         message={message.id}
       />
-      <Input
+      <MessageInput
         id="email"
         label="이메일"
         type="email"
         ref={(el) => (formRef.current.email = el)}
         onChange={onChangeEmailHandler}
         message={message.email}
-      />
+      >
+        <button className={style.inputButton}>코드 요청</button>
+      </MessageInput>
+      <MessageInput
+        id="authentication-code"
+        label="인증번호"
+        message={message.authenticateCode}
+      >
+        <button
+          className={style.inputButton}
+          onClick={onClickAuthenticateCodeHandler}
+        >
+          인증
+        </button>
+      </MessageInput>
       <Input id="name" label="이름" ref={(el) => (formRef.current.name = el)} />
-      <Input
+      <MessageInput
         id="password"
         label="비밀번호"
         type="password"
@@ -39,7 +64,7 @@ export const SignUpForm = ({ styles, formProps }) => {
         onChange={onChangePasswordHandler}
         message={message.password}
       />
-      <Input
+      <MessageInput
         id="confirm-password"
         label="비밀번호 확인"
         type="password"
@@ -52,15 +77,18 @@ export const SignUpForm = ({ styles, formProps }) => {
         label="회사명"
         ref={(el) => (formRef.current.companyName = el)}
       />
-      <Input
+      <FileInput
         id="profile"
         label="프로필 사진"
-        type="file"
+        multiple
         ref={(el) => (formRef.current.profile = el)}
       />
 
-      <div className={styles.buttonRow}>
-        <button className={styles.signUpBtn} onClick={onClickRegistHandler}>
+      <div className={sign.buttonRow}>
+        <button onClick={onClickMainHandler}>메인으로</button>
+        <button className="cancel-btn">취소</button>
+        <button className="submit-btn">저장</button>
+        <button className="ok-btn" onClick={onClickRegistHandler}>
           회원가입
         </button>
       </div>
