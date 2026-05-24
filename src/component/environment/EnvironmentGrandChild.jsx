@@ -2,7 +2,7 @@ import React, { useState } from "react";
 
 import styles from "./css/Environment.module.css";
 
-// import { createEnvironment } from "../../https/environment/environmentFetch";
+import { createEnvironment } from "../../https/environment/environmentFetch";
 
 function ENVGrandChild({
   selectedChildName,
@@ -81,12 +81,12 @@ function ENVGrandChild({
       envOrder: order ? Number(order) : null,
     };
 
-    // const response = await createEnvironment(requestData);
+    const response = await createEnvironment(requestData);
 
-    // if (!response.result) {
-    //   alert("저장 실패");
-    //   return;
-    // }
+    if (!response.result) {
+      alert("저장 실패");
+      return;
+    }
 
     await addGrandChild();
 
@@ -144,11 +144,11 @@ function ENVGrandChild({
         </div>
 
         <div className={styles.formGroup}>
-          <label>물리명</label>
+          <label>논리명</label>
 
           <input
             type="text"
-            placeholder="물리명"
+            placeholder="논리명"
             value={logicName}
             onChange={(e) => setLogicName(e.target.value)}
           />
@@ -219,7 +219,7 @@ function ENVGrandChild({
 
                         <input
                           type="text"
-                          placeholder="물리명"
+                          placeholder="논리명"
                           value={editLogicName}
                           onChange={(e) => setEditLogicName(e.target.value)}
                         />
@@ -281,7 +281,7 @@ function ENVGrandChild({
                     <tr className={styles.detailRow}>
                       <td colSpan="3">
                         <div className={styles.detailBox}>
-                          <p>물리명 : {item.envLogicName ?? "-"}</p>
+                          <p>논리명 : {item.envLogicName ?? "-"}</p>
                           <p>등록자 : {item.usrCreateId}</p>
                           <p>등록일 : {item.envCreateDate}</p>
                           <p>수정자 : {item.usrModifyId ?? "-"}</p>

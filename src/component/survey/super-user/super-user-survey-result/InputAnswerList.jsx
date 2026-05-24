@@ -6,7 +6,7 @@ const InputAnswerList = ({ answers }) => {
           <li key={idx}>{answer}</li>
         ))}
       </ul>
-      {answers.length > 5 && <span className="scroll-hint">스크롤</span>}
+      {answers.length > 5 && <span className="scroll-hint"></span>}
     </div>
   );
 };

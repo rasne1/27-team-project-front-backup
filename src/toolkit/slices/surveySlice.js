@@ -126,8 +126,7 @@ export const surveyThunks = {
   getSurveyTextAnswer(svid) {
     return async (dispatcher) => {
       const response = await fetchSurveyTextAnswer(svid);
-      const surveyTextAnswer = response.result;
-      dispatcher(surveyActions.setSurveyTextAnswer(surveyTextAnswer));
+      dispatcher(surveyActions.setSurveyTextAnswer(response));
     };
   },
 

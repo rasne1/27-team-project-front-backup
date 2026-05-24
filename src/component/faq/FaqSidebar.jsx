@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import styles from "../faq/css/Faq.module.css";
@@ -11,16 +11,17 @@ export const FaqSidebar = ({
   isAdmin,
   openModal,
 }) => {
+  const [envParentId] = useState("040000");
   const dispatcher = useDispatch();
 
   const { categoryList } = useSelector((store) => store.faq);
 
   useEffect(() => {
-    dispatcher(faqThunks.categoryList());
+    dispatcher(faqThunks.categoryList(envParentId));
   }, []);
 
   const onDeleteCategory = () => {
-    dispatcher(faqThunks.deleteCategory(selectCategory));
+    dispatcher(faqThunks.deleteCategory(selectCategory, envParentId));
   };
 
   return (

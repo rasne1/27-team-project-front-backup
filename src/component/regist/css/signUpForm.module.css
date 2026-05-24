@@ -1,0 +1,11 @@
+.signFormSection {
+  flex: 4;
+  padding-left: 2.5rem;
+}
+
+.buttonRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.25rem;
+  gap: 10px;
+}
