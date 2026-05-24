@@ -84,6 +84,22 @@ export const userFetchWithdrawMyInfo = async (usrDelReason) => {
   }
 };
 
+export const userFetchUpdateMyPassword = async (passwordInfo) => {
+  try {
+    const result = await fetchWrapper.patch(
+      "http://localhost:8080/api/user/my-page/password",
+      passwordInfo,
+    );
+
+    return { body: result };
+  } catch (e) {
+    return {
+      errors: "비밀번호를 변경하지 못했습니다.",
+      body: false,
+    };
+  }
+};
+
 export const userFetchDelete = async (
   usrPkId,
   usrDelReason,
