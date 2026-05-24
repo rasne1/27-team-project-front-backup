@@ -20,6 +20,7 @@ const defaultSearchKeyword = {
   startDate: "",
   endDate: today,
   usrEmail: "",
+  adminAccountFilter: "EXCLUDE",
   withdrawUserFilter: "EXCLUDE",
 };
 
@@ -142,13 +143,24 @@ const UserList = () => {
   };
 
   const excelDownloadButtonClickHandler = async () => {
-    const downloadResult = await userFetchExcelDownload(appliedSearchKeyword);
-
-    if (downloadResult.errors) {
-      alert(downloadResult.errors);
+    if (isLoading) {
       return;
     }
-    alert("엑셀 파일이 생성되었습니다.");
+
+    setIsLoading(true);
+
+    try {
+      const downloadResult = await userFetchExcelDownload(appliedSearchKeyword);
+
+      if (downloadResult.errors) {
+        alert(downloadResult.errors);
+        return;
+      }
+
+      alert("엑셀 파일이 생성되었습니다.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const deleteButtonClickHandler = async () => {
@@ -311,6 +323,18 @@ const UserList = () => {
                 onChange={onChangeSearchKeywordHandler}
                 placeholder="회원명을 입력하세요."
               />
+            </label>
+            <label className={styles.filterField} htmlFor="adminAccountFilter">
+              <span>관리자 계정</span>
+              <select
+                id="adminAccountFilter"
+                name="adminAccountFilter"
+                value={searchKeyword.adminAccountFilter}
+                onChange={onChangeSearchKeywordHandler}>
+                <option value="EXCLUDE">관리자 계정 제외</option>
+                <option value="INCLUDE">관리자 계정 포함</option>
+                <option value="ONLY">관리자 계정만</option>
+              </select>
             </label>
             <div className={`${styles.filterField} ${styles.dateFilterField}`}>
               <span>등록 기간</span>
@@ -545,7 +569,8 @@ const UserList = () => {
         <button
           type="button"
           className={styles.outlineButton}
-          onClick={excelDownloadButtonClickHandler}>
+          onClick={excelDownloadButtonClickHandler}
+          disabled={isLoading}>
           엑셀 다운로드
         </button>
         <button
