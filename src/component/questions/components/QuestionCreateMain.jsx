@@ -46,7 +46,11 @@ function QuestionCreateMain() {
   };
 
   const removeFile = (index) => {
-    setFiles((prev) => prev.filter((_, i) => i !== index));
+    setFiles((prev) =>
+      prev.filter((file, i) => {
+        return i !== index;
+      }),
+    );
   };
 
   // 드래그 이벤트 핸들러
@@ -86,7 +90,6 @@ function QuestionCreateMain() {
         titleRef.current.value,
         contentRef.current.value,
         envIdRef.current.value,
-        "env이름",
         questionUserInfo.usrName,
         questionUserInfo.usrCompanyName,
         questionUserInfo.usrPkId,

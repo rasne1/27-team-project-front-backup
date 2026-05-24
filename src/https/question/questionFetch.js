@@ -5,7 +5,6 @@ export const fetchAddQuestion = async (
   title,
   content,
   envId,
-  envName,
   qnaName,
   qnaCompanyName,
   usrPkId,
@@ -16,7 +15,6 @@ export const fetchAddQuestion = async (
     formData.append("qnaTitle", title); // 문의 제목
     formData.append("qnaContent", content); //문의 내용
     formData.append("envId", envId); //문의 질문 분야
-    formData.append("envName", envName); //문의 질문 분야 이름
     formData.append("qnaName", qnaName); //문의자 이름
     formData.append("qnaCompany", qnaCompanyName); //문의자 회사명
     formData.append("usrPkId", usrPkId); //문의자 PK ID

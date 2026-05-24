@@ -33,16 +33,7 @@ export const questionSlice = createSlice({
 export const questionAction = questionSlice.actions;
 
 export const questionThunk = {
-  write(
-    title,
-    content,
-    envId,
-    envName,
-    qnaName,
-    qnaCompanyName,
-    usrPkId,
-    files,
-  ) {
+  write(title, content, envId, qnaName, qnaCompanyName, usrPkId, files) {
     return async (dispatcher) => {
       const questionAddData = await fetchAddQuestion(
         // TODO: jwt 기능 생길 시 사용
@@ -50,7 +41,6 @@ export const questionThunk = {
         title,
         content,
         envId,
-        envName,
         qnaName,
         qnaCompanyName,
         usrPkId,

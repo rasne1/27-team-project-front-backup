@@ -47,6 +47,8 @@ function AnswerMain() {
       contentRef.current.value = "";
       setAnsFiles([]);
       alert("답변이 등록되었습니다.");
+
+      answerDispatcher(questionThunk.detail(qnaId));
     }
   };
 
