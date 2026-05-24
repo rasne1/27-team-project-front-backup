@@ -4,10 +4,14 @@ import {
   userFetchDelete,
   userFetchInfo,
 } from "../../../../https/user/userFetch";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 
 const UserInfo = () => {
-  const { userPkId } = useParams();
+  const navigate = useNavigate();
+  const { userPkId, adminPkId } = useParams();
+  const accountPkId = adminPkId || userPkId;
+  const accountType = adminPkId ? "ADMIN" : "USER";
+  const isAdminAccount = accountType === "ADMIN";
   const [showPopup, setShowPopup] = useState();
   const [userInfo, setUserInfo] = useState();
   const [deleteReason, setDeleteReason] = useState("");
@@ -16,7 +20,7 @@ const UserInfo = () => {
 
   useEffect(() => {
     const loadUserInfo = async () => {
-      const userResult = await userFetchInfo(userPkId);
+      const userResult = await userFetchInfo(accountPkId, accountType);
       if (!userResult.errors) {
         setUserInfo(userResult.body);
       } else {
@@ -24,16 +28,32 @@ const UserInfo = () => {
       }
     };
     loadUserInfo();
-  }, [userPkId]);
+  }, [accountPkId, accountType]);
+
   if (!userInfo) {
     return <div>불러오는 중...</div>;
   }
 
-  // TODO: 슈퍼 관리자(RL-20260513-000001)는 일반 관리자(RL-20260513-000002) 계정을 지울 수 있지만 반대는 불가
+  const SUPER_ADMIN_ROLE = "020100";
+  const loginTokenPayload = JSON.parse(
+    atob(sessionStorage.getItem("accessToken").split(".")[1]),
+  );
+  const loginAdminRoles = loginTokenPayload.roles;
+  const loginUserId = loginTokenPayload.usrId;
 
   const passwordChangeHistory = userInfo.passwordChangeHistory || [];
   const usrStatus = userInfo.usrStatus?.envId?.trim();
   const isDeletedUser = usrStatus === "030200";
+  const targetUserIsSuperAdmin = userInfo.roles?.includes(SUPER_ADMIN_ROLE);
+  const loginUserIsSuperAdmin = loginAdminRoles.includes(SUPER_ADMIN_ROLE);
+
+  const canDeleteUser =
+    !isDeletedUser &&
+    (isAdminAccount
+      ? loginUserIsSuperAdmin &&
+        !targetUserIsSuperAdmin &&
+        userInfo.usrId !== loginUserId
+      : !targetUserIsSuperAdmin || loginUserIsSuperAdmin);
 
   const deleteButtonClickHandler = async () => {
     const reason = deleteReason.trim();
@@ -42,7 +62,7 @@ const UserInfo = () => {
       return;
     }
 
-    if (!reason) {
+    if (!isAdminAccount && !reason) {
       alert("삭제 사유를 입력하세요.");
       return;
     }
@@ -50,13 +70,23 @@ const UserInfo = () => {
     setIsLoading(true);
 
     try {
-      const deleteResult = await userFetchDelete(userPkId, reason);
-      if (deleteResult.errors) {
-        alert(deleteResult.errors);
+      const deleteResult = await userFetchDelete(
+        accountPkId,
+        reason,
+        accountType,
+      );
+      if (deleteResult.errors || deleteResult.error) {
+        alert(deleteResult.errors || deleteResult.error);
         return;
       }
 
-      const userResult = await userFetchInfo(userPkId);
+      if (isAdminAccount) {
+        alert("관리자 계정이 삭제되었습니다.");
+        navigate("/user-list");
+        return;
+      }
+
+      const userResult = await userFetchInfo(accountPkId, accountType);
       setUserInfo(userResult.body);
       setDeleteReason("");
       setShowPopup();
@@ -104,6 +134,22 @@ const UserInfo = () => {
   };
 
   const buttonClickHandler = (func) => {
+    if (func === "delete" && !canDeleteUser) {
+      alert("슈퍼 관리자 계정은 슈퍼 관리자만 삭제할 수 있습니다.");
+      return;
+    }
+    if (func === "delete" && isAdminAccount) {
+      const confirmed = window.confirm(
+        "정말 이 관리자 계정을 삭제하시겠습니까? 삭제된 관리자 계정은 복구할 수 없습니다.",
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      deleteButtonClickHandler();
+      return;
+    }
     setShowPopup(func);
   };
 
@@ -163,25 +209,27 @@ const UserInfo = () => {
           </div>
         )}
       </section>
-      <section>
-        <span>참여 설문조사 목록</span>
-        {/* TODO: [29-7] 해당 사용자의 참여 설문조사 목록 조회 */}
-        <table>
-          <thead>
-            <tr>
-              <th>순번</th>
-              <th>설문명</th>
-              <th>제출 상태</th>
-              <th>제출 날짜</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td colSpan={4}>참여한 설문조사가 없습니다.</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
+      {!isAdminAccount && (
+        <section>
+          <span>참여 설문조사 목록</span>
+          {/* TODO: [29-7] 해당 사용자의 참여 설문조사 목록 조회 */}
+          <table>
+            <thead>
+              <tr>
+                <th>순번</th>
+                <th>설문명</th>
+                <th>제출 상태</th>
+                <th>제출 날짜</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colSpan={4}>참여한 설문조사가 없습니다.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      )}
       <section>
         <span>비밀번호 변경 이력</span>
         <table>
@@ -222,7 +270,7 @@ const UserInfo = () => {
           <button
             type="button"
             onClick={buttonClickHandler.bind(this, "delete")}
-            disabled={isDeletedUser}>
+            disabled={!canDeleteUser}>
             삭제
           </button>
         </section>
@@ -261,7 +309,7 @@ const UserInfo = () => {
         </div>
       )}
 
-      {showPopup === "delete" && (
+      {showPopup === "delete" && !isAdminAccount && (
         <div>
           <div>
             <h2>사용자 계정 삭제</h2>
@@ -274,7 +322,6 @@ const UserInfo = () => {
               placeholder="삭제 사유를 입력하세요."
               disabled={isLoading}
             />
-            {isLoading && <div>로딩 중...</div>}
 
             <div className="user-caution">
               삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게

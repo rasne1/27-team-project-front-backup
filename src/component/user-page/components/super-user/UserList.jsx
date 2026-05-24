@@ -451,14 +451,21 @@ const UserList = () => {
                         ? "INACTIVE"
                         : ""
                     }
-                    onClick={navigate.bind(
-                      this,
-                      `/user/${user.usrPkId.trim()}`,
-                    )}>
+                    onClick={() => {
+                      const accountPath =
+                        user.accountType === "ADMIN"
+                          ? `/admin/${user.usrPkId.trim()}`
+                          : `/user/${user.usrPkId.trim()}`;
+
+                      navigate(accountPath);
+                    }}>
                     <td
                       onClick={(event) => {
                         event.stopPropagation();
-                        if (user.usrStatus?.envId?.trim() !== "030100") {
+                        if (
+                          user.accuontType === "ADMIN" ||
+                          user.usrStatus?.envId?.trim() !== "030100"
+                        ) {
                           return;
                         }
                         onChangeUserCheckedHandler(user.usrPkId);
@@ -473,7 +480,10 @@ const UserList = () => {
                         onChange={() =>
                           onChangeUserCheckedHandler(user.usrPkId)
                         }
-                        disabled={user.usrStatus?.envId?.trim() !== "030100"}
+                        disabled={
+                          user.accountType === "ADMIN" ||
+                          user.usrStatus?.envId?.trim() !== "030100"
+                        }
                       />
                     </td>
                     <td>{pagination.startRow + index + 1}</td>
@@ -557,7 +567,6 @@ const UserList = () => {
               placeholder="삭제 사유를 입력하세요."
               disabled={isLoading}
             />
-            {isLoading && <div>로딩 중...</div>}
 
             <div className="user-caution">
               삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게
