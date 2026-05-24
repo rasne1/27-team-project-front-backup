@@ -40,6 +40,7 @@ const UserInfo = () => {
   );
   const loginAdminRoles = loginTokenPayload.roles;
   const loginUserId = loginTokenPayload.usrId;
+  const targetIsLoginUser = userInfo.usrId === loginUserId;
 
   const passwordChangeHistory = userInfo.passwordChangeHistory || [];
   const usrStatus = userInfo.usrStatus?.envId?.trim();
@@ -102,7 +103,7 @@ const UserInfo = () => {
       return;
     }
 
-    if (!reason) {
+    if (!isAdminAccount && !reason) {
       alert("비밀번호 변경 사유를 입력하세요.");
       return;
     }
@@ -110,17 +111,21 @@ const UserInfo = () => {
     setIsLoading(true);
 
     try {
-      const changeResult = await userFetchChangePassword(userPkId, reason);
+      const changeResult = await userFetchChangePassword(
+        accountPkId,
+        reason,
+        accountType,
+      );
       if (changeResult.errors || changeResult.error) {
         alert(changeResult.errors || changeResult.error);
         return;
       }
 
-      const userResult = await userFetchInfo(userPkId);
+      const userResult = await userFetchInfo(accountPkId, accountType);
       setUserInfo(userResult.body);
       setPasswordChangeReason("");
       setShowPopup();
-      alert("임시 비밀번호가 회원 이메일로 전송되었습니다.");
+      alert("임시 비밀번호가 계정 이메일로 전송되었습니다.");
     } finally {
       setIsLoading(false);
     }
@@ -130,14 +135,20 @@ const UserInfo = () => {
     if (isLoading) {
       return;
     }
+
     setShowPopup();
   };
 
   const buttonClickHandler = (func) => {
+    if (isLoading) {
+      return;
+    }
+
     if (func === "delete" && !canDeleteUser) {
       alert("슈퍼 관리자 계정은 슈퍼 관리자만 삭제할 수 있습니다.");
       return;
     }
+
     if (func === "delete" && isAdminAccount) {
       const confirmed = window.confirm(
         "정말 이 관리자 계정을 삭제하시겠습니까? 삭제된 관리자 계정은 복구할 수 없습니다.",
@@ -148,8 +159,29 @@ const UserInfo = () => {
       }
 
       deleteButtonClickHandler();
+
       return;
     }
+
+    if (func === "password" && isAdminAccount && targetIsLoginUser) {
+      alert("본인 계정의 비밀번호는 초기화할 수 없습니다.");
+      return;
+    }
+
+    if (func === "password" && isAdminAccount) {
+      const confirmed = window.confirm(
+        "이 관리자 계정의 비밀번호를 초기화하시겠습니까? 임시 비밀번호가 이메일로 전송됩니다.",
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      passwordChangeButtonClickHandler();
+
+      return;
+    }
+
     setShowPopup(func);
   };
 
@@ -267,7 +299,8 @@ const UserInfo = () => {
         <section>
           <button
             type="button"
-            onClick={buttonClickHandler.bind(this, "password")}>
+            onClick={buttonClickHandler.bind(this, "password")}
+            disabled={isLoading || (isAdminAccount && targetIsLoginUser)}>
             비밀번호 변경
           </button>
           <button
@@ -279,10 +312,10 @@ const UserInfo = () => {
         </section>
       )}
 
-      {showPopup === "password" && (
+      {showPopup === "password" && !isAdminAccount && (
         // TODO: [29-5]관리자에게 비밀번호 변경을 당한 사용자는 직후 로그인 때 비밀번호 재설정 필수
-        // TODO: 관리자도 마찬가지.
-        // TODO: 로그아웃도 필요
+        // TODO: 어드민도 마찬가지.
+        // TODO: 로그아웃도 필요(본인 것일 때만)
         <div>
           <div>
             <h2>비밀번호 변경</h2>

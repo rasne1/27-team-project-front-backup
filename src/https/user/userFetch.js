@@ -109,12 +109,21 @@ export const userFetchDelete = async (
   }
 };
 
-export const userFetchChangePassword = async (usrPkId, pchReason) => {
+export const userFetchChangePassword = async (
+  usrPkId,
+  pchReason,
+  accountType = "USER",
+) => {
   try {
-    const result = await fetchWrapper.patch(
-      `http://localhost:8080/api/user/${usrPkId}/password`,
-      { pchReason },
-    );
+    const result =
+      accountType === "ADMIN"
+        ? await fetchWrapper.patch(
+            `http://localhost:8080/api/admin/${usrPkId}/password`,
+          )
+        : await fetchWrapper.patch(
+            `http://localhost:8080/api/user/${usrPkId}/password`,
+            { pchReason },
+          );
 
     return result;
   } catch (e) {
