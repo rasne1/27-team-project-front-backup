@@ -19,12 +19,14 @@ export const userFetch = async (searchKeyword) => {
   }
 };
 
-export const userFetchInfo = async (usrPkId) => {
+export const userFetchInfo = async (usrPkId, accountType = "USER") => {
   try {
-    const userList = await fetchWrapper.get(
-      `http://localhost:8080/api/user/${usrPkId}`,
-    );
-    // const fetchResult = await fetch("http://20.41.124.28/api/user/list");
+    const url =
+      accountType === "ADMIN"
+        ? `http://localhost:8080/api/admin/${usrPkId}`
+        : `http://localhost:8080/api/user/${usrPkId}`;
+
+    const userList = await fetchWrapper.get(url);
 
     return { body: userList };
   } catch (e) {
@@ -82,12 +84,21 @@ export const userFetchWithdrawMyInfo = async (usrDelReason) => {
   }
 };
 
-export const userFetchDelete = async (usrPkId, usrDelReason) => {
+export const userFetchDelete = async (
+  usrPkId,
+  usrDelReason,
+  accountType = "USER",
+) => {
   try {
-    const result = await fetchWrapper.patch(
-      `http://localhost:8080/api/user/${usrPkId}/delete`,
-      { usrDelReason },
-    );
+    const result =
+      accountType === "ADMIN"
+        ? await fetchWrapper.delete(
+            `http://localhost:8080/api/admin/${usrPkId}`,
+          )
+        : await fetchWrapper.patch(
+            `http://localhost:8080/api/user/${usrPkId}/delete`,
+            { usrDelReason },
+          );
 
     return result;
   } catch (e) {
