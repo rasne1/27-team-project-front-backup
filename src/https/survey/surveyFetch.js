@@ -12,7 +12,7 @@ export const surveyFetch = async (searchKeyword) => {
       }
     });
 
-    const queryString = new URLSearchParams(searchKeyword).toString();
+    const queryString = params.toString();
     const surveyList = await fetchWrapper.get(
       `http://localhost:8080/api/surveys?${queryString}`,
     );
@@ -38,6 +38,7 @@ export const fetchSurveyDetail = async (surveyId) => {
   const response = await fetchWrapper.get(
     `http://localhost:8080/api/surveys/${surveyId}`,
   );
+
   return response;
 };
 
@@ -54,6 +55,7 @@ export const fetchSendSurveyEmail = async (svId, sendToAll) => {
   );
   return response;
 };
+
 export const fetchSurveyQuestions = async (svId) => {
   const response = await fetchWrapper.get(
     `http://localhost:8080/api/surveys/${svId}/detail`,
