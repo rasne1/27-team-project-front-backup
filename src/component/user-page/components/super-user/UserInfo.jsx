@@ -248,14 +248,14 @@ const UserInfo = () => {
         <section className={styles.buttonArea}>
           <button
             type="button"
-            className={styles.primaryButton}
+            className="ok-btn"
             onClick={buttonClickHandler.bind(this, "password")}
             disabled={isLoading || (isAdminAccount && targetIsLoginUser)}>
             비밀번호 변경
           </button>
           <button
             type="button"
-            className={styles.dangerButton}
+            className="cancel-btn"
             onClick={buttonClickHandler.bind(this, "delete")}
             disabled={!canDeleteUser}>
             삭제
@@ -348,13 +348,13 @@ const UserInfo = () => {
             <div className={styles.buttonArea}>
               <button
                 type="button"
-                className={styles.outlineButton}
+                className="cancel-btn"
                 onClick={closeButtonClickHandler}>
                 취소
               </button>
               <button
                 type="button"
-                className={styles.primaryButton}
+                className="submit-btn"
                 onClick={passwordChangeButtonClickHandler}
                 disabled={isLoading}>
                 변경
@@ -387,14 +387,14 @@ const UserInfo = () => {
             <div className={styles.buttonArea}>
               <button
                 type="button"
-                className={styles.outlineButton}
+                className="cancel-btn"
                 onClick={closeButtonClickHandler}
                 disabled={isLoading}>
                 취소
               </button>
               <button
                 type="button"
-                className={styles.dangerButton}
+                className="cancel-btn"
                 onClick={deleteButtonClickHandler}
                 disabled={isLoading}>
                 삭제

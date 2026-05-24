@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { MessageInput } from "../../../template/MessageInput.jsx";
 import InfoChange from "./component/InfoChange";
 import {
   userFetchMyInfo,
@@ -7,7 +8,6 @@ import {
   userFetchWithdrawMyInfo,
 } from "../../../../https/user/userFetch";
 import { useNavigate } from "react-router-dom";
-import { REGEX } from "../../../../utils/regex";
 import styles from "../../css/userPage.module.css";
 const UserMyPage = () => {
   const navigate = useNavigate();
@@ -126,17 +126,6 @@ const UserMyPage = () => {
       return;
     }
 
-    const isValidPassword =
-      REGEX.size.test(newPassword) &&
-      REGEX.number.test(newPassword) &&
-      REGEX.specialChar.test(newPassword) &&
-      REGEX.upperLowerCase.test(newPassword);
-
-    if (!isValidPassword) {
-      alert("새 비밀번호는 8자리 이상, 숫자, 특수문자, 영문 대소문자를 포함해야 합니다.");
-      return;
-    }
-
     setIsPasswordChanging(true);
 
     try {
@@ -210,7 +199,7 @@ const UserMyPage = () => {
         <div className={styles.infoActions}>
           <button
             type="button"
-            className={styles.primaryButton}
+            className="ok-btn"
             onClick={() => {
               buttonClickHandler("name", usrName);
             }}>
@@ -218,7 +207,7 @@ const UserMyPage = () => {
           </button>
           <button
             type="button"
-            className={styles.primaryButton}
+            className="ok-btn"
             onClick={() => {
               buttonClickHandler("company", usrCompanyName);
             }}>
@@ -227,7 +216,7 @@ const UserMyPage = () => {
 
           {/* TODO: [74-2, 75-2]이메일 수정은 이메일 인증(인증번호) 필요{EmailChange.jsx} */}
           {/* TODO: [74-2, 75-1]이메일 수정하면 로그아웃 -> 로그인 때 이메일 인증 완료했는지 확인 */}
-          <button type="button" className={styles.primaryButton}>
+          <button type="button" className="ok-btn">
             이메일 변경
           </button>
         </div>
@@ -237,13 +226,13 @@ const UserMyPage = () => {
           {/* TODO: [73-3]비밀번호 변경하면 로그아웃 후 재로그인 */}
           <button
             type="button"
-            className={styles.primaryButton}
+            className="ok-btn"
             onClick={() => buttonClickHandler("password")}>
             비밀번호 변경
           </button>
           <button
             type="button"
-            className={styles.dangerButton}
+            className="cancel-btn"
             onClick={() => buttonClickHandler("withdraw")}>
             탈퇴
           </button>
@@ -331,14 +320,14 @@ const UserMyPage = () => {
             <div className={styles.buttonArea}>
               <button
                 type="button"
-                className={styles.outlineButton}
+                className="cancel-btn"
                 onClick={closeButtonClickHandler}
                 disabled={isDelete}>
                 취소
               </button>
               <button
                 type="button"
-                className={styles.dangerButton}
+                className="cancel-btn"
                 onClick={withdrawButtonClickHandler}
                 disabled={isDelete}>
                 탈퇴
@@ -354,44 +343,36 @@ const UserMyPage = () => {
               <h2>비밀번호 변경</h2>
             </div>
             <div className={styles.searchArea}>
-              <label className={styles.filterField} htmlFor="currentPassword">
-                <span>현재 비밀번호</span>
-                <input
-                  id="currentPassword"
-                  name="currentPassword"
-                  type="password"
-                  value={passwordInfo.currentPassword}
-                  onChange={passwordInputChangeHandler}
-                  placeholder="현재 비밀번호를 입력하세요."
-                  disabled={isPasswordChanging}
-                />
-              </label>
-              <label className={styles.filterField} htmlFor="newPassword">
-                <span>새 비밀번호</span>
-                <input
-                  id="newPassword"
-                  name="newPassword"
-                  type="password"
-                  value={passwordInfo.newPassword}
-                  onChange={passwordInputChangeHandler}
-                  placeholder="새 비밀번호를 입력하세요."
-                  disabled={isPasswordChanging}
-                />
-              </label>
-              <label
-                className={styles.filterField}
-                htmlFor="newPasswordConfirm">
-                <span>새 비밀번호 확인</span>
-                <input
-                  id="newPasswordConfirm"
-                  name="newPasswordConfirm"
-                  type="password"
-                  value={passwordInfo.newPasswordConfirm}
-                  onChange={passwordInputChangeHandler}
-                  placeholder="새 비밀번호를 다시 입력하세요."
-                  disabled={isPasswordChanging}
-                />
-              </label>
+              <MessageInput
+                id="currentPassword"
+                label="현재 비밀번호"
+                name="currentPassword"
+                type="password"
+                value={passwordInfo.currentPassword}
+                onChange={passwordInputChangeHandler}
+                placeholder="현재 비밀번호를 입력하세요."
+                disabled={isPasswordChanging}
+              />
+              <MessageInput
+                id="newPassword"
+                label="새 비밀번호"
+                name="newPassword"
+                type="password"
+                value={passwordInfo.newPassword}
+                onChange={passwordInputChangeHandler}
+                placeholder="새 비밀번호를 입력하세요."
+                disabled={isPasswordChanging}
+              />
+              <MessageInput
+                id="newPasswordConfirm"
+                label="새 비밀번호 확인"
+                name="newPasswordConfirm"
+                type="password"
+                value={passwordInfo.newPasswordConfirm}
+                onChange={passwordInputChangeHandler}
+                placeholder="새 비밀번호를 다시 입력하세요."
+                disabled={isPasswordChanging}
+              />
               <div className={styles.resultCount}>
                 비밀번호 변경 후 다시 로그인해야 합니다.
               </div>
@@ -399,14 +380,14 @@ const UserMyPage = () => {
             <div className={styles.buttonArea}>
               <button
                 type="button"
-                className={styles.outlineButton}
+                className="cancel-btn"
                 onClick={closeButtonClickHandler}
                 disabled={isPasswordChanging}>
                 취소
               </button>
               <button
                 type="button"
-                className={styles.primaryButton}
+                className="submit-btn"
                 onClick={passwordChangeButtonClickHandler}
                 disabled={isPasswordChanging}>
                 변경

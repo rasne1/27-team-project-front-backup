@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { REGEX } from "../../utils/regex.js";
 import {
   emailDuplicateFetch,
   idDuplicateFetch,
@@ -10,21 +9,11 @@ import {
 import { loginPageActions } from "../../toolkit/slices/loginPageSlice.js";
 
 const passwordValidator = (password) => {
-  const isSizeValid = REGEX.SIZE.test(password);
-  const isNumberValid = REGEX.NUMBER.test(password);
-  const isSpecialValid = REGEX.SPECIAL_CHAR.test(password);
-  const isUpperLowerValid = REGEX.UPPER_LOWER.test(password);
-
-  if (isSizeValid && isNumberValid && isSpecialValid && isUpperLowerValid) {
-    return { error: false, content: "사용 가능한 비밀번호입니다." };
+  if (!password) {
+    return null;
   }
 
-  return {
-    upperLowerCase: { error: !isUpperLowerValid, content: "영문 대소문자" },
-    number: { error: !isNumberValid, content: "숫자" },
-    special: { error: !isSpecialValid, content: "특수문자" },
-    size: { error: !isSizeValid, content: "8자리 이상" },
-  };
+  return { error: false, content: "사용 가능한 비밀번호입니다." };
 };
 
 export const useSignUpForm = (role) => {
@@ -61,14 +50,6 @@ export const useSignUpForm = (role) => {
     }
 
     idTimerRef.current = setTimeout(async () => {
-      if (!REGEX.ID.test(idValue)) {
-        setMessage((prev) => ({
-          ...prev,
-          id: { error: true, content: "영문, 숫자로만 구성된 5자리 이상" },
-        }));
-        return;
-      }
-
       const fetchResult = await idDuplicateFetch(idValue);
       if (fetchResult?.error === true && fetchResult?.content) {
         alert(fetchResult?.content);
@@ -98,14 +79,6 @@ export const useSignUpForm = (role) => {
     }
 
     emailTimerRef.current = setTimeout(async () => {
-      if (!REGEX.EMAIL.test(emailValue)) {
-        setMessage((prev) => ({
-          ...prev,
-          email: { error: true, content: "이메일 형식이 아닙니다." },
-        }));
-        return;
-      }
-
       const fetchResult = await emailDuplicateFetch(emailValue);
       if (fetchResult?.error === true && fetchResult?.content) {
         alert(fetchResult?.content);

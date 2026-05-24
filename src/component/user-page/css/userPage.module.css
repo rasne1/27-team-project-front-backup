@@ -95,10 +95,15 @@
   margin: 0;
 }
 
-.filterField > span {
+.filterField > span,
+.filterField label {
   font-size: 0.8125rem;
   font-weight: 600;
   color: #555;
+}
+
+.filterField > div {
+  margin-bottom: 0;
 }
 
 .filterField input,

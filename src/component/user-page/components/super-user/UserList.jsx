@@ -7,6 +7,7 @@ import {
   userFetchDelete,
   userFetchExcelDownload,
 } from "../../../../https/user/userFetch";
+import { Input } from "../../../template/Input.jsx";
 import styles from "../../css/userPage.module.css";
 const today = new Date().toISOString().slice(0, 10);
 const limitDateSet = new Date();
@@ -294,36 +295,36 @@ const UserList = () => {
             {pagination.totalCount}명의 회원이 검색되었습니다.
           </p>
           <div className={styles.filterGrid}>
-            <label className={styles.filterField} htmlFor="usrId">
-              <span>아이디</span>
-              <input
+            <div className={styles.filterField}>
+              <Input
                 id="usrId"
+                label="아이디"
                 name="usrId"
                 value={searchKeyword.usrId}
                 onChange={onChangeSearchKeywordHandler}
                 placeholder="아이디를 입력하세요."
               />
-            </label>
-            <label className={styles.filterField} htmlFor="usrCompanyName">
-              <span>회사명</span>
-              <input
+            </div>
+            <div className={styles.filterField}>
+              <Input
                 id="usrCompanyName"
+                label="회사명"
                 name="usrCompanyName"
                 value={searchKeyword.usrCompanyName}
                 onChange={onChangeSearchKeywordHandler}
                 placeholder="회사명을 입력하세요."
               />
-            </label>
-            <label className={styles.filterField} htmlFor="usrName">
-              <span>회원명</span>
-              <input
+            </div>
+            <div className={styles.filterField}>
+              <Input
                 id="usrName"
+                label="회원명"
                 name="usrName"
                 value={searchKeyword.usrName}
                 onChange={onChangeSearchKeywordHandler}
                 placeholder="회원명을 입력하세요."
               />
-            </label>
+            </div>
             <label className={styles.filterField} htmlFor="adminAccountFilter">
               <span>관리자 계정</span>
               <select
@@ -359,16 +360,16 @@ const UserList = () => {
                 />
               </div>
             </div>
-            <label className={styles.filterField} htmlFor="usrEmail">
-              <span>이메일</span>
-              <input
+            <div className={styles.filterField}>
+              <Input
                 id="usrEmail"
+                label="이메일"
                 name="usrEmail"
                 value={searchKeyword.usrEmail}
                 onChange={onChangeSearchKeywordHandler}
                 placeholder="이메일을 입력하세요."
               />
-            </label>
+            </div>
             <label className={styles.filterField} htmlFor="withdrawUserFilter">
               <span>탈퇴 사용자</span>
               <select
@@ -383,7 +384,7 @@ const UserList = () => {
             </label>
           </div>
           <div className={styles.filterActions}>
-            <button type="submit" className={styles.primaryButton}>
+            <button type="submit" className="ok-btn">
               검색
             </button>
           </div>
@@ -568,21 +569,21 @@ const UserList = () => {
       <section className={styles.buttonArea}>
         <button
           type="button"
-          className={styles.outlineButton}
+          className="submit-btn"
           onClick={excelDownloadButtonClickHandler}
           disabled={isLoading}>
           엑셀 다운로드
         </button>
         <button
           type="button"
-          className={styles.primaryButton}
+          className="ok-btn"
           onClick={buttonClickHandler.bind(this, "password")}>
           비밀번호 초기화
         </button>
         {/* TODO: [31-1]관리자에게 비밀번호 변경을 당한 사용자는 직후 로그인 때 비밀번호 재설정 필수 */}
         <button
           type="button"
-          className={styles.dangerButton}
+          className="cancel-btn"
           onClick={buttonClickHandler.bind(this, "delete")}>
           일괄 탈퇴
         </button>
@@ -611,14 +612,14 @@ const UserList = () => {
             <div className={styles.buttonArea}>
               <button
                 type="button"
-                className={styles.outlineButton}
+                className="cancel-btn"
                 onClick={closeButtonClickHandler}
                 disabled={isLoading}>
                 취소
               </button>
               <button
                 type="button"
-                className={styles.primaryButton}
+                className="submit-btn"
                 onClick={passwordChangeButtonClickHandler}
                 disabled={isLoading}>
                 변경
@@ -651,14 +652,14 @@ const UserList = () => {
             <div className={styles.buttonArea}>
               <button
                 type="button"
-                className={styles.outlineButton}
+                className="cancel-btn"
                 onClick={closeButtonClickHandler}
                 disabled={isLoading}>
                 취소
               </button>
               <button
                 type="button"
-                className={styles.dangerButton}
+                className="cancel-btn"
                 onClick={deleteButtonClickHandler}
                 disabled={isLoading}>
                 탈퇴
