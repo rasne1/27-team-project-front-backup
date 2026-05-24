@@ -29,7 +29,6 @@ export const SignUpForm = ({ formProps }) => {
         id="id"
         label="아이디"
         ref={(el) => (formRef.current.id = el)}
-        placeholder="아이디를 입력해주세요"
         onChange={onChangeIdHandler}
         message={message.id}
       />
@@ -86,8 +85,6 @@ export const SignUpForm = ({ formProps }) => {
 
       <div className={sign.buttonRow}>
         <button onClick={onClickMainHandler}>메인으로</button>
-        <button className="cancel-btn">취소</button>
-        <button className="submit-btn">저장</button>
         <button className="ok-btn" onClick={onClickRegistHandler}>
           회원가입
         </button>

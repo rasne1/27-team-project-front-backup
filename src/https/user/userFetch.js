@@ -1,11 +1,11 @@
+import { fetchWrapper } from "../../component/login/utils/fetchWrapper";
+
 export const userFetch = async (searchKeyword) => {
   try {
     const queryString = new URLSearchParams(searchKeyword).toString();
-    const fetchResult = await fetch(
+    const userList = await fetchWrapper.get(
       `http://localhost:8080/api/user/list?${queryString}`,
     );
-    // const fetchResult = await fetch("http://20.41.124.28/api/user/list");
-    const userList = await fetchResult.json();
 
     return { body: userList };
   } catch (e) {
@@ -21,13 +21,12 @@ export const userFetch = async (searchKeyword) => {
 
 export const userFetchInfo = async (usrPkId) => {
   try {
-    const fetchResult = await fetch(
+    const userList = await fetchWrapper.get(
       `http://localhost:8080/api/user/${usrPkId}`,
     );
     // const fetchResult = await fetch("http://20.41.124.28/api/user/list");
-    const user = await fetchResult.json();
 
-    return { body: user };
+    return { body: userList };
   } catch (e) {
     return {
       errors: "사용자 목록을 불러오지 못했습니다.",
@@ -36,24 +35,97 @@ export const userFetchInfo = async (usrPkId) => {
   }
 };
 
-export const userFetchDelete = async (usrPkId, usrDelReason) => {
+export const userFetchMyInfo = async () => {
   try {
-    const fetchResult = await fetch(
-      `http://localhost:8080/api/user/${usrPkId}/delete`,
-      {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ usrDelReason }),
-      },
+    const userInfo = await fetchWrapper.get(
+      "http://localhost:8080/api/user/my-page",
     );
 
-    const result = await fetchResult.json();
+    return { body: userInfo };
+  } catch (e) {
+    return {
+      errors: "내 정보를 불러오지 못했습니다.",
+      body: null,
+    };
+  }
+};
+
+export const userFetchUpdateMyInfo = async (myInfo) => {
+  try {
+    const userInfo = await fetchWrapper.patch(
+      "http://localhost:8080/api/user/my-page",
+      myInfo,
+    );
+
+    return { body: userInfo };
+  } catch (e) {
+    return {
+      errors: "회원 정보를 수정하지 못했습니다.",
+      body: null,
+    };
+  }
+};
+
+export const userFetchWithdrawMyInfo = async (usrDelReason) => {
+  try {
+    const result = await fetchWrapper.patch(
+      "http://localhost:8080/api/user/my-page/delete",
+      { usrDelReason },
+    );
+
+    return { body: result };
+  } catch (e) {
+    return {
+      errors: "회원 탈퇴에 실패했습니다.",
+      body: false,
+    };
+  }
+};
+
+export const userFetchDelete = async (usrPkId, usrDelReason) => {
+  try {
+    const result = await fetchWrapper.patch(
+      `http://localhost:8080/api/user/${usrPkId}/delete`,
+      { usrDelReason },
+    );
 
     return result;
   } catch (e) {
     return {
       result: false,
       error: "사용자 삭제에 실패했습니다.",
+    };
+  }
+};
+
+export const userFetchChangePassword = async (usrPkId, pchReason) => {
+  try {
+    const result = await fetchWrapper.patch(
+      `http://localhost:8080/api/user/${usrPkId}/password`,
+      { pchReason },
+    );
+
+    return result;
+  } catch (e) {
+    return {
+      result: false,
+      error: "비밀번호 변경에 실패했습니다.",
+    };
+  }
+};
+
+export const userFetchExcelDownload = async (searchKeyword) => {
+  try {
+    const queryString = new URLSearchParams(searchKeyword).toString();
+    await fetchWrapper.get(
+      `http://localhost:8080/api/user/excel/download?${queryString}`,
+    );
+
+    return { body: true };
+  } catch (e) {
+    return {
+      errors: "엑셀 파일을 생성하지 못했습니다.",
+      body: false,
     };
   }
 };

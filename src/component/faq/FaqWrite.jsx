@@ -1,54 +1,71 @@
 import { useEffect, useRef } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+
+import styles from "../faq/css/Faq.module.css";
+
 import { faqThunks } from "../../toolkit/slices/faqSlice";
 
 export const FaqWrite = ({
-  selectCategory,
   setEditFaq,
+  selectCategory,
   editFaq,
   isOpen,
   setIsOpen,
+  setSelectCategory,
 }) => {
   const questionRef = useRef();
 
   const answerRef = useRef();
 
+  const categoryRef = useRef();
+
   const dispatcher = useDispatch();
 
+  const { categoryList } = useSelector((store) => store.faq);
+
   useEffect(() => {
-    if (editFaq) {
+    if (isOpen && !editFaq && categoryRef.current) {
+      categoryRef.current.value = String(selectCategory);
+    }
+  }, [selectCategory, isOpen, editFaq]);
+
+  useEffect(() => {
+    if (isOpen && editFaq && categoryRef.current) {
+      console.log(editFaq);
       questionRef.current.value = editFaq.fqQuestion;
 
       answerRef.current.value = editFaq.fqAnswer;
-    }
-  }, [editFaq]);
 
-  const onSaveButtonClickHandler = () => {
+      categoryRef.current.value = String(editFaq.envId);
+    }
+  }, [editFaq, categoryList, isOpen]);
+
+  const onSaveButtonClickHandler = async () => {
     const question = questionRef.current.value;
 
     const answer = answerRef.current.value;
 
+    const envId = categoryRef.current.value;
+
     if (editFaq) {
-      dispatcher(
-        faqThunks.updateFaq(editFaq.fqId, selectCategory, question, answer),
+      await dispatcher(
+        faqThunks.updateFaq(editFaq.fqId, envId, question, answer),
       );
-
-      setEditFaq(null);
-
-      questionRef.current.value = "";
-
-      answerRef.current.value = "";
 
       setIsOpen(false);
     } else {
-      dispatcher(faqThunks.addFaq(selectCategory, question, answer));
-
-      questionRef.current.value = "";
-
-      answerRef.current.value = "";
+      await dispatcher(faqThunks.addFaq(envId, question, answer));
     }
 
+    questionRef.current.value = "";
+
+    answerRef.current.value = "";
+
     setEditFaq(null);
+
+    setSelectCategory(envId);
+
+    setIsOpen(false);
   };
 
   const onCloseButtonClickHandler = () => {
@@ -62,28 +79,38 @@ export const FaqWrite = ({
   };
 
   return (
-    <div className="faq-write">
-      <div className="faq-write-button-box">
-        <button className="faq-write-button" onClick={() => setIsOpen(true)}>
+    <div className={styles.faqWrite}>
+      <div className={styles.faqWriteButtonBox}>
+        <button
+          className={styles.faqWriteButton}
+          onClick={() => setIsOpen(true)}
+        >
           작성
         </button>
       </div>
 
       {isOpen && (
-        <div className="faq-write-form">
-          <div className="faq-write-header">
+        <div className={styles.faqWriteForm}>
+          <div className={styles.faqWriteHeader}>
             <h3>{editFaq ? "FAQ 수정" : "FAQ 작성"}</h3>
 
             <button onClick={onCloseButtonClickHandler}>X</button>
           </div>
 
-          <div className="faq-write-body">
+          <div className={styles.faqWriteBody}>
+            <select ref={categoryRef}>
+              {categoryList.map((category) => (
+                <option key={category.envId} value={category.envId}>
+                  {category.envName}
+                </option>
+              ))}
+            </select>
             <input type="text" placeholder="질문 입력" ref={questionRef} />
 
             <textarea placeholder="답변 입력" ref={answerRef}></textarea>
 
             <button
-              className="faq-submit-button"
+              className={styles.faqSubmitButton}
               onClick={onSaveButtonClickHandler}
             >
               등록

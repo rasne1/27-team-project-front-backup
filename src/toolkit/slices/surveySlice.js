@@ -1,17 +1,34 @@
 import { createSlice } from "@reduxjs/toolkit";
 import {
   fetchParticipantList,
+  fetchSendSurveyEmail,
   fetchSurveyDetail,
-  // fetchSaveSurvey,
-  // fetchUpdateSurvey,
+  fetchSurveyQuestions,
+  surveyFetch,
+  fetchSurveyStat,
+  fetchSurveyTextAnswer,
 } from "../../https/survey/surveyFetch";
 
 export const surveySlice = createSlice({
   name: "surveySlice",
   initialState: {
+    surveys: [],
     surveyList: [],
+    pagination: {
+      currentPage: 1,
+      pageSize: 10,
+      startRow: 0,
+      startPage: 1,
+      endPage: 1,
+      hasPrevPage: false,
+      hasNextPage: false,
+    },
     selectedSurveyId: null,
     participants: [],
+    surveyDetail: null,
+    surveyQuestions: [],
+    surveyStat: [],
+    surveyTextAnswer: [],
   },
   reducers: {
     addSurvey: (state, action) => {
@@ -29,6 +46,21 @@ export const surveySlice = createSlice({
     setSurveyDetail: (state, action) => {
       state.surveyDetail = action.payload;
     },
+    setSurveys: (state, action) => {
+      state.surveys = action.payload;
+    },
+    setPagination: (state, action) => {
+      state.pagination = action.payload;
+    },
+    setSurveyQuestions: (state, action) => {
+      state.surveyQuestions = action.payload;
+    },
+    setSurveyStat: (state, action) => {
+      state.surveyStat = action.payload;
+    },
+    setSurveyTextAnswer: (state, action) => {
+      state.surveyTextAnswer = action.payload;
+    },
     // setSelectedSurveyId: (state, action) => {
     //   state.selectedSurveyId = action.payload;
     // },
@@ -41,8 +73,7 @@ export const surveyThunks = {
   getParticipantList() {
     return async (dispatcher) => {
       const participantList = await fetchParticipantList();
-
-      dispatcher(surveyActions.setParticipants(participantList.body));
+      dispatcher(surveyActions.setParticipants(participantList));
 
       if (participantList.errors) {
         alert(participantList.errors);
@@ -57,6 +88,45 @@ export const surveyThunks = {
       if (response.errors) {
         alert(response.errors);
       }
+    };
+  },
+  sendSurveyEmail(svId, sendToAll = true) {
+    return async (dispatcher) => {
+      const result = await fetchSendSurveyEmail(svId, sendToAll);
+      if (result.errors) {
+        alert(result.errors);
+      }
+      console.log("이메일 발송 완료:", result);
+    };
+  },
+  refresh(searchKeyword) {
+    return async (dispatcher) => {
+      const response = await surveyFetch(searchKeyword);
+
+      dispatcher(surveyActions.setSurveys(response.body.surveys));
+      dispatcher(surveyActions.setPagination(response.body.pagination));
+
+      if (response.errors) {
+        alert(response.errors);
+      }
+    };
+  },
+  getSurveyQuestions(svId) {
+    return async (dispatcher) => {
+      const questions = await fetchSurveyQuestions(svId);
+      dispatcher(surveyActions.setSurveyQuestions(questions));
+    };
+  },
+  getSurveyStat(svId) {
+    return async (dispatcher) => {
+      const result = await fetchSurveyStat(svId);
+      dispatcher(surveyActions.setSurveyStat(result));
+    };
+  },
+  getSurveyTextAnswer(svid) {
+    return async (dispatcher) => {
+      const response = await fetchSurveyTextAnswer(svid);
+      dispatcher(surveyActions.setSurveyTextAnswer(response));
     };
   },
 

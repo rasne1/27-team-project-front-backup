@@ -1,16 +1,19 @@
 import { useEffect, useState } from "react";
-import "../../faq/css/faq.css";
+import styles from "../../faq/css/Faq.module.css";
+
 import { FaqSearch } from "../FaqSearch";
 import { FaqSidebar } from "../FaqSidebar";
 import { FaqWrite } from "../FaqWrite";
 import { FaqAdminList } from "../FaqAdminList";
-import { FaqRegisterList } from "../FaqRegisterList";
 import { FaqModal } from "../FaqModal";
+
 import { useDispatch } from "react-redux";
 import { faqThunks } from "../../../toolkit/slices/faqSlice";
 
 const FaqAdminPage = () => {
-  const [selectCategory, setSelectCategory] = useState(1);
+  const [selectCategory, setSelectCategory] = useState("0201");
+
+  const [keyword, setKeyword] = useState("");
 
   const [editFaq, setEditFaq] = useState(null);
 
@@ -18,7 +21,7 @@ const FaqAdminPage = () => {
 
   const [modalOpen, setModalOpen] = useState(false);
 
-  const [parentEnvId] = useState("0200");
+  const [envParentId] = useState("040000");
 
   const dispatcher = useDispatch();
 
@@ -26,60 +29,47 @@ const FaqAdminPage = () => {
     dispatcher(faqThunks.refresh(selectCategory));
   }, [selectCategory]);
 
-  const [categoryList, setCategoryList] = useState([
-    { id: 1, name: "로그인 관련" },
-    { id: 2, name: "설문 관련" },
-    { id: 3, name: "교육 관련" },
-  ]);
-
-  const addCategory = (newCategory) => {
-    setCategoryList((prev) => [...prev, newCategory]);
-  };
-
   return (
-    <div className="faq-admin-page">
+    <div className={styles.faqAdminPage}>
       {/* 왼쪽 */}
-      <div className="faq-admin-left">
+      <div className={styles.faqAdminLeft}>
         <FaqSidebar
           selectCategory={selectCategory}
           setSelectCategory={setSelectCategory}
           isAdmin={true}
-          categoryList={categoryList}
           openModal={() => setModalOpen(true)}
         />
 
         {modalOpen && (
           <FaqModal
-            parentEnvId={parentEnvId}
-            addCategory={addCategory}
-            categoryList={categoryList}
+            envParentId={envParentId}
             closeModal={() => setModalOpen(false)}
           />
         )}
       </div>
 
-      <div className="faq-admin-right">
-        <FaqSearch />
+      <div className={styles.faqAdminRight}>
+        <FaqSearch setKeyword={setKeyword} />
+
         <FaqWrite
           selectCategory={selectCategory}
+          setSelectCategory={setSelectCategory}
           editFaq={editFaq}
           setEditFaq={setEditFaq}
           isOpen={isOpen}
           setIsOpen={setIsOpen}
         />
-        <div className="faq-admin-list">
+
+        <div className={styles.faqAdminList}>
           <div>FAQ 목록들</div>
+
           <FaqAdminList
+            keyword={keyword}
             selectCategory={selectCategory}
             setEditFaq={setEditFaq}
             setIsOpen={setIsOpen}
           />
         </div>
-        {/*<div className="faq-admin-register">
-          <div>등록된 FAQ 목록</div>
-
-          <FaqRegisterList selectCategory={selectCategory} />
-        </div>오른쪽 */}
       </div>
     </div>
   );

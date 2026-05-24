@@ -1,13 +1,11 @@
-import { Fragment, useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { Fragment } from "react";
+import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { surveyThunks } from "../../../../toolkit/slices/surveySlice";
 
 const TableArea = () => {
   const navigate = useNavigate();
-  const surveys = useSelector((store) => store.survey.surveys);
+  const surveys = useSelector((store) => store.survey.surveys) ?? [];
   const pagination = useSelector((store) => store.survey.pagination);
-  const storeDispatcher = useDispatch();
 
   const showStatus = (status) => {
     if (status === "1") {
@@ -20,10 +18,6 @@ const TableArea = () => {
       return "완료";
     }
   };
-
-  useEffect(() => {
-    storeDispatcher(surveyThunks.refresh());
-  }, [storeDispatcher]);
 
   return (
     <div className="table-area">

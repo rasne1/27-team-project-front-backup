@@ -1,0 +1,412 @@
+body {
+  background-color: #f5f6f8;
+
+  overflow-y: scroll;
+}
+
+.faqUserPage,
+.faqAdminPage {
+  display: flex;
+
+  gap: 24px;
+
+  width: 100%;
+
+  max-width: 1400px;
+
+  margin: 0 auto;
+
+  padding: 32px 24px;
+
+  min-height: calc(100vh - 80px);
+
+  box-sizing: border-box;
+}
+
+/* 사이드바 */
+
+.faqSidebar,
+.faqAdminLeft {
+  flex: 0 0 260px;
+
+  background-color: white;
+
+  border: 1px solid #d6d6d6;
+
+  border-radius: 14px;
+
+  padding: 20px;
+
+  box-sizing: border-box;
+}
+
+.faqCategoryBox {
+  display: flex;
+
+  flex-direction: column;
+}
+
+.faqCategory {
+  padding: 16px 14px;
+
+  border-bottom: 1px solid #ececec;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.faqCategory:hover {
+  background-color: #f5f7ff;
+}
+
+.faqCategory.active {
+  background-color: #eef1ff;
+
+  color: #5b6ee1;
+
+  font-weight: 700;
+}
+
+.faqMain,
+.faqAdminRight {
+  flex: 1;
+
+  background-color: white;
+
+  border: 1px solid #dcdcdc;
+
+  border-radius: 14px;
+
+  padding: 24px;
+
+  box-sizing: border-box;
+}
+
+.faqItem,
+.faqUserItem {
+  border: 1px solid #dddddd;
+
+  border-radius: 14px;
+
+  background-color: white;
+
+  margin-bottom: 20px;
+
+  overflow: hidden;
+
+  transition: 0.2s;
+}
+
+.faqItem:hover,
+.faqUserItem:hover {
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* 관리자용 버튼 */
+
+.faqItemTop {
+  display: flex;
+
+  justify-content: flex-end;
+
+  gap: 10px;
+
+  padding: 20px 20px 0;
+}
+
+/* 버튼 공통 */
+
+.faqActionButton {
+  min-width: 80px;
+
+  padding: 10px 14px;
+
+  border: none;
+
+  border-radius: 10px;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+
+  color: white;
+}
+
+.faqActionButton:hover {
+  transform: translateY(-1px);
+
+  opacity: 0.92;
+}
+
+/* 버튼 */
+
+.registerButton {
+  background-color: #5b6ee1;
+}
+
+.unregisterButton {
+  background-color: #98a2b3;
+}
+
+.editButton {
+  background-color: #22a06b;
+}
+
+.deleteButton {
+  background-color: #e5484d;
+}
+
+/* 질문답변 faq */
+
+.faqQuestionBox {
+  margin: 20px;
+
+  padding: 18px;
+
+  border-radius: 12px;
+
+  background-color: #f5f7ff;
+}
+
+.faqAnswerBox {
+  margin: 0 20px 20px;
+
+  padding: 18px;
+
+  border-radius: 12px;
+
+  border: 1px solid #ececec;
+}
+
+.faqQuestionTitle,
+.faqAnswerTitle {
+  font-size: 13px;
+
+  font-weight: 700;
+
+  margin-bottom: 10px;
+}
+
+.faqQuestionTitle {
+  color: #5b6ee1;
+}
+
+.faqAnswerTitle {
+  color: #666;
+}
+
+.faqQuestionText {
+  font-size: 16px;
+
+  font-weight: 600;
+
+  line-height: 1.5;
+}
+
+.faqAnswerText {
+  line-height: 1.7;
+
+  color: #333;
+
+  white-space: pre-wrap;
+}
+
+/* 사용자 faq */
+
+.faqUserList {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 16px;
+}
+
+.faqQuestionText {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.faqUserQuestion {
+  display: flex;
+
+  align-items: center;
+
+  flex: 1;
+
+  text-align: center;
+
+  padding: 20px;
+
+  cursor: pointer;
+
+  font-size: 16px;
+
+  font-weight: 600;
+
+  transition: 0.2s;
+}
+
+.faqUserQuestion:hover {
+  background-color: #f7f8fc;
+}
+
+.faqUserQuestion.open {
+  background-color: #eef1ff;
+}
+
+.faqQMark {
+  color: #5b6ee1;
+
+  font-weight: 700;
+
+  margin-right: 12px;
+}
+
+.faqToggleIcon {
+  font-size: 22px;
+
+  color: #777;
+}
+
+.faqUserAnswer {
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 12px;
+
+  padding: 20px;
+
+  border-top: 1px solid #ececec;
+
+  background-color: #fafafa;
+}
+
+.faqAMark {
+  color: #22a06b;
+
+  font-weight: 700;
+
+  min-width: 24px;
+}
+
+/* 작성용 */
+
+.faqWrite {
+  margin-top: 24px;
+}
+
+.faqWriteButton {
+  padding: 10px 18px;
+
+  border: none;
+
+  border-radius: 10px;
+
+  background-color: #5b6ee1;
+
+  color: white;
+
+  cursor: pointer;
+
+  font-weight: 600;
+}
+
+.faqWriteForm {
+  margin-top: 20px;
+
+  padding: 24px;
+
+  border: 1px solid #d6d6d6;
+
+  border-radius: 14px;
+
+  background-color: #fafafa;
+}
+
+.faqWriteHeader {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  margin-bottom: 20px;
+}
+
+.faqWriteBody {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 14px;
+}
+
+.faqWriteBody input,
+.faqWriteBody textarea {
+  padding: 14px;
+
+  border: 1px solid #d6d6d6;
+
+  border-radius: 10px;
+
+  box-sizing: border-box;
+}
+
+.faqWriteBody textarea {
+  min-height: 140px;
+
+  resize: vertical;
+}
+
+.faqSubmitButton {
+  padding: 14px;
+
+  border: none;
+
+  border-radius: 10px;
+
+  background-color: #5b6ee1;
+
+  color: white;
+
+  cursor: pointer;
+
+  font-weight: 600;
+}
+
+.modalOverlay {
+  position: fixed;
+
+  top: 0;
+  left: 0;
+
+  width: 100vw;
+  height: 100vh;
+
+  background-color: rgba(0, 0, 0, 0.4);
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  z-index: 999;
+}
+
+.modalContainer {
+  width: 420px;
+
+  background-color: white;
+
+  border-radius: 14px;
+
+  padding: 24px;
+}
