@@ -5,6 +5,7 @@ import {
   userFetchInfo,
 } from "../../../../https/user/userFetch";
 import { useParams, useNavigate } from "react-router-dom";
+import styles from "../../css/userPage.module.css";
 
 const UserInfo = () => {
   const navigate = useNavigate();
@@ -31,7 +32,7 @@ const UserInfo = () => {
   }, [accountPkId, accountType]);
 
   if (!userInfo) {
-    return <div>불러오는 중...</div>;
+    return <div className={styles.wrapper}>불러오는 중...</div>;
   }
 
   const SUPER_ADMIN_ROLE = "020100";
@@ -208,181 +209,201 @@ const UserInfo = () => {
   };
 
   return (
-    <>
-      <section>
-        <div>
-          <span>회사 아이디</span>
-          <span>{userInfo.usrId || "-"}</span>
+    <div className={styles.wrapper}>
+      <section className={styles.infoPanel}>
+        <div className={styles.infoGrid}>
+          <span className={styles.infoLabel}>회사 아이디</span>
+          <span className={styles.infoValue}>{userInfo.usrId || "-"}</span>
 
-          <span>회사명</span>
-          <span>{userInfo.usrCompanyName}</span>
-        </div>
-        <div>
-          <span>회원명</span>
-          <span>{maskName(userInfo.usrName)}</span>
+          <span className={styles.infoLabel}>회사명</span>
+          <span className={styles.infoValue}>{userInfo.usrCompanyName}</span>
 
-          <span>회원 이메일</span>
-          <span>{maskEmail(userInfo.usrEmail)}</span>
-        </div>
-        <div>
-          <span>최초 등록일</span>
-          <span>{userInfo.usrRegistDate}</span>
+          <span className={styles.infoLabel}>회원명</span>
+          <span className={styles.infoValue}>{maskName(userInfo.usrName)}</span>
 
-          <span>마지막 수정일</span>
-          <span>{userInfo.usrModifyDate || "-"}</span>
+          <span className={styles.infoLabel}>회원 이메일</span>
+          <span className={styles.infoValue}>
+            {maskEmail(userInfo.usrEmail)}
+          </span>
+
+          <span className={styles.infoLabel}>최초 등록일</span>
+          <span className={styles.infoValue}>{userInfo.usrRegistDate}</span>
+
+          <span className={styles.infoLabel}>마지막 수정일</span>
+          <span className={styles.infoValue}>
+            {userInfo.usrModifyDate || "-"}
+          </span>
         </div>
         {isDeletedUser && (
-          <div>
-            <span>삭제일</span>
-            <span>{userInfo.usrDelDate}</span>
+          <div className={styles.infoGrid}>
+            <span className={styles.infoLabel}>삭제일</span>
+            <span className={styles.infoValue}>{userInfo.usrDelDate}</span>
 
-            <span>삭제 사유</span>
-            <span>{userInfo.usrDelReason}</span>
+            <span className={styles.infoLabel}>삭제 사유</span>
+            <span className={styles.infoValue}>{userInfo.usrDelReason}</span>
           </div>
         )}
       </section>
-      {!isAdminAccount && (
-        <>
-          <section>
-            <span>참여 설문조사 목록</span>
-            {/* TODO: [29-7] 해당 사용자의 참여 설문조사 목록 조회 */}
-            <table>
-              <thead>
-                <tr>
-                  <th>순번</th>
-                  <th>설문명</th>
-                  <th>제출 상태</th>
-                  <th>제출 날짜</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td colSpan={4}>참여한 설문조사가 없습니다.</td>
-                </tr>
-              </tbody>
-            </table>
-          </section>
-
-          <section>
-            <span>비밀번호 변경 이력</span>
-            <table>
-              <thead>
-                <tr>
-                  <th>순번</th>
-                  <th>변경일</th>
-                  <th>변경자</th>
-                  <th>변경 사유</th>
-                </tr>
-              </thead>
-              <tbody>
-                {passwordChangeHistory?.length === 0 ? (
-                  <tr>
-                    <td colSpan={4}>변경 내역이 없습니다.</td>
-                  </tr>
-                ) : (
-                  passwordChangeHistory.map((history, index) => (
-                    <tr key={history.pchId}>
-                      <td>{index + 1}</td>
-                      <td>{history.pchDate}</td>
-                      {/* <td>{history.pchEditor}</td> */}
-                      <td>{history.pchEditor}</td>
-                      <td>{history.pchReason}</td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </section>
-        </>
-      )}
       {!isDeletedUser && (
-        <section>
+        <section className={styles.buttonArea}>
           <button
             type="button"
+            className={styles.primaryButton}
             onClick={buttonClickHandler.bind(this, "password")}
             disabled={isLoading || (isAdminAccount && targetIsLoginUser)}>
             비밀번호 변경
           </button>
           <button
             type="button"
+            className={styles.dangerButton}
             onClick={buttonClickHandler.bind(this, "delete")}
             disabled={!canDeleteUser}>
             삭제
           </button>
         </section>
       )}
+      {!isAdminAccount && (
+        <>
+          <section className={styles.tableSection}>
+            <span className={styles.resultCount}>참여 설문조사 목록</span>
+            {/* TODO: [29-7] 해당 사용자의 참여 설문조사 목록 조회 */}
+            <div className={styles.tableArea}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>순번</th>
+                    <th>설문명</th>
+                    <th>제출 상태</th>
+                    <th>제출 날짜</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colSpan={4}>참여한 설문조사가 없습니다.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className={styles.tableSection}>
+            <span className={styles.resultCount}>비밀번호 변경 이력</span>
+            <div className={styles.tableArea}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>순번</th>
+                    <th>변경일</th>
+                    <th>변경자</th>
+                    <th>변경 사유</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {passwordChangeHistory?.length === 0 ? (
+                    <tr>
+                      <td colSpan={4}>변경 내역이 없습니다.</td>
+                    </tr>
+                  ) : (
+                    passwordChangeHistory.map((history, index) => (
+                      <tr key={history.pchId}>
+                        <td>{index + 1}</td>
+                        <td>{history.pchDate}</td>
+                        {/* <td>{history.pchEditor}</td> */}
+                        <td>{history.pchEditor}</td>
+                        <td>{history.pchReason}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </>
+      )}
 
       {showPopup === "password" && !isAdminAccount && (
         // TODO: [29-5]관리자에게 비밀번호 변경을 당한 사용자는 직후 로그인 때 비밀번호 재설정 필수
         // TODO: 어드민도 마찬가지.
         // TODO: 로그아웃도 필요(본인 것일 때만)
-        <div>
-          <div>
-            <h2>비밀번호 변경</h2>
-          </div>
-          <div>
-            <input
-              type="text"
-              value={passwordChangeReason}
-              maxLength={100}
-              onChange={(event) => setPasswordChangeReason(event.target.value)}
-              placeholder="비밀번호 변경 사유를 입력하세요."
-              disabled={isLoading}
-            />
-            <div className="user-caution">
-              변경된 비밀번호와 변경 사유가 회원에게 전송됩니다.
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalBox}>
+            <div>
+              <h2>비밀번호 변경</h2>
             </div>
-          </div>
-          <div>
-            <button type="button" onClick={closeButtonClickHandler}>
-              취소
-            </button>
-            <button
-              type="button"
-              onClick={passwordChangeButtonClickHandler}
-              disabled={isLoading}>
-              변경
-            </button>
+            <div className={styles.searchArea}>
+              <textarea
+                id="passwordChangeReason"
+                value={passwordChangeReason}
+                maxLength={100}
+                onChange={(event) =>
+                  setPasswordChangeReason(event.target.value)
+                }
+                placeholder="비밀번호 변경 사유를 입력하세요."
+                disabled={isLoading}
+              />
+              <div className={styles.resultCount}>
+                변경된 비밀번호와 변경 사유가 회원에게 전송됩니다.
+              </div>
+            </div>
+            <div className={styles.buttonArea}>
+              <button
+                type="button"
+                className={styles.outlineButton}
+                onClick={closeButtonClickHandler}>
+                취소
+              </button>
+              <button
+                type="button"
+                className={styles.primaryButton}
+                onClick={passwordChangeButtonClickHandler}
+                disabled={isLoading}>
+                변경
+              </button>
+            </div>
           </div>
         </div>
       )}
 
       {showPopup === "delete" && !isAdminAccount && (
-        <div>
-          <div>
-            <h2>사용자 계정 삭제</h2>
-          </div>
-          <div>
-            <textarea
-              value={deleteReason}
-              maxLength={100}
-              onChange={(event) => setDeleteReason(event.target.value)}
-              placeholder="삭제 사유를 입력하세요."
-              disabled={isLoading}
-            />
-
-            <div className="user-caution">
-              삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게
-              전송됩니다.
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalBox}>
+            <div>
+              <h2>사용자 계정 삭제</h2>
             </div>
-          </div>
-          <div>
-            <button
-              type="button"
-              onClick={closeButtonClickHandler}
-              disabled={isLoading}>
-              취소
-            </button>
-            <button
-              type="button"
-              onClick={deleteButtonClickHandler}
-              disabled={isLoading}>
-              삭제
-            </button>
+            <div className={styles.searchArea}>
+              <textarea
+                value={deleteReason}
+                maxLength={100}
+                onChange={(event) => setDeleteReason(event.target.value)}
+                placeholder="삭제 사유를 입력하세요."
+                disabled={isLoading}
+              />
+
+              <div className={styles.resultCount}>
+                삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게
+                전송됩니다.
+              </div>
+            </div>
+            <div className={styles.buttonArea}>
+              <button
+                type="button"
+                className={styles.outlineButton}
+                onClick={closeButtonClickHandler}
+                disabled={isLoading}>
+                취소
+              </button>
+              <button
+                type="button"
+                className={styles.dangerButton}
+                onClick={deleteButtonClickHandler}
+                disabled={isLoading}>
+                삭제
+              </button>
+            </div>
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 };
 

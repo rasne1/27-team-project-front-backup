@@ -6,6 +6,7 @@ import {
   userFetchWithdrawMyInfo,
 } from "../../../../https/user/userFetch";
 import { useNavigate } from "react-router-dom";
+import styles from "../../css/userPage.module.css";
 const UserMyPage = () => {
   const navigate = useNavigate();
   const [showPopup, setShowPopup] = useState();
@@ -40,7 +41,7 @@ const UserMyPage = () => {
   }, []);
 
   if (isLoading) {
-    return <div>불러오는 중...</div>;
+    return <div className={styles.wrapper}>불러오는 중...</div>;
   }
 
   const buttonClickHandler = (func) => {
@@ -117,28 +118,34 @@ const UserMyPage = () => {
   // TODO: [72-3]5회 이상 틀리면 로그아웃 및 로그인 제한 30분
 
   return (
-    <>
-      <section>
-        <div>
-          {/* TODO: [74-1]아이디를 제외한 나머지 수정 가능 */}
-          <span>아이디</span>
-          <span>{usrId || "-"}</span>
+    <div className={styles.wrapper}>
+      <section className={styles.infoPanel}>
+        {/* TODO: [74-1]아이디를 제외한 나머지 수정 가능 */}
+        <div className={styles.infoGrid}>
+          <span className={styles.infoLabel}>아이디</span>
+          <span className={styles.infoValue}>{usrId || "-"}</span>
 
-          <span>회원명</span>
-          <span>{usrName || "-"}</span>
+          <span className={styles.infoLabel}>회원명</span>
+          <span className={styles.infoValue}>{usrName || "-"}</span>
+
+          <span className={styles.infoLabel}>회사명</span>
+          <span className={styles.infoValue}>{usrCompanyName || "-"}</span>
+
+          <span className={styles.infoLabel}>이메일</span>
+          <span className={styles.infoValue}>{usrEmail || "-"}</span>
+        </div>
+        <div className={styles.infoActions}>
           <button
             type="button"
+            className={styles.primaryButton}
             onClick={() => {
               buttonClickHandler("name", usrName);
             }}>
             회원명 변경
           </button>
-        </div>
-        <div>
-          <span>회사명</span>
-          <span>{usrCompanyName || "-"}</span>
           <button
             type="button"
+            className={styles.primaryButton}
             onClick={() => {
               buttonClickHandler("company", usrCompanyName);
             }}>
@@ -147,109 +154,124 @@ const UserMyPage = () => {
 
           {/* TODO: [74-2, 75-2]이메일 수정은 이메일 인증(인증번호) 필요{EmailChange.jsx} */}
           {/* TODO: [74-2, 75-1]이메일 수정하면 로그아웃 -> 로그인 때 이메일 인증 완료했는지 확인 */}
-          <span>이메일</span>
-          <span>{usrEmail || "-"}</span>
-          <button type="button">이메일 변경</button>
+          <button type="button" className={styles.primaryButton}>
+            이메일 변경
+          </button>
         </div>
       </section>
-      <section>
-        <div>
+      <section className={styles.buttonArea}>
+        <div className={styles.buttonArea}>
           {/* TODO: [73-3]비밀번호 변경하면 로그아웃 후 재로그인 */}
-          <button type="button">비밀번호 변경</button>
-          <button type="button" onClick={() => buttonClickHandler("withdraw")}>
+          <button type="button" className={styles.primaryButton}>
+            비밀번호 변경
+          </button>
+          <button
+            type="button"
+            className={styles.dangerButton}
+            onClick={() => buttonClickHandler("withdraw")}>
             탈퇴
           </button>
         </div>
       </section>
-      <section>
-        <table>
-          {/* TODO: [77-1]사용자 본인이 참여한 설문 조회 */}
-          <thead>
-            <tr>
-              <th>순번</th>
-              {/* TODO: [77-2]설문명 누르면 설문 내용과 응답 내용 조회 */}
-              <th>설문명</th>
-              <th>설문 기간(시작날짜-종료날짜)</th>
-              {/* TODO: [78-1]설문 기간이 종료되지 않았으면 제출 철회 가능 */}
-              {/* TODO: [78-2]제출 철회한 설문은 재응답 불가 */}
-              <th>제출 철회</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-          </tbody>
-        </table>
+      <section className={styles.tableSection}>
+        <div className={styles.tableArea}>
+          <table>
+            {/* TODO: [77-1]사용자 본인이 참여한 설문 조회 */}
+            <thead>
+              <tr>
+                <th>순번</th>
+                {/* TODO: [77-2]설문명 누르면 설문 내용과 응답 내용 조회 */}
+                <th>설문명</th>
+                <th>설문 기간(시작날짜-종료날짜)</th>
+                {/* TODO: [78-1]설문 기간이 종료되지 않았으면 제출 철회 가능 */}
+                {/* TODO: [78-2]제출 철회한 설문은 재응답 불가 */}
+                <th>제출 철회</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         {/* 참여 설문 테이블 */}
         {/* 참여 설문 조회 */}
         {/* 참여 설문 취소 */}
       </section>
       {showPopup === "name" && (
-        <div>
-          <InfoChange
-            titile="회원명 변경"
-            label="회원명"
-            currentValue={usrName}
-            value={changeValue}
-            onChange={(event) => setChangeValue(event.target.value)}
-            onClose={closeButtonClickHandler}
-            onChangeButtonClick={changeButtonClickHandler}
-          />
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalBox}>
+            <InfoChange
+              title="회원명 변경"
+              label="회원명"
+              currentValue={usrName}
+              value={changeValue}
+              onChange={(event) => setChangeValue(event.target.value)}
+              onClose={closeButtonClickHandler}
+              onChangeButtonClick={changeButtonClickHandler}
+            />
+          </div>
         </div>
       )}
       {showPopup === "company" && (
-        <div>
-          <InfoChange
-            titile="회사명 변경"
-            label="회사명"
-            currentValue={usrCompanyName}
-            value={changeValue}
-            onChange={(event) => setChangeValue(event.target.value)}
-            onClose={closeButtonClickHandler}
-            onChangeButtonClick={changeButtonClickHandler}
-          />
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalBox}>
+            <InfoChange
+              title="회사명 변경"
+              label="회사명"
+              currentValue={usrCompanyName}
+              value={changeValue}
+              onChange={(event) => setChangeValue(event.target.value)}
+              onClose={closeButtonClickHandler}
+              onChangeButtonClick={changeButtonClickHandler}
+            />
+          </div>
         </div>
       )}
       {showPopup === "withdraw" && (
-        <div>
-          <div>
-            <h2>사용자 계정 탈퇴</h2>
-          </div>
-          <div>
-            <div className="user-caution">
-              탈퇴는 되돌릴 수 없으며, 설문 참여 기록은 사라지지 않습니다. 탈퇴
-              후 동일한 이메일, 아이디로 가입해도 이전 설문 참여 기록은 조회되지
-              않습니다.
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalBox}>
+            <div>
+              <h2>사용자 계정 탈퇴</h2>
             </div>
-            <textarea
-              value={deleteReason}
-              maxLength={100}
-              onChange={(event) => setDeleteReason(event.target.value)}
-              placeholder="삭제 사유를 입력하세요."
-              disabled={isDelete}
-            />
-          </div>
-          <div>
-            <button
-              type="button"
-              onClick={closeButtonClickHandler}
-              disabled={isDelete}>
-              취소
-            </button>
-            <button
-              type="button"
-              onClick={withdrawButtonClickHandler}
-              disabled={isDelete}>
-              탈퇴
-            </button>
+            <div className={styles.searchArea}>
+              <div className={styles.resultCount}>
+                탈퇴는 되돌릴 수 없으며, 설문 참여 기록은 사라지지 않습니다.
+                탈퇴 후 동일한 이메일, 아이디로 가입해도 이전 설문 참여 기록은
+                조회되지 않습니다.
+              </div>
+              <textarea
+                value={deleteReason}
+                maxLength={100}
+                onChange={(event) => setDeleteReason(event.target.value)}
+                placeholder="삭제 사유를 입력하세요."
+                disabled={isDelete}
+              />
+            </div>
+            <div className={styles.buttonArea}>
+              <button
+                type="button"
+                className={styles.outlineButton}
+                onClick={closeButtonClickHandler}
+                disabled={isDelete}>
+                취소
+              </button>
+              <button
+                type="button"
+                className={styles.dangerButton}
+                onClick={withdrawButtonClickHandler}
+                disabled={isDelete}>
+                탈퇴
+              </button>
+            </div>
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 };
 

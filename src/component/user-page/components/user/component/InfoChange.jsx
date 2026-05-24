@@ -1,3 +1,5 @@
+import { Input } from "../../../../template/Input.jsx";
+
 const InfoChange = ({
   title,
   label,
@@ -15,8 +17,9 @@ const InfoChange = ({
         <span>{currentValue}</span>
       </div>
       <div>
-        <span>새로운 {label}</span>
-        <input
+        <Input
+          id={`change-${label}`}
+          label={`새로운 ${label}`}
           type="text"
           value={value}
           onChange={onChange}
