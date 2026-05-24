@@ -210,56 +210,59 @@ const UserInfo = () => {
         )}
       </section>
       {!isAdminAccount && (
-        <section>
-          <span>참여 설문조사 목록</span>
-          {/* TODO: [29-7] 해당 사용자의 참여 설문조사 목록 조회 */}
-          <table>
-            <thead>
-              <tr>
-                <th>순번</th>
-                <th>설문명</th>
-                <th>제출 상태</th>
-                <th>제출 날짜</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td colSpan={4}>참여한 설문조사가 없습니다.</td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
-      )}
-      <section>
-        <span>비밀번호 변경 이력</span>
-        <table>
-          <thead>
-            <tr>
-              <th>순번</th>
-              <th>변경일</th>
-              <th>변경자</th>
-              <th>변경 사유</th>
-            </tr>
-          </thead>
-          <tbody>
-            {passwordChangeHistory?.length === 0 ? (
-              <tr>
-                <td colSpan={4}>변경 내역이 없습니다.</td>
-              </tr>
-            ) : (
-              passwordChangeHistory.map((history, index) => (
-                <tr key={history.pchId}>
-                  <td>{index + 1}</td>
-                  <td>{history.pchDate}</td>
-                  {/* <td>{history.pchEditor}</td> */}
-                  <td>{history.pchEditor}</td>
-                  <td>{history.pchReason}</td>
+        <>
+          <section>
+            <span>참여 설문조사 목록</span>
+            {/* TODO: [29-7] 해당 사용자의 참여 설문조사 목록 조회 */}
+            <table>
+              <thead>
+                <tr>
+                  <th>순번</th>
+                  <th>설문명</th>
+                  <th>제출 상태</th>
+                  <th>제출 날짜</th>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </section>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colSpan={4}>참여한 설문조사가 없습니다.</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section>
+            <span>비밀번호 변경 이력</span>
+            <table>
+              <thead>
+                <tr>
+                  <th>순번</th>
+                  <th>변경일</th>
+                  <th>변경자</th>
+                  <th>변경 사유</th>
+                </tr>
+              </thead>
+              <tbody>
+                {passwordChangeHistory?.length === 0 ? (
+                  <tr>
+                    <td colSpan={4}>변경 내역이 없습니다.</td>
+                  </tr>
+                ) : (
+                  passwordChangeHistory.map((history, index) => (
+                    <tr key={history.pchId}>
+                      <td>{index + 1}</td>
+                      <td>{history.pchDate}</td>
+                      {/* <td>{history.pchEditor}</td> */}
+                      <td>{history.pchEditor}</td>
+                      <td>{history.pchReason}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </section>
+        </>
+      )}
       {!isDeletedUser && (
         <section>
           <button
@@ -278,6 +281,8 @@ const UserInfo = () => {
 
       {showPopup === "password" && (
         // TODO: [29-5]관리자에게 비밀번호 변경을 당한 사용자는 직후 로그인 때 비밀번호 재설정 필수
+        // TODO: 관리자도 마찬가지.
+        // TODO: 로그아웃도 필요
         <div>
           <div>
             <h2>비밀번호 변경</h2>
