@@ -98,6 +98,22 @@ export const userFetchDelete = async (usrPkId, usrDelReason) => {
   }
 };
 
+export const userFetchChangePassword = async (usrPkId, pchReason) => {
+  try {
+    const result = await fetchWrapper.patch(
+      `http://localhost:8080/api/user/${usrPkId}/password`,
+      { pchReason },
+    );
+
+    return result;
+  } catch (e) {
+    return {
+      result: false,
+      error: "비밀번호 변경에 실패했습니다.",
+    };
+  }
+};
+
 export const userFetchExcelDownload = async (searchKeyword) => {
   try {
     const queryString = new URLSearchParams(searchKeyword).toString();

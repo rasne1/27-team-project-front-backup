@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { userThunks } from "../../../../toolkit/slices/userSlice";
 import { useNavigate } from "react-router-dom";
 import {
+  userFetchChangePassword,
   userFetchDelete,
   userFetchExcelDownload,
 } from "../../../../https/user/userFetch";
@@ -35,6 +36,7 @@ const UserList = () => {
   const storeDispatcher = useDispatch();
   const [selectedUserPkIds, setSelectedUserPkIds] = useState([]);
   const [deleteReason, setDeleteReason] = useState("");
+  const [passwordChangeReason, setPasswordChangeReason] = useState("");
   const [isLoading, setIsLoading] = useState();
   const activeUsers = users.filter(
     (user) => user.usrStatus?.envId?.trim() === "030100",
@@ -129,7 +131,10 @@ const UserList = () => {
   };
 
   const buttonClickHandler = (func) => {
-    if (func === "delete" && selectedUserPkIds.length === 0) {
+    if (
+      (func === "delete" || func === "password") &&
+      selectedUserPkIds.length === 0
+    ) {
       alert("선택된 사용자가 없습니다.");
       return;
     }
@@ -189,6 +194,59 @@ const UserList = () => {
       if (hasError) {
         alert("일부 사용자 탈퇴 처리에 실패했습니다.");
       }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const passwordChangeButtonClickHandler = async () => {
+    const reason = passwordChangeReason.trim();
+
+    if (isLoading) {
+      return;
+    }
+
+    if (!reason) {
+      alert("비밀번호 변경 사유를 입력하세요.");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const changeResults = await Promise.allSettled(
+        selectedUserPkIds.map((usrPkId) =>
+          userFetchChangePassword(usrPkId, reason),
+        ),
+      );
+
+      const hasError = changeResults.some(
+        (result) =>
+          result.status === "rejected" ||
+          result.value === false ||
+          result.value?.result === false ||
+          result.value?.errors ||
+          result.value?.error,
+      );
+
+      await storeDispatcher(
+        userThunks.refresh({
+          ...appliedSearchKeyword,
+          currentPage: pagination.currentPage,
+          pageSize: pagination.pageSize,
+        }),
+      );
+
+      setSelectedUserPkIds([]);
+      setPasswordChangeReason("");
+      setShowPopup();
+
+      if (hasError) {
+        alert("일부 사용자 비밀번호 변경에 실패했습니다.");
+        return;
+      }
+
+      alert("선택한 사용자들의 임시 비밀번호가 이메일로 전송됐습니다.");
     } finally {
       setIsLoading(false);
     }
@@ -411,6 +469,7 @@ const UserList = () => {
                         checked={selectedUserPkIds.includes(
                           user.usrPkId.trim(),
                         )}
+                        onClick={(event) => event.stopPropagation()}
                         onChange={() =>
                           onChangeUserCheckedHandler(user.usrPkId)
                         }
@@ -444,9 +503,6 @@ const UserList = () => {
           onClick={buttonClickHandler.bind(this, "password")}>
           비밀번호 초기화
         </button>
-        {/* TODO: [31-1]체크한 사용자의 비밀번호 초기화 */}
-        {/* TODO: [31-1]관리자가 비밀번호 변경 수행시 난수 비밀번호 생성 및 DB의 수정자에 관리자 아이디, 변경 사유 보내기*/}
-        {/* TODO: [31-1]체크한 사용자에게 이메일로 변경 사유 및 난수 비밀번호 전송 */}
         {/* TODO: [31-1]관리자에게 비밀번호 변경을 당한 사용자는 직후 로그인 때 비밀번호 재설정 필수 */}
         <button type="button" onClick={buttonClickHandler.bind(this, "delete")}>
           일괄 탈퇴
@@ -459,16 +515,31 @@ const UserList = () => {
             <h2>비밀번호 일괄 변경</h2>
           </div>
           <div>
-            <input type="text" placeholder="비밀번호 변경 사유를 입력하세요." />
+            <input
+              type="text"
+              value={passwordChangeReason}
+              maxLength={100}
+              onChange={(event) => setPasswordChangeReason(event.target.value)}
+              placeholder="비밀번호 변경 사유를 입력하세요."
+              disabled={isLoading}
+            />
             <div className="user-caution">
               변경된 비밀번호와 변경 사유가 회원에게 전송됩니다.
             </div>
           </div>
           <div>
-            <button type="button" onClick={closeButtonClickHandler}>
+            <button
+              type="button"
+              onClick={closeButtonClickHandler}
+              disabled={isLoading}>
               취소
             </button>
-            <button type="button">변경</button>
+            <button
+              type="button"
+              onClick={passwordChangeButtonClickHandler}
+              disabled={isLoading}>
+              변경
+            </button>
           </div>
         </div>
       )}
