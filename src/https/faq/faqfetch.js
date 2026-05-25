@@ -1,10 +1,10 @@
 import { fetchWrapper } from "../../component/login/utils/fetchWrapper";
 
+const BASE_URL = "http://localhost:8080";
+
 export const fetchFaqByCategoryId = async (envId) => {
   try {
-    return await fetchWrapper.get(
-      `http://192.168.211.23:8080/api/faq/${envId}`,
-    );
+    return await fetchWrapper.get(`${BASE_URL}/api/faq/${envId}`);
   } catch (e) {
     return { error: "서비스 중지" };
   }
@@ -12,9 +12,7 @@ export const fetchFaqByCategoryId = async (envId) => {
 
 export const fetchFaqAdminList = async (envId) => {
   try {
-    return await fetchWrapper.get(
-      `http://192.168.211.23:8080/api/admin/faq/${envId}`,
-    );
+    return await fetchWrapper.get(`${BASE_URL}/api/admin/faq/${envId}`);
   } catch (e) {
     return { error: "서비스 중지" };
   }
@@ -22,18 +20,14 @@ export const fetchFaqAdminList = async (envId) => {
 
 export const fetchFindAllList = async () => {
   try {
-    return await fetchWrapper.get(
-      `http://192.168.211.23:8080/api/faq/user/list`,
-    );
+    return await fetchWrapper.get(`${BASE_URL}/api/faq/user/list`);
   } catch (e) {
     return { error: "서비스 중지" };
   }
 };
 
 export const fetchRegisterFaq = async (faqId) => {
-  return await fetchWrapper.post(
-    `http://192.168.211.23:8080/api/admin/faq/display/${faqId}`,
-  );
+  return await fetchWrapper.post(`${BASE_URL}/api/admin/faq/display/${faqId}`);
 };
 
 export const fetchUpdateFaq = async (fqId, envId, fqQuestion, fqAnswer) => {
@@ -44,43 +38,40 @@ export const fetchUpdateFaq = async (fqId, envId, fqQuestion, fqAnswer) => {
   formData.append("fqQuestion", fqQuestion);
   formData.append("fqAnswer", fqAnswer);
   formData.append("envId", envId);
-  const faqResponse = await fetch(
-    `http://192.168.211.23:8080/api/admin/faq/update/${fqId}`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: token,
-      },
-      body: formData,
+
+  const faqResponse = await fetch(`${BASE_URL}/api/admin/faq/update/${fqId}`, {
+    method: "POST",
+    headers: {
+      Authorization: token,
     },
-  );
+    body: formData,
+  });
+
   return await faqResponse.json();
 };
 
 export const fetchAddFaq = async (envId, fqQuestion, fqAnswer) => {
   const token = sessionStorage.getItem("accessToken");
+
   const formData = new FormData();
   formData.append("fqQuestion", fqQuestion);
   formData.append("fqAnswer", fqAnswer);
   formData.append("envId", envId);
-  const faqResponse = await fetch(
-    `http://192.168.211.23:8080/api/admin/faq/write`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: token,
-      },
-      body: formData,
+
+  const faqResponse = await fetch(`${BASE_URL}/api/admin/faq/write`, {
+    method: "POST",
+    headers: {
+      Authorization: token,
     },
-  );
+    body: formData,
+  });
+
   return await faqResponse.json();
 };
 
 export const fetchDeleteFaq = async (fqId) => {
   try {
-    await fetchWrapper.post(
-      `http://192.168.211.23:8080/api/admin/faq/delete/${fqId}`,
-    );
+    await fetchWrapper.post(`${BASE_URL}/api/admin/faq/delete/${fqId}`);
   } catch (e) {
     return { error: "삭제 실패" };
   }
@@ -92,15 +83,19 @@ export const fetchQuestionsList = async (searchOption = {}) => {
   if (searchOption.envId) {
     search.append("envId", searchOption.envId);
   }
+
   if (searchOption.qnaState) {
     search.append("qnaState", searchOption.qnaState);
   }
+
   if (searchOption.qnaName) {
     search.append("qnaName", searchOption.qnaName);
   }
+
   if (searchOption.qnaTitle) {
     search.append("qnaTitle", searchOption.qnaTitle);
   }
+
   if (searchOption.currentPage) {
     search.append("currentPage", searchOption.currentPage);
   }
@@ -108,9 +103,10 @@ export const fetchQuestionsList = async (searchOption = {}) => {
   if (searchOption.pageSize) {
     search.append("pageSize", searchOption.pageSize);
   }
+
   try {
     return await fetchWrapper.get(
-      `http://192.168.211.23:8080/api/question/admin/questions?${search.toString()}`,
+      `${BASE_URL}/api/question/admin/questions?${search.toString()}`,
     );
   } catch (e) {
     return { error: "서비스 중지" };
@@ -118,10 +114,9 @@ export const fetchQuestionsList = async (searchOption = {}) => {
 };
 
 export const fetchCategoryList = async (envParentId) => {
-  console.log(envParentId);
   try {
     return await fetchWrapper.get(
-      `http://192.168.211.23:8080/api/faq/categoryList?envParentId=${envParentId}`,
+      `${BASE_URL}/api/faq/categoryList?envParentId=${envParentId}`,
     );
   } catch (e) {
     return { error: "서비스 중지" };
@@ -131,7 +126,7 @@ export const fetchCategoryList = async (envParentId) => {
 export const fetchAddCategory = async (category) => {
   try {
     return await fetchWrapper.post(
-      `http://192.168.211.23:8080/api/admin/faq/write/category`,
+      `${BASE_URL}/api/admin/faq/write/category`,
       category,
     );
   } catch (e) {
@@ -140,8 +135,7 @@ export const fetchAddCategory = async (category) => {
 };
 
 export const fetchDeleteCategory = async (envId, envParentId) => {
-  console.log("dk" + envParentId);
   return await fetchWrapper.post(
-    `http://192.168.211.23:8080/api/admin/faq/delete/category/${envId}?envParentId=${envParentId}`,
+    `${BASE_URL}/api/admin/faq/delete/category/${envId}?envParentId=${envParentId}`,
   );
 };

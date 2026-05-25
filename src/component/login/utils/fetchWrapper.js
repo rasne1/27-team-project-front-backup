@@ -14,7 +14,7 @@ async function request(method, url, body) {
   };
 
   if (token) {
-    headers["Authorization"] = `${token}`;
+    headers["Authorization"] = `Bearer ${token}`;
   }
 
   const options = {
