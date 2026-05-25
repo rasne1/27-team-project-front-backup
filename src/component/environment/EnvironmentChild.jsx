@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import styles from "./css/Environment.module.css";
 import { createEnvironment } from "../../https/environment/environmentFetch";
+import "../template/css/input.module.css";
+import { Input } from "../template/Input";
 
 function ENVChild({
   selectedParentName,
@@ -106,56 +108,42 @@ function ENVChild({
       </div>
 
       <div className={styles.addForm}>
-        <div className={styles.formGroup}>
-          <label>환경 변수 ID</label>
+        <Input
+          id="child-id"
+          label="환경 변수 ID"
+          placeholder="ID"
+          maxLength={6}
+          value={id}
+          onChange={(e) => setId(e.target.value)}
+        />
 
-          <input
-            type="text"
-            placeholder="ID"
-            maxLength={6}
-            value={id}
-            onChange={(e) => setId(e.target.value)}
-          />
-        </div>
+        <Input
+          id="child-name"
+          label="환경 변수명"
+          placeholder="변수명"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
 
-        <div className={styles.formGroup}>
-          <label>환경 변수명</label>
+        <Input
+          id="child-order"
+          label="순서"
+          placeholder="순서"
+          maxLength={2}
+          value={order}
+          onChange={(e) => setOrder(e.target.value)}
+        />
 
-          <input
-            type="text"
-            placeholder="변수명"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </div>
+        <Input
+          id="child-logic-name"
+          label="논리명"
+          placeholder="논리명"
+          value={logicName}
+          onChange={(e) => setLogicName(e.target.value)}
+        />
 
-        <div className={styles.formGroup}>
-          <label>순서</label>
-
-          <input
-            type="text"
-            placeholder="순서"
-            maxLength={2}
-            value={order}
-            onChange={(e) => setOrder(e.target.value)}
-          />
-        </div>
-
-        <div className={styles.formGroup}>
-          <label>논리명</label>
-
-          <input
-            type="text"
-            placeholder="논리명"
-            value={logicName}
-            onChange={(e) => setLogicName(e.target.value)}
-          />
-        </div>
-
-        <div className={styles.formGroup}>
-          <label>&nbsp;</label>
-
-          <button className={styles.blueBtn} onClick={handleAdd}>
+        <div className={styles.buttonWrap}>
+          <button className="submit-btn" onClick={handleAdd}>
             + 추가
           </button>
         </div>
@@ -173,14 +161,7 @@ function ENVChild({
         <tbody>
           {childList.length === 0 ? (
             <tr>
-              <td
-                colSpan="3"
-                style={{
-                  textAlign: "center",
-                  padding: "30px",
-                  color: "#999",
-                }}
-              >
+              <td colSpan="3" className={styles.emptyMessage}>
                 데이터가 없습니다.
               </td>
             </tr>
