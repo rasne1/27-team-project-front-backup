@@ -94,6 +94,10 @@ export const RouterAppProvider = () => {
           element: <UserInfo />,
         },
         {
+          path: "admin/:adminPkId",
+          element: <UserInfo />,
+        },
+        {
           path: "my-page",
           element: <UserMyPage />,
         },

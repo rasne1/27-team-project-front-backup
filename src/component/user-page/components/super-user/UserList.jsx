@@ -7,7 +7,8 @@ import {
   userFetchDelete,
   userFetchExcelDownload,
 } from "../../../../https/user/userFetch";
-
+import { Input } from "../../../template/Input.jsx";
+import styles from "../../css/userPage.module.css";
 const today = new Date().toISOString().slice(0, 10);
 const limitDateSet = new Date();
 limitDateSet.setDate(limitDateSet.getDate() - 30);
@@ -20,6 +21,7 @@ const defaultSearchKeyword = {
   startDate: "",
   endDate: today,
   usrEmail: "",
+  adminAccountFilter: "EXCLUDE",
   withdrawUserFilter: "EXCLUDE",
 };
 
@@ -142,13 +144,24 @@ const UserList = () => {
   };
 
   const excelDownloadButtonClickHandler = async () => {
-    const downloadResult = await userFetchExcelDownload(appliedSearchKeyword);
-
-    if (downloadResult.errors) {
-      alert(downloadResult.errors);
+    if (isLoading) {
       return;
     }
-    alert("엑셀 파일이 생성되었습니다.");
+
+    setIsLoading(true);
+
+    try {
+      const downloadResult = await userFetchExcelDownload(appliedSearchKeyword);
+
+      if (downloadResult.errors) {
+        alert(downloadResult.errors);
+        return;
+      }
+
+      alert("엑셀 파일이 생성되었습니다.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const deleteButtonClickHandler = async () => {
@@ -275,78 +288,111 @@ const UserList = () => {
   };
 
   return (
-    <>
+    <div className={styles.wrapper}>
       <form onSubmit={onSearchSubmitHandler}>
-        <section>
-          <p>{pagination.totalCount}명의 회원이 검색되었습니다.</p>
-          <div className="user-search-section">
-            <span>아이디</span>
-            <input
-              name="usrId"
-              value={searchKeyword.usrId}
-              onChange={onChangeSearchKeywordHandler}
-              placeholder="아이디를 입력하세요."
-            />
-            <span>회사명</span>
-            <input
-              name="usrCompanyName"
-              value={searchKeyword.usrCompanyName}
-              onChange={onChangeSearchKeywordHandler}
-              placeholder="회사명을 입력하세요."
-            />
-            <span>회원명</span>
-            <input
-              name="usrName"
-              value={searchKeyword.usrName}
-              onChange={onChangeSearchKeywordHandler}
-              placeholder="회원명을 입력하세요."
-            />
-          </div>
-          <div>
-            <span>등록 기간</span>
-            <span>
-              <input
-                name="startDate"
-                value={searchKeyword.startDate}
+        <section className={`${styles.searchPanel} ${styles.filterPanel}`}>
+          <p className={styles.resultCount}>
+            {pagination.totalCount}명의 회원이 검색되었습니다.
+          </p>
+          <div className={styles.filterGrid}>
+            <div className={styles.filterField}>
+              <Input
+                id="usrId"
+                label="아이디"
+                name="usrId"
+                value={searchKeyword.usrId}
                 onChange={onChangeSearchKeywordHandler}
-                type="date"
-                // min={limitDate}
-                max={today}
+                placeholder="아이디를 입력하세요."
               />
-              <span>-</span>
-              <input
-                name="endDate"
-                value={searchKeyword.endDate}
+            </div>
+            <div className={styles.filterField}>
+              <Input
+                id="usrCompanyName"
+                label="회사명"
+                name="usrCompanyName"
+                value={searchKeyword.usrCompanyName}
                 onChange={onChangeSearchKeywordHandler}
-                type="date"
-                max={today}
+                placeholder="회사명을 입력하세요."
               />
-            </span>
-            <span>이메일</span>
-            <input
-              name="usrEmail"
-              value={searchKeyword.usrEmail}
-              onChange={onChangeSearchKeywordHandler}
-              placeholder="이메일을 입력하세요."
-            />
-            <span>탈퇴 사용자</span>
-            <select
-              name="withdrawUserFilter"
-              value={searchKeyword.withdrawUserFilter}
-              onChange={onChangeSearchKeywordHandler}>
-              <option value="EXCLUDE">탈퇴 사용자 제외</option>
-              <option value="INCLUDE">탈퇴 사용자 포함</option>
-              <option value="ONLY">탈퇴자만</option>
-            </select>
+            </div>
+            <div className={styles.filterField}>
+              <Input
+                id="usrName"
+                label="회원명"
+                name="usrName"
+                value={searchKeyword.usrName}
+                onChange={onChangeSearchKeywordHandler}
+                placeholder="회원명을 입력하세요."
+              />
+            </div>
+            <label className={styles.filterField} htmlFor="adminAccountFilter">
+              <span>관리자 계정</span>
+              <select
+                id="adminAccountFilter"
+                name="adminAccountFilter"
+                value={searchKeyword.adminAccountFilter}
+                onChange={onChangeSearchKeywordHandler}>
+                <option value="EXCLUDE">관리자 계정 제외</option>
+                <option value="INCLUDE">관리자 계정 포함</option>
+                <option value="ONLY">관리자 계정만</option>
+              </select>
+            </label>
+            <div className={`${styles.filterField} ${styles.dateFilterField}`}>
+              <span>등록 기간</span>
+              <div className={styles.dateRange}>
+                <input
+                  id="startDate"
+                  name="startDate"
+                  value={searchKeyword.startDate}
+                  onChange={onChangeSearchKeywordHandler}
+                  type="date"
+                  // min={limitDate}
+                  max={today}
+                />
+                <span className={styles.dateSeparator}>-</span>
+                <input
+                  id="endDate"
+                  name="endDate"
+                  value={searchKeyword.endDate}
+                  onChange={onChangeSearchKeywordHandler}
+                  type="date"
+                  max={today}
+                />
+              </div>
+            </div>
+            <div className={styles.filterField}>
+              <Input
+                id="usrEmail"
+                label="이메일"
+                name="usrEmail"
+                value={searchKeyword.usrEmail}
+                onChange={onChangeSearchKeywordHandler}
+                placeholder="이메일을 입력하세요."
+              />
+            </div>
+            <label className={styles.filterField} htmlFor="withdrawUserFilter">
+              <span>탈퇴 사용자</span>
+              <select
+                id="withdrawUserFilter"
+                name="withdrawUserFilter"
+                value={searchKeyword.withdrawUserFilter}
+                onChange={onChangeSearchKeywordHandler}>
+                <option value="EXCLUDE">탈퇴 사용자 제외</option>
+                <option value="INCLUDE">탈퇴 사용자 포함</option>
+                <option value="ONLY">탈퇴자만</option>
+              </select>
+            </label>
           </div>
-          <div>
-            <button type="submit">검색</button>
+          <div className={styles.filterActions}>
+            <button type="submit" className="ok-btn">
+              검색
+            </button>
           </div>
         </section>
       </form>
-      <section>
-        <div>
-          <div className="user-list-section">
+      <section className={styles.tableSection}>
+        <div className={styles.tableArea}>
+          <div className={styles.toolbar}>
             <select
               value={pagination.pageSize}
               onChange={onPageSizeChangeHandler}>
@@ -357,7 +403,7 @@ const UserList = () => {
             </select>
           </div>
 
-          <div>
+          <div className={styles.pagination}>
             <button
               type="button"
               disabled={!pagination.hasPrevPage}
@@ -405,182 +451,224 @@ const UserList = () => {
             </button>
           </div>
 
-          <table>
-            <thead>
-              <tr>
-                <th
-                  onClick={() => {
-                    if (activeUsers.length === 0) {
-                      return;
-                    }
-                    onChangeAllCheckedHandler(!isAllChecked);
-                  }}>
-                  <input
-                    type="checkbox"
-                    checked={isAllChecked}
-                    disabled={activeUsers.length === 0}
-                    onClick={(event) => event.stopPropagation()}
-                    onChange={(event) =>
-                      onChangeAllCheckedHandler(event.target.checked)
-                    }
-                  />
-                </th>
-                <th>순번</th>
-                <th>아이디</th>
-                <th>회사명</th>
-                <th>회원명</th>
-                <th>이메일</th>
-                <th>등록일</th>
-                <th>마지막 수정일</th>
-                <th>등록자</th>
-                <th>마지막 수정자</th>
-                <th>계정 상태</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.length === 0 ? (
+          <div className={styles.tableScroll}>
+            <table>
+              <colgroup>
+                <col className={styles.checkboxColumn} />
+                <col />
+                <col />
+                <col />
+                <col />
+                <col />
+                <col className={styles.dateColumn} />
+                <col className={styles.dateColumn} />
+                <col className={styles.nameColumn} />
+                <col className={styles.nameColumn} />
+              </colgroup>
+              <thead>
                 <tr>
-                  <td colSpan={11}>등록된 사용자가 없습니다.</td>
+                  <th
+                    onClick={() => {
+                      if (activeUsers.length === 0) {
+                        return;
+                      }
+                      onChangeAllCheckedHandler(!isAllChecked);
+                    }}>
+                    <input
+                      type="checkbox"
+                      checked={isAllChecked}
+                      disabled={activeUsers.length === 0}
+                      onClick={(event) => event.stopPropagation()}
+                      onChange={(event) =>
+                        onChangeAllCheckedHandler(event.target.checked)
+                      }
+                    />
+                  </th>
+                  <th>순번</th>
+                  <th>아이디</th>
+                  <th>회사명</th>
+                  <th>회원명</th>
+                  <th>이메일</th>
+                  <th>등록일</th>
+                  <th>마지막 수정일</th>
+                  <th>등록자</th>
+                  <th>마지막 수정자</th>
                 </tr>
-              ) : (
-                users.map((user, index) => (
-                  <tr
-                    key={user.usrPkId}
-                    className={
-                      user.usrStatus?.envId?.trim() === "030200"
-                        ? "INACTIVE"
-                        : ""
-                    }
-                    onClick={navigate.bind(
-                      this,
-                      `/user/${user.usrPkId.trim()}`,
-                    )}>
-                    <td
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        if (user.usrStatus?.envId?.trim() !== "030100") {
-                          return;
-                        }
-                        onChangeUserCheckedHandler(user.usrPkId);
-                      }}>
-                      <input
-                        type="checkbox"
-                        value={user.usrPkId}
-                        checked={selectedUserPkIds.includes(
-                          user.usrPkId.trim(),
-                        )}
-                        onClick={(event) => event.stopPropagation()}
-                        onChange={() =>
-                          onChangeUserCheckedHandler(user.usrPkId)
-                        }
-                        disabled={user.usrStatus?.envId?.trim() !== "030100"}
-                      />
-                    </td>
-                    <td>{pagination.startRow + index + 1}</td>
-                    <td>{user.usrId}</td>
-                    <td>{user.usrCompanyName}</td>
-                    <td>{maskName(user.usrName)}</td>
-                    <td>{maskEmail(user.usrEmail)}</td>
-                    <td>{user.usrRegistDate}</td>
-                    <td>{user.usrModifyDate || "-"}</td>
-                    <td>등록자</td>
-                    <td>{user.usrModifyId || "-"}</td>
-                    {/* TODO: [28-2]css에 usrStatus가 ACTIVE가 아니면 빨간줄이 나오도록 추가. 이후 usrStatus 삭제*/}
-                    <td>{user.usrStatus?.envName || "-"}</td>
+              </thead>
+              <tbody>
+                {users.length === 0 ? (
+                  <tr>
+                    <td colSpan={10}>등록된 사용자가 없습니다.</td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  users.map((user, index) => (
+                    <tr
+                      key={user.usrPkId}
+                      className={
+                        user.usrStatus?.envId?.trim() === "030200"
+                          ? styles.inactive
+                          : ""
+                      }
+                      onClick={() => {
+                        const accountPath =
+                          user.accountType === "ADMIN"
+                            ? `/admin/${user.usrPkId.trim()}`
+                            : `/user/${user.usrPkId.trim()}`;
+
+                        navigate(accountPath);
+                      }}>
+                      <td
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          if (
+                            user.accountType === "ADMIN" ||
+                            user.usrStatus?.envId?.trim() !== "030100"
+                          ) {
+                            return;
+                          }
+                          onChangeUserCheckedHandler(user.usrPkId);
+                        }}>
+                        <input
+                          type="checkbox"
+                          value={user.usrPkId}
+                          checked={selectedUserPkIds.includes(
+                            user.usrPkId.trim(),
+                          )}
+                          onClick={(event) => event.stopPropagation()}
+                          onChange={() =>
+                            onChangeUserCheckedHandler(user.usrPkId)
+                          }
+                          disabled={
+                            user.accountType === "ADMIN" ||
+                            user.usrStatus?.envId?.trim() !== "030100"
+                          }
+                        />
+                      </td>
+                      <td>{pagination.startRow + index + 1}</td>
+                      <td>{user.usrId}</td>
+                      <td>{user.usrCompanyName}</td>
+                      <td>{maskName(user.usrName)}</td>
+                      <td>{maskEmail(user.usrEmail)}</td>
+                      <td>{user.usrRegistDate}</td>
+                      <td>{user.usrModifyDate || "-"}</td>
+                      <td>
+                        {maskName(user.usrCreateName || user.usrCreateId)}
+                      </td>
+                      <td>
+                        {maskName(user.usrModifyName || user.usrModifyId) ||
+                          "-"}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
-      <section>
-        <button type="button" onClick={excelDownloadButtonClickHandler}>
+      <section className={styles.buttonArea}>
+        <button
+          type="button"
+          className="submit-btn"
+          onClick={excelDownloadButtonClickHandler}
+          disabled={isLoading}>
           엑셀 다운로드
         </button>
         <button
           type="button"
+          className="ok-btn"
           onClick={buttonClickHandler.bind(this, "password")}>
           비밀번호 초기화
         </button>
         {/* TODO: [31-1]관리자에게 비밀번호 변경을 당한 사용자는 직후 로그인 때 비밀번호 재설정 필수 */}
-        <button type="button" onClick={buttonClickHandler.bind(this, "delete")}>
+        <button
+          type="button"
+          className="cancel-btn"
+          onClick={buttonClickHandler.bind(this, "delete")}>
           일괄 탈퇴
         </button>
       </section>
 
       {showPopup === "password" && (
-        <div>
-          <div>
-            <h2>비밀번호 일괄 변경</h2>
-          </div>
-          <div>
-            <input
-              type="text"
-              value={passwordChangeReason}
-              maxLength={100}
-              onChange={(event) => setPasswordChangeReason(event.target.value)}
-              placeholder="비밀번호 변경 사유를 입력하세요."
-              disabled={isLoading}
-            />
-            <div className="user-caution">
-              변경된 비밀번호와 변경 사유가 회원에게 전송됩니다.
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalBox}>
+            <div>
+              <h2>비밀번호 일괄 변경</h2>
             </div>
-          </div>
-          <div>
-            <button
-              type="button"
-              onClick={closeButtonClickHandler}
-              disabled={isLoading}>
-              취소
-            </button>
-            <button
-              type="button"
-              onClick={passwordChangeButtonClickHandler}
-              disabled={isLoading}>
-              변경
-            </button>
+            <div className={styles.searchArea}>
+              <textarea
+                value={passwordChangeReason}
+                maxLength={100}
+                onChange={(event) =>
+                  setPasswordChangeReason(event.target.value)
+                }
+                placeholder="비밀번호 변경 사유를 입력하세요."
+                disabled={isLoading}
+              />
+              <div className={styles.resultCount}>
+                변경된 비밀번호와 변경 사유가 회원에게 전송됩니다.
+              </div>
+            </div>
+            <div className={styles.buttonArea}>
+              <button
+                type="button"
+                className="cancel-btn"
+                onClick={closeButtonClickHandler}
+                disabled={isLoading}>
+                취소
+              </button>
+              <button
+                type="button"
+                className="submit-btn"
+                onClick={passwordChangeButtonClickHandler}
+                disabled={isLoading}>
+                변경
+              </button>
+            </div>
           </div>
         </div>
       )}
 
       {showPopup === "delete" && (
-        <div>
-          <div>
-            <h2>사용자 계정 탈퇴</h2>
-          </div>
-          <div>
-            <textarea
-              value={deleteReason}
-              maxLength={100}
-              onChange={(event) => setDeleteReason(event.target.value)}
-              placeholder="삭제 사유를 입력하세요."
-              disabled={isLoading}
-            />
-            {isLoading && <div>로딩 중...</div>}
-
-            <div className="user-caution">
-              삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게
-              전송됩니다.
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalBox}>
+            <div>
+              <h2>사용자 계정 탈퇴</h2>
             </div>
-          </div>
-          <div>
-            <button
-              type="button"
-              onClick={closeButtonClickHandler}
-              disabled={isLoading}>
-              취소
-            </button>
-            <button
-              type="button"
-              onClick={deleteButtonClickHandler}
-              disabled={isLoading}>
-              탈퇴
-            </button>
+            <div className={styles.searchArea}>
+              <textarea
+                value={deleteReason}
+                maxLength={100}
+                onChange={(event) => setDeleteReason(event.target.value)}
+                placeholder="삭제 사유를 입력하세요."
+                disabled={isLoading}
+              />
+
+              <div className={styles.resultCount}>
+                삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게
+                전송됩니다.
+              </div>
+            </div>
+            <div className={styles.buttonArea}>
+              <button
+                type="button"
+                className="cancel-btn"
+                onClick={closeButtonClickHandler}
+                disabled={isLoading}>
+                취소
+              </button>
+              <button
+                type="button"
+                className="cancel-btn"
+                onClick={deleteButtonClickHandler}
+                disabled={isLoading}>
+                탈퇴
+              </button>
+            </div>
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 };
 
