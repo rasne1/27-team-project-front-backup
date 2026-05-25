@@ -17,7 +17,7 @@ export default function AnswerBox({ detailData, answerList }) {
 
   function AnswerItem({ answer }) {
     // 코드에서 usrRole 비교해서 className 지정할 생각
-    const isAdminReply = answer.ansName.includes("관리자") || true;
+    const isAdminReply = answer.ansName.includes("관리자");
 
     return (
       <div className="timeline-item">
@@ -29,12 +29,6 @@ export default function AnswerBox({ detailData, answerList }) {
               <span className="msg-author">{answer.ansName}</span>
               <span className="msg-date">{answer.ansCreateDate}</span>
             </div>
-
-            <span
-              className={`badge ${isAdminReply ? "badge-done" : "badge-wait"}`}
-            >
-              {isAdminReply ? "답변 완료" : "재문의 대기"}
-            </span>
           </div>
           <div className="msg-body">{answer.ansContent}</div>
         </div>
