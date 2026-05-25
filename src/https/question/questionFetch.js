@@ -7,7 +7,7 @@ export const fetchAddQuestion = async (
   envId,
   qnaName,
   qnaCompanyName,
-  qnaEmail,
+  usrPkId,
   files,
 ) => {
   try {
@@ -17,7 +17,7 @@ export const fetchAddQuestion = async (
     formData.append("envId", envId); //문의 질문 분야
     formData.append("qnaName", qnaName); //문의자 이름
     formData.append("qnaCompany", qnaCompanyName); //문의자 회사명
-    formData.append("qnaEmail", qnaEmail); //문의자 이메일
+    formData.append("usrPkId", usrPkId); //문의자 PK ID
 
     for (const file of files) {
       formData.append("qnaFiles", file); //파일
@@ -36,6 +36,8 @@ export const fetchAddQuestion = async (
 
     return fetchResult;
   } catch (e) {
+    console.error("🚨 fetchAddQuestion 내부 에러 발생 원인:", e);
+
     return {
       result: false,
       error: "서비스 잠시 중단 되었습니다. 잠시 후 다시 시도해주세요",
