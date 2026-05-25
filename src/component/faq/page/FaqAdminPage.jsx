@@ -11,7 +11,7 @@ import { useDispatch } from "react-redux";
 import { faqThunks } from "../../../toolkit/slices/faqSlice";
 
 const FaqAdminPage = () => {
-  const [selectCategory, setSelectCategory] = useState("0201");
+  const [selectCategory, setSelectCategory] = useState("040100");
 
   const [keyword, setKeyword] = useState("");
 
@@ -26,7 +26,7 @@ const FaqAdminPage = () => {
   const dispatcher = useDispatch();
 
   useEffect(() => {
-    dispatcher(faqThunks.refresh(selectCategory));
+    dispatcher(faqThunks.refresh(selectCategory, 1, 10));
   }, [selectCategory]);
 
   return (
@@ -36,6 +36,7 @@ const FaqAdminPage = () => {
         <FaqSidebar
           selectCategory={selectCategory}
           setSelectCategory={setSelectCategory}
+          setKeyword={setKeyword}
           isAdmin={true}
           openModal={() => setModalOpen(true)}
         />
@@ -49,7 +50,7 @@ const FaqAdminPage = () => {
       </div>
 
       <div className={styles.faqAdminRight}>
-        <FaqSearch setKeyword={setKeyword} />
+        <FaqSearch keyword={keyword} setKeyword={setKeyword} />
 
         <FaqWrite
           selectCategory={selectCategory}

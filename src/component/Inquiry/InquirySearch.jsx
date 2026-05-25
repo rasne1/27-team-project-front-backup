@@ -6,17 +6,21 @@ export const InquirySearch = ({
   searchOption,
   setSearchOption,
   envParentId,
+  currentPage,
+  setCurrentPage,
 }) => {
   const dispatcher = useDispatch();
   const { categoryList } = useSelector((store) => store.faq);
 
   useEffect(() => {
     dispatcher(faqThunks.categoryList(envParentId));
-    dispatcher(faqThunks.questionsList());
-  }, []);
+    dispatcher(faqThunks.questionsList(searchOption, currentPage, 10));
+  }, [currentPage]);
 
   const onSearchClickHandler = () => {
-    dispatcher(faqThunks.questionsList(searchOption));
+    setCurrentPage(1);
+
+    dispatcher(faqThunks.questionsList(searchOption, 1, 10));
   };
 
   return (

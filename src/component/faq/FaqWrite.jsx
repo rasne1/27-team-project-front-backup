@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import styles from "../faq/css/Faq.module.css";
@@ -23,6 +23,10 @@ export const FaqWrite = ({
 
   const { categoryList } = useSelector((store) => store.faq);
 
+  const [questionError, setQuestionError] = useState("");
+
+  const [answerError, setAnswerError] = useState("");
+
   useEffect(() => {
     if (isOpen && !editFaq && categoryRef.current) {
       categoryRef.current.value = String(selectCategory);
@@ -45,6 +49,26 @@ export const FaqWrite = ({
     const answer = answerRef.current.value;
 
     const envId = categoryRef.current.value;
+
+    let hasError = false;
+
+    if (!question.trim()) {
+      setQuestionError("질문을 입력해주세요.");
+      hasError = true;
+    } else {
+      setQuestionError("");
+    }
+
+    if (!answer.trim()) {
+      setAnswerError("답변을 입력해주세요.");
+      hasError = true;
+    } else {
+      setAnswerError("");
+    }
+
+    if (hasError) {
+      return;
+    }
 
     if (editFaq) {
       await dispatcher(
@@ -105,8 +129,14 @@ export const FaqWrite = ({
               ))}
             </select>
             <input type="text" placeholder="질문 입력" ref={questionRef} />
+            {questionError && (
+              <div className={styles.errorMessage}>{questionError}</div>
+            )}
 
             <textarea placeholder="답변 입력" ref={answerRef}></textarea>
+            {answerError && (
+              <div className={styles.errorMessage}>{answerError}</div>
+            )}
 
             <button
               className={styles.faqSubmitButton}

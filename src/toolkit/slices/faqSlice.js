@@ -5,6 +5,7 @@ import {
   fetchCategoryList,
   fetchDeleteCategory,
   fetchDeleteFaq,
+  fetchFaqAdminAllList,
   fetchFaqAdminList,
   fetchFaqByCategoryId,
   fetchFindAllList,
@@ -20,6 +21,7 @@ export const faqSlice = createSlice({
     categoryList: [],
     faqList: [],
     adminFaqList: [],
+    adminAllFaqList: [],
     allFaqList: [],
     error: null,
     qnaList: [],
@@ -40,11 +42,15 @@ export const faqSlice = createSlice({
       store.pagination = action.payload.pagination;
     },
     refreshQna: (store, action) => {
-      store.qnaList = action.payload;
-      store.pagination = action.payload;
+      store.qnaList = action.payload.list;
+      store.pagination = action.payload.pagination;
     },
     refreshAdmin: (store, action) => {
-      store.adminFaqList = action.payload;
+      store.adminFaqList = action.payload.list;
+      store.pagination = action.payload.pagination;
+    },
+    refreshAdminAllList: (store, action) => {
+      store.adminAllFaqList = action.payload;
     },
     refreshAllList: (store, action) => {
       store.allFaqList = action.payload;
@@ -64,15 +70,21 @@ export const faqThunks = {
   refresh(envId, currentPage, pageSize) {
     return async (dispatcher) => {
       const list = await fetchFaqByCategoryId(envId, currentPage, pageSize);
-
       dispatcher(faqActions.refresh(list));
     };
   },
 
-  refreshAdmin(envId) {
+  refreshAdmin(envId, currentPage, pageSize) {
     return async (dispatcher) => {
-      const list = await fetchFaqAdminList(envId);
+      const list = await fetchFaqAdminList(envId, currentPage, pageSize);
       dispatcher(faqActions.refreshAdmin(list));
+    };
+  },
+  refreshAdminAllList(envId) {
+    return async (dispatcher) => {
+      const list = await fetchFaqAdminAllList(envId);
+
+      dispatcher(faqActions.refreshAdminAllList(list));
     };
   },
 
@@ -86,8 +98,8 @@ export const faqThunks = {
   registerFaq(faqId, envId) {
     return async (dispatcher) => {
       await fetchRegisterFaq(faqId);
-      dispatcher(faqThunks.refreshAdmin(envId));
-      dispatcher(faqThunks.refresh(envId));
+      dispatcher(faqThunks.refreshAdmin(envId, 1, 10));
+      dispatcher(faqThunks.refresh(envId, 1, 10));
     };
   },
   addFaq(envId, fqQuestion, fqAnswer) {
@@ -97,8 +109,8 @@ export const faqThunks = {
       if (result.error) {
         dispatcher(faqActions.error(result.error));
       } else {
-        dispatcher(faqThunks.refresh(envId));
-        dispatcher(faqThunks.refreshAdmin(envId));
+        dispatcher(faqThunks.refresh(envId, 1, 10));
+        dispatcher(faqThunks.refreshAdmin(envId, 1, 10));
       }
     };
   },
@@ -110,8 +122,8 @@ export const faqThunks = {
       if (result.error) {
         dispatcher(faqActions.error(result.error));
       } else {
-        dispatcher(faqThunks.refresh(envId));
-        dispatcher(faqThunks.refreshAdmin(envId));
+        dispatcher(faqThunks.refresh(envId, 1, 10));
+        dispatcher(faqThunks.refreshAdmin(envId, 1, 10));
       }
     };
   },
@@ -119,8 +131,8 @@ export const faqThunks = {
   deleteFaq(fqId, envId) {
     return async (dispatcher) => {
       await fetchDeleteFaq(fqId);
-      dispatcher(faqThunks.refreshAdmin(envId));
-      dispatcher(faqThunks.refresh(envId));
+      dispatcher(faqThunks.refreshAdmin(envId, 1, 10));
+      dispatcher(faqThunks.refresh(envId, 1, 10));
     };
   },
 

@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import styles from "../faq/css/Faq.module.css";
 import { faqThunks } from "../../toolkit/slices/faqSlice";
 
-export const FaqList = ({ keyword }) => {
+export const FaqList = ({ keyword, selectCategory }) => {
   const [openId, setOpenId] = useState(null);
 
   const toggleFaq = (id) => {
@@ -66,16 +66,20 @@ export const FaqList = ({ keyword }) => {
           );
         })
       )}
-      <div className={styles.pagination}>
-        {pages.map((page) => (
-          <button
-            key={page}
-            onClick={() => dispatcher(faqThunks.refresh("ENV001", page, 10))}
-          >
-            {page}
-          </button>
-        ))}
-      </div>
+      {!keyword.trim() && (
+        <div className={styles.pagination}>
+          {pages.map((page) => (
+            <button
+              key={page}
+              onClick={() =>
+                dispatcher(faqThunks.refresh(selectCategory, page, 10))
+              }
+            >
+              {page}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

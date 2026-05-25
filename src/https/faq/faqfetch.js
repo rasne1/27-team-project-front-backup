@@ -3,23 +3,27 @@ import { fetchWrapper } from "../../component/login/utils/fetchWrapper";
 export const fetchFaqByCategoryId = async (envId, currentPage, pageSize) => {
   try {
     return await fetchWrapper.get(
-      `http://192.168.211.23:8080/api/faq/${envId}`,
-      {
-        params: {
-          currentPage,
-          pageSize,
-        },
-      },
+      `http://220.76.89.21:8080/api/faq/${envId}?currentPage=${currentPage}&pageSize=${pageSize}`,
     );
   } catch (e) {
     return { error: "서비스 중지" };
   }
 };
 
-export const fetchFaqAdminList = async (envId) => {
+export const fetchFaqAdminList = async (envId, currentPage, pageSize) => {
   try {
     return await fetchWrapper.get(
-      `http://192.168.211.23:8080/api/admin/faq/${envId}`,
+      `http://220.76.89.21:8080/api/admin/faq/${envId}?currentPage=${currentPage}&pageSize=${pageSize}`,
+    );
+  } catch (e) {
+    return { error: "서비스 중지" };
+  }
+};
+
+export const fetchFaqAdminAllList = async (envId) => {
+  try {
+    return await fetchWrapper.get(
+      `http://220.76.89.21:8080/api/admin/faq/all/${envId}`,
     );
   } catch (e) {
     return { error: "서비스 중지" };
@@ -28,9 +32,7 @@ export const fetchFaqAdminList = async (envId) => {
 
 export const fetchFindAllList = async () => {
   try {
-    return await fetchWrapper.get(
-      `http://192.168.211.23:8080/api/faq/user/list`,
-    );
+    return await fetchWrapper.get(`http://220.76.89.21:8080/api/faq/user/list`);
   } catch (e) {
     return { error: "서비스 중지" };
   }
@@ -38,7 +40,7 @@ export const fetchFindAllList = async () => {
 
 export const fetchRegisterFaq = async (faqId) => {
   return await fetchWrapper.post(
-    `http://192.168.211.23:8080/api/admin/faq/display/${faqId}`,
+    `http://220.76.89.21:8080/api/admin/faq/display/${faqId}`,
   );
 };
 
@@ -51,7 +53,7 @@ export const fetchUpdateFaq = async (fqId, envId, fqQuestion, fqAnswer) => {
   formData.append("fqAnswer", fqAnswer);
   formData.append("envId", envId);
   const faqResponse = await fetch(
-    `http://192.168.211.23:8080/api/admin/faq/update/${fqId}`,
+    `http://220.76.89.21:8080/api/admin/faq/update/${fqId}`,
     {
       method: "POST",
       headers: {
@@ -70,7 +72,7 @@ export const fetchAddFaq = async (envId, fqQuestion, fqAnswer) => {
   formData.append("fqAnswer", fqAnswer);
   formData.append("envId", envId);
   const faqResponse = await fetch(
-    `http://192.168.211.23:8080/api/admin/faq/write`,
+    `http://220.76.89.21:8080/api/admin/faq/write`,
     {
       method: "POST",
       headers: {
@@ -85,7 +87,7 @@ export const fetchAddFaq = async (envId, fqQuestion, fqAnswer) => {
 export const fetchDeleteFaq = async (fqId) => {
   try {
     await fetchWrapper.post(
-      `http://192.168.211.23:8080/api/admin/faq/delete/${fqId}`,
+      `http://220.76.89.21:8080/api/admin/faq/delete/${fqId}`,
     );
   } catch (e) {
     return { error: "삭제 실패" };
@@ -116,7 +118,7 @@ export const fetchQuestionsList = async (searchOption = {}) => {
   }
   try {
     return await fetchWrapper.get(
-      `http://192.168.211.23:8080/api/question/admin/questions?${search.toString()}`,
+      `http://220.76.89.21:8080/api/question/admin/questions?${search.toString()}`,
     );
   } catch (e) {
     return { error: "서비스 중지" };
@@ -126,7 +128,7 @@ export const fetchQuestionsList = async (searchOption = {}) => {
 export const fetchCategoryList = async (envParentId) => {
   try {
     return await fetchWrapper.get(
-      `http://192.168.211.23:8080/api/faq/categoryList?envParentId=${envParentId}`,
+      `http://220.76.89.21:8080/api/faq/categoryList?envParentId=${envParentId}`,
     );
   } catch (e) {
     return { error: "서비스 중지" };
@@ -136,7 +138,7 @@ export const fetchCategoryList = async (envParentId) => {
 export const fetchAddCategory = async (category) => {
   try {
     return await fetchWrapper.post(
-      `http://192.168.211.23:8080/api/admin/faq/write/category`,
+      `http://220.76.89.21:8080/api/admin/faq/write/category`,
       category,
     );
   } catch (e) {
@@ -146,6 +148,6 @@ export const fetchAddCategory = async (category) => {
 
 export const fetchDeleteCategory = async (envId, envParentId) => {
   return await fetchWrapper.post(
-    `http://192.168.211.23:8080/api/admin/faq/delete/category/${envId}?envParentId=${envParentId}`,
+    `http://220.76.89.21:8080/api/admin/faq/delete/category/${envId}?envParentId=${envParentId}`,
   );
 };

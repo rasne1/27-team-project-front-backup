@@ -13,10 +13,13 @@ export const FaqAdminList = ({
 }) => {
   const dispatcher = useDispatch();
 
-  const { adminFaqList } = useSelector((store) => store.faq);
+  const { adminFaqList, adminAllFaqList, pagination } = useSelector(
+    (store) => store.faq,
+  );
 
   useEffect(() => {
-    dispatcher(faqThunks.refreshAdmin(selectCategory));
+    dispatcher(faqThunks.refreshAdmin(selectCategory, 1, 10));
+    dispatcher(faqThunks.refreshAdminAllList(selectCategory));
   }, [selectCategory]);
 
   const onDeleteHandler = async (id) => {
@@ -45,9 +48,24 @@ export const FaqAdminList = ({
     }
   };
 
-  const filterList = adminFaqList.filter((faq) =>
+  const targetList = keyword.trim() ? adminAllFaqList : adminFaqList;
+
+  const filterList = targetList.filter((faq) =>
     faq.fqQuestion.toLowerCase().includes(keyword.toLowerCase()),
   );
+
+  const pages =
+    pagination.totalPages > 0
+      ? Array.from(
+          {
+            length: pagination.endPage - pagination.startPage + 1,
+          },
+          (_, index) => pagination.startPage + index,
+        )
+      : [];
+
+  console.log(adminFaqList);
+  console.log(keyword);
 
   return (
     <>
@@ -111,6 +129,20 @@ export const FaqAdminList = ({
             </div>
           );
         })
+      )}
+      {!keyword.trim() && (
+        <div className={styles.pagination}>
+          {pages.map((page) => (
+            <button
+              key={page}
+              onClick={() =>
+                dispatcher(faqThunks.refreshAdmin(selectCategory, page, 10))
+              }
+            >
+              {page}
+            </button>
+          ))}
+        </div>
       )}
     </>
   );
