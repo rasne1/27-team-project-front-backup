@@ -9,6 +9,41 @@ import {
 } from "../../../../https/user/userFetch";
 import { useNavigate } from "react-router-dom";
 import styles from "../../css/userPage.module.css";
+import { REGEX } from "../../../../utils/regex";
+
+const passwordValidator = (password) => {
+  const isSizeValid = REGEX.SIZE.test(password);
+  const isNumberValid = REGEX.NUMBER.test(password);
+  const isSpecialValid = REGEX.SPECIAL_CHAR.test(password);
+  const isUpperLowerValid = REGEX.UPPER_LOWER.test(password);
+
+  if (isSizeValid && isNumberValid && isSpecialValid && isUpperLowerValid) {
+    return { error: false, content: "사용 가능한 비밀번호입니다." };
+  }
+
+  return {
+    upperLowerCase: { error: !isUpperLowerValid, content: "영문 대소문자" },
+    number: { error: !isNumberValid, content: "숫자" },
+    special: { error: !isSpecialValid, content: "특수문자" },
+    size: { error: !isSizeValid, content: "8자리 이상" },
+  };
+};
+
+const confirmPasswordCheck = (password, confirmPassword) => {
+  if (!password || !confirmPassword) {
+    return null;
+  }
+
+  const isMatch = password === confirmPassword;
+
+  return {
+    error: !isMatch,
+    content: isMatch
+      ? "비밀번호가 일치합니다."
+      : "비밀번호가 일치하지 않습니다.",
+  };
+};
+
 const UserMyPage = () => {
   const navigate = useNavigate();
   const [showPopup, setShowPopup] = useState();
@@ -24,6 +59,10 @@ const UserMyPage = () => {
     currentPassword: "",
     newPassword: "",
     newPasswordConfirm: "",
+  });
+  const [passwordMessage, setPasswordMessage] = useState({
+    newPassword: null,
+    newPasswordConfirm: null,
   });
   const [isPasswordChanging, setIsPasswordChanging] = useState(false);
   useEffect(() => {
@@ -68,6 +107,10 @@ const UserMyPage = () => {
       newPassword: "",
       newPasswordConfirm: "",
     });
+    setPasswordMessage({
+      newPassword: null,
+      newPasswordConfirm: null,
+    });
     setShowPopup();
   };
 
@@ -100,7 +143,30 @@ const UserMyPage = () => {
 
   const passwordInputChangeHandler = (event) => {
     const { name, value } = event.target;
-    setPasswordInfo((prev) => ({ ...prev, [name]: value }));
+    const nextPasswordInfo = { ...passwordInfo, [name]: value };
+
+    setPasswordInfo(nextPasswordInfo);
+
+    if (name === "newPassword") {
+      setPasswordMessage({
+        newPassword: value === "" ? null : passwordValidator(value),
+        newPasswordConfirm: confirmPasswordCheck(
+          value,
+          nextPasswordInfo.newPasswordConfirm,
+        ),
+      });
+      return;
+    }
+
+    if (name === "newPasswordConfirm") {
+      setPasswordMessage((prevMessage) => ({
+        ...prevMessage,
+        newPasswordConfirm: confirmPasswordCheck(
+          nextPasswordInfo.newPassword,
+          value,
+        ),
+      }));
+    }
   };
 
   const passwordChangeButtonClickHandler = async () => {
@@ -121,8 +187,24 @@ const UserMyPage = () => {
       return;
     }
 
-    if (newPassword !== newPasswordConfirm) {
-      alert("새 비밀번호가 일치하지 않습니다.");
+    const newPasswordMessage = passwordValidator(newPassword);
+    const newPasswordConfirmMessage = confirmPasswordCheck(
+      newPassword,
+      newPasswordConfirm,
+    );
+    const hasPasswordError =
+      newPasswordMessage?.error === true
+        ? newPasswordMessage.error
+        : Object.values(newPasswordMessage).some(
+            (item) => item?.error === true,
+          );
+
+    if (hasPasswordError || newPasswordConfirmMessage?.error) {
+      setPasswordMessage({
+        newPassword: newPasswordMessage,
+        newPasswordConfirm: newPasswordConfirmMessage,
+      });
+      alert("새 비밀번호 규정을 확인해주세요.");
       return;
     }
 
@@ -360,6 +442,7 @@ const UserMyPage = () => {
                 type="password"
                 value={passwordInfo.newPassword}
                 onChange={passwordInputChangeHandler}
+                message={passwordMessage.newPassword}
                 placeholder="새 비밀번호를 입력하세요."
                 disabled={isPasswordChanging}
               />
@@ -370,6 +453,7 @@ const UserMyPage = () => {
                 type="password"
                 value={passwordInfo.newPasswordConfirm}
                 onChange={passwordInputChangeHandler}
+                message={passwordMessage.newPasswordConfirm}
                 placeholder="새 비밀번호를 다시 입력하세요."
                 disabled={isPasswordChanging}
               />
