@@ -74,3 +74,39 @@ export const fetchSurveyTextAnswer = async (svId) => {
   );
   return response?.result ?? [];
 };
+
+// Preview 통계 조회
+export const fetchSurveyPreviewStat = async (svId) => {
+  try {
+    return await fetchWrapper.get(
+      `http://localhost:8080/api/survey-preview/${svId}/stat`,
+    );
+  } catch (e) {
+    console.error(e);
+    return { result: [], error: "Preview 통계 조회 실패" };
+  }
+};
+
+// Preview 입력형 응답 조회
+export const fetchSurveyPreviewTextAnswer = async (svId) => {
+  try {
+    return await fetchWrapper.get(
+      `http://localhost:8080/api/survey-preview/${svId}/text-answer`,
+    );
+  } catch (e) {
+    console.error(e);
+    return { result: [], error: "Preview 입력형 응답 조회 실패" };
+  }
+};
+
+// Preview 참여율 조회
+export const fetchSurveyPreviewParticipation = async (svId) => {
+  try {
+    return await fetchWrapper.get(
+      `http://localhost:8080/api/survey-preview/${svId}/participation`,
+    );
+  } catch (e) {
+    console.error(e);
+    return { result: {}, error: "Preview 참여율 조회 실패" };
+  }
+};
