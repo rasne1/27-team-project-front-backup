@@ -4,7 +4,11 @@ import "./Participant.css";
 import ParticipantPagination from "./ParticipantPagination.jsx";
 import ParticipantHeader from "./ParticipantHeader.jsx";
 import ParticipantList from "./ParticipantList.jsx";
-import { surveyThunks } from "../../../../toolkit/slices/surveySlice.js";
+import {
+  surveyActions,
+  surveyThunks,
+} from "../../../../toolkit/slices/surveySlice.js";
+import { useParams } from "react-router-dom";
 
 const defaultSearch = {
   participation: "전체",
@@ -14,16 +18,23 @@ const defaultSearch = {
 
 const ParticipantMain = () => {
   const dispatch = useDispatch();
+  const { svId } = useParams();
   const { surveyDetail, participants, loading, error } = useSelector(
     (state) => state.survey,
   );
+  // useEffect(() => {
+  //   // 확인용 임시 데이터-> 수정필요
+  //   const testId = "SV-20260514-000001";
+  //   dispatch(surveyThunks.getSurveyDetail(testId));
+  //   dispatch(surveyThunks.getParticipantList());
+  // }, []);
   useEffect(() => {
-    // 확인용 임시 데이터-> 수정필요
-    const testId = "SV-20260514-000001";
-    dispatch(surveyThunks.getSurveyDetail(testId));
-    dispatch(surveyThunks.getParticipantList());
-  }, []);
-  useEffect(() => {}, [participants]);
+    if (svId) {
+      dispatch(surveyActions.selectSurvey(svId));
+      dispatch(surveyThunks.getSurveyDetail(svId));
+      dispatch(surveyThunks.getParticipantList());
+    }
+  }, [svId]);
 
   const [{ search, appliedSearch, pageSize, currentPage, sort }, setListState] =
     useState({
