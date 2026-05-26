@@ -35,19 +35,6 @@
   width: 220px;
 }
 
-.inquiry-search-box button {
-  height: 40px;
-  padding: 0 18px;
-
-  border: none;
-  border-radius: 6px;
-
-  background-color: #2f6fed;
-  color: white;
-
-  cursor: pointer;
-}
-
 /* 테이블 */
 
 .inquiry-table {
