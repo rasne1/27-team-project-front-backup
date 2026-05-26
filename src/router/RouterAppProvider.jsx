@@ -59,7 +59,7 @@ export const RouterAppProvider = () => {
           element: <EnvironmentMain />,
         },
         {
-          path: "/create",
+          path: "/create/:surveyCategory",
           element: <SurveyCreate />,
         },
         {

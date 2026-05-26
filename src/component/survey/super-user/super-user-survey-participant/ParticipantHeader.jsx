@@ -1,3 +1,5 @@
+import styles from "./Participant.module.css"; // CSS Module 임포트
+
 const options = ["전체", "참여", "미참여"];
 
 const ParticipantHeader = ({
@@ -9,11 +11,11 @@ const ParticipantHeader = ({
   const { participation, company, member } = search;
 
   return (
-    <div className="search-bar">
-      <div className="search-field">
-        <span className="search-label">참여여부</span>
+    <div className={styles.searchBar}>
+      <div className={styles.searchField}>
+        <span className={styles.searchLabel}>참여여부</span>
         <select
-          className="search-select"
+          className={styles.searchSelect}
           value={participation}
           onChange={(e) => onSearchChange("participation", e.target.value)}
         >
@@ -25,10 +27,10 @@ const ParticipantHeader = ({
         </select>
       </div>
 
-      <div className="search-field">
-        <span className="search-label">참여 회사 명</span>
+      <div className={styles.searchField}>
+        <span className={styles.searchLabel}>참여 회사 명</span>
         <input
-          className="search-input"
+          className={styles.searchInput}
           type="text"
           placeholder="회사명을 입력하세요"
           value={company}
@@ -36,10 +38,10 @@ const ParticipantHeader = ({
         />
       </div>
 
-      <div className="search-field">
-        <span className="search-label">회원명</span>
+      <div className={styles.searchField}>
+        <span className={styles.searchLabel}>회원명</span>
         <input
-          className="search-input"
+          className={styles.searchInput}
           type="text"
           placeholder="회원명을 입력하세요"
           value={member}
@@ -47,11 +49,17 @@ const ParticipantHeader = ({
         />
       </div>
 
-      <div className="search-btns">
-        <button className="btn btn-search" onClick={onSearchButtonClick}>
+      <div className={styles.searchBtns}>
+        <button
+          className={`${styles.customBtn} ${styles.btnSearch}`}
+          onClick={onSearchButtonClick}
+        >
           검색
         </button>
-        <button className="btn btn-reset" onClick={onResetButtonClick}>
+        <button
+          className={`${styles.customBtn} ${styles.btnReset}`}
+          onClick={onResetButtonClick}
+        >
           초기화
         </button>
       </div>

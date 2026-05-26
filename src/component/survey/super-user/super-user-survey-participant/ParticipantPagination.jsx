@@ -1,3 +1,5 @@
+import styles from "./Participant.module.css";
+
 const pageOption = [10, 30, 50, 100];
 
 const ParticipantPagination = ({
@@ -13,10 +15,10 @@ const ParticipantPagination = ({
   }
 
   return (
-    <div className="pagination-bar">
-      <div className="page-size-select">
+    <div className={styles.paginationBar}>
+      <div className={styles.pageSizeSelect}>
         <select
-          className="search-select"
+          className={styles.searchSelect}
           value={pageSize}
           onChange={(e) => onPageSizeChange(e.target.value)}
         >
@@ -28,9 +30,9 @@ const ParticipantPagination = ({
         </select>
       </div>
 
-      <div className="page-btns">
+      <div className={styles.pageBtns}>
         <button
-          className="page-btn"
+          className={styles.pageBtn}
           onClick={() => onPageChange(Math.max(1, currentPage - 1))}
         >
           {"<"}
@@ -39,7 +41,7 @@ const ParticipantPagination = ({
         {pages.map((nowPage) => (
           <button
             key={nowPage}
-            className="page-btn"
+            className={styles.pageBtn}
             onClick={() => onPageChange(nowPage)}
           >
             {nowPage}
@@ -47,7 +49,7 @@ const ParticipantPagination = ({
         ))}
 
         <button
-          className="page-btn"
+          className={styles.pageBtn}
           onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
         >
           {">"}
