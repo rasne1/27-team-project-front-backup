@@ -1,32 +1,29 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { REGEX } from "../../../utils/regex.js";
+import { REGEX } from "../../utils/regex.js";
 import {
   emailDuplicateFetch,
   idDuplicateFetch,
   userRegistFetch,
-} from "../../../https/user/userRegistFetch.js";
-import { loginPageActions } from "../../../toolkit/slices/loginPageSlice.js";
+} from "../../https/user/userRegistFetch.js";
+import { loginPageActions } from "../../toolkit/slices/loginPageSlice.js";
 
 const passwordValidator = (password) => {
-  const isSizeValid = REGEX.size.test(password);
-  const isNumberValid = REGEX.number.test(password);
-  const isSpecialValid = REGEX.specialChar.test(password);
-  const isUpperLowerValid = REGEX.upperLowerCase.test(password);
+  const isSizeValid = REGEX.SIZE.test(password);
+  const isNumberValid = REGEX.NUMBER.test(password);
+  const isSpecialValid = REGEX.SPECIAL_CHAR.test(password);
+  const isUpperLowerValid = REGEX.UPPER_LOWER.test(password);
 
   if (isSizeValid && isNumberValid && isSpecialValid && isUpperLowerValid) {
     return { error: false, content: "사용 가능한 비밀번호입니다." };
   }
 
   return {
+    upperLowerCase: { error: !isUpperLowerValid, content: "영문 대소문자" },
+    number: { error: !isNumberValid, content: "숫자" },
+    special: { error: !isSpecialValid, content: "특수문자" },
     size: { error: !isSizeValid, content: "8자리 이상" },
-    number: { error: !isNumberValid, content: "숫자 포함" },
-    special: { error: !isSpecialValid, content: "특수문자 포함" },
-    upperLowerCase: {
-      error: !isUpperLowerValid,
-      content: "영문 대소문자 포함",
-    },
   };
 };
 
@@ -37,12 +34,15 @@ export const useSignUpForm = (role) => {
   const formRef = useRef({});
   const idTimerRef = useRef();
   const emailTimerRef = useRef();
+  const passwordTimerRef = useRef();
+  const confirmPasswordTimerRef = useRef();
 
   const [message, setMessage] = useState({
     id: null,
     email: null,
     password: null,
     confirmPassword: null,
+    authenticateCode: null,
   });
 
   const onChangeIdHandler = () => {
@@ -52,32 +52,34 @@ export const useSignUpForm = (role) => {
       clearTimeout(idTimerRef.current);
     }
 
-    if (idValue === "") {
+    if (message.id !== null) {
       setMessage((prev) => ({ ...prev, id: null }));
-      return;
     }
 
-    if (!REGEX.engAndNum.test(idValue)) {
-      setMessage((prev) => ({
-        ...prev,
-        id: { error: true, content: "영문과 숫자로만 구성" },
-      }));
+    if (idValue === "") {
       return;
     }
-
-    setMessage((prev) => ({ ...prev, id: { error: false, content: "" } }));
 
     idTimerRef.current = setTimeout(async () => {
+      if (!REGEX.ID.test(idValue)) {
+        setMessage((prev) => ({
+          ...prev,
+          id: { error: true, content: "영문, 숫자로만 구성된 5자리 이상" },
+        }));
+        return;
+      }
+
       const fetchResult = await idDuplicateFetch(idValue);
       if (fetchResult?.error === true && fetchResult?.content) {
         alert(fetchResult?.content);
         return;
       }
+
       setMessage((prev) => ({
         ...prev,
         id: { error: fetchResult.error, content: fetchResult.message },
       }));
-    }, 500);
+    }, 700);
   };
 
   const onChangeEmailHandler = () => {
@@ -87,22 +89,23 @@ export const useSignUpForm = (role) => {
       clearTimeout(emailTimerRef.current);
     }
 
-    if (emailValue === "") {
+    if (message.email !== null) {
       setMessage((prev) => ({ ...prev, email: null }));
-      return;
     }
 
-    if (!REGEX.email.test(emailValue)) {
-      setMessage((prev) => ({
-        ...prev,
-        email: { error: true, content: "이메일 형식이 아닙니다." },
-      }));
+    if (emailValue === "") {
       return;
     }
-
-    setMessage((prev) => ({ ...prev, email: { error: false, content: "" } }));
 
     emailTimerRef.current = setTimeout(async () => {
+      if (!REGEX.EMAIL.test(emailValue)) {
+        setMessage((prev) => ({
+          ...prev,
+          email: { error: true, content: "이메일 형식이 아닙니다." },
+        }));
+        return;
+      }
+
       const fetchResult = await emailDuplicateFetch(emailValue);
       if (fetchResult?.error === true && fetchResult?.content) {
         alert(fetchResult?.content);
@@ -113,47 +116,76 @@ export const useSignUpForm = (role) => {
         ...prev,
         email: { error: fetchResult.error, content: fetchResult.message },
       }));
-    }, 500);
+    }, 700);
   };
 
   const confirmPasswordCheck = (password, confirmPassword) => {
     if (!password || !confirmPassword) {
-      setMessage((prev) => ({ ...prev, confirmPassword: null }));
-      return;
+      return null;
     }
     const isMatch = password === confirmPassword;
-    setMessage((prev) => ({
-      ...prev,
-      confirmPassword: {
-        error: !isMatch,
-        content: isMatch
-          ? "비밀번호가 일치합니다."
-          : "비밀번호가 일치하지 않습니다.",
-      },
-    }));
+    return {
+      error: !isMatch,
+      content: isMatch
+        ? "비밀번호가 일치합니다."
+        : "비밀번호가 일치하지 않습니다.",
+    };
   };
 
   const onChangePasswordHandler = () => {
     const password = formRef.current.password?.value || "";
     const confirmPassword = formRef.current.confirmPassword?.value || "";
 
+    if (passwordTimerRef.current) {
+      clearTimeout(passwordTimerRef.current);
+    }
+
     if (password === "") {
-      setMessage((prev) => ({ ...prev, password: null }));
-      confirmPasswordCheck(password, confirmPassword);
       return;
     }
 
-    const passwordResult = passwordValidator(password);
-    setMessage((prev) => ({ ...prev, password: passwordResult }));
+    passwordTimerRef.current = setTimeout(() => {
+      const passwordResult = passwordValidator(password);
+      const confirmResult = confirmPasswordCheck(password, confirmPassword);
 
-    confirmPasswordCheck(password, confirmPassword);
+      setMessage((prev) => ({
+        ...prev,
+        password: passwordResult,
+        confirmPassword: confirmResult,
+      }));
+    }, 200);
   };
 
   const onChangeConfirmPasswordHandler = () => {
-    confirmPasswordCheck(
-      formRef.current.password?.value || "",
-      formRef.current.confirmPassword?.value || "",
-    );
+    const password = formRef.current.password?.value || "";
+    const confirmPassword = formRef.current.confirmPassword?.value || "";
+
+    if (confirmPasswordTimerRef.current) {
+      clearTimeout(confirmPasswordTimerRef.current);
+    }
+
+    if (message.confirmPassword !== null) {
+      setMessage((prev) => ({ ...prev, confirmPassword: null }));
+    }
+
+    if (confirmPassword === "") {
+      return;
+    }
+
+    confirmPasswordTimerRef.current = setTimeout(() => {
+      const confirmResult = confirmPasswordCheck(password, confirmPassword);
+      setMessage((prev) => ({ ...prev, confirmPassword: confirmResult }));
+    }, 500);
+  };
+
+  const onClickAuthenticateCodeHandler = () => {
+    setMessage((prev) => ({
+      ...prev,
+      authenticateCode: {
+        error: false,
+        content: "인증번호 일치",
+      },
+    }));
   };
 
   const onClickRegistHandler = async (e) => {
@@ -213,5 +245,6 @@ export const useSignUpForm = (role) => {
     onChangePasswordHandler,
     onChangeConfirmPasswordHandler,
     onClickRegistHandler,
+    onClickAuthenticateCodeHandler,
   };
 };

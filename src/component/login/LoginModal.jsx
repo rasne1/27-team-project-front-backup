@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from "react-redux";
 
 import { FindIdView } from "./FindIdView";
 import { FindPasswordView } from "./FindPasswordView";
-import { SignUpView } from "./regist/SignUpView";
 import { LoginView } from "./LoginView";
 import { loginPageActions } from "../../toolkit/slices/loginPageSlice";
 import { NotFoundUserView } from "./NotFoundUserView";
@@ -31,8 +30,6 @@ export const LoginModal = () => {
         return <FindIdView />;
       case "FIND_PW":
         return <FindPasswordView />;
-      case "SIGN_UP":
-        return <SignUpView />;
       case "NOT_FOUND_USER":
         return <NotFoundUserView />;
       case "FOUND_ID":

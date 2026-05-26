@@ -1,26 +1,28 @@
-import { useSelector } from "react-redux";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import EnvironmentMain from "../component/environment/EnvironmentMain.jsx";
+import { Layout } from "./Layout.jsx";
+import { Main } from "../component/template/Main.jsx";
+import { useSelector } from "react-redux";
+import { SignUpView } from "../component/regist/SignUpView.jsx";
+import UserList from "../component/user-page/components/super-user/UserList.jsx";
+import UserInfo from "../component/user-page/components/super-user/UserInfo.jsx";
 import FaqAdminPage from "../component/faq/page/FaqAdminPage.jsx";
 import FaqUserPage from "../component/faq/page/FaqUserPage.jsx";
 import InquiryAdminPage from "../component/Inquiry/page/InquiryAdminPage.jsx";
 import { AdminDashboard } from "../component/login/authenticationtest/AdminDashBoard";
 import { SuperAdminDashboard } from "../component/login/authenticationtest/SuperAdminDashBoard";
 import { UserDashboard } from "../component/login/authenticationtest/UserDashBoard";
-import { SignUpView } from "../component/login/regist/SignUpView.jsx";
 import SurveyCreate from "../component/survey/super-user/super-user-survey-create/SurveyCreate.jsx";
 import SurveyPage from "../component/survey/super-user/super-user-survey-email/SurveyPage.jsx";
 import ParticipantMain from "../component/survey/super-user/super-user-survey-participant/ParticipantMain.jsx";
-import { Main } from "../component/template/Main.jsx";
-import UserInfo from "../component/user-page/components/super-user/UserInfo.jsx";
-import UserList from "../component/user-page/components/super-user/UserList.jsx";
 import { generateRoute } from "../utils/routerUtils.jsx";
-import { Layout } from "./Layout.jsx";
 import DemandSurveyListMain from "../component/survey/super-user/super-user-survey-list/survey-list-main/DemandSurveyListMain";
 import PrePostSurveyListMain from "../component/survey/super-user/super-user-survey-list/survey-list-main/PrePostSurveyListMain.jsx";
 import SatisfactionSurveyListMain from "../component/survey/super-user/super-user-survey-list/survey-list-main/SatisfactionSurveyListMain";
 import UserMyPage from "../component/user-page/components/user/UserMyPage.jsx";
 import SurveyResult from "../component/survey/super-user/super-user-survey-result/SurveyResult.jsx";
+import EnvironmentMain from "../component/environment/EnvironmentMain.jsx";
+import AnswerMain from "../component/answer/components/AnswerMain.jsx";
+import QuestionCreateMain from "../component/questions/components/QuestionCreateMain.jsx";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -92,6 +94,10 @@ export const RouterAppProvider = () => {
           element: <UserInfo />,
         },
         {
+          path: "admin/:adminPkId",
+          element: <UserInfo />,
+        },
+        {
           path: "my-page",
           element: <UserMyPage />,
         },
@@ -106,6 +112,14 @@ export const RouterAppProvider = () => {
         {
           path: "usertest",
           element: <UserDashboard />,
+        },
+        {
+          path: "questions",
+          element: <QuestionCreateMain />,
+        },
+        {
+          path: "answer",
+          children: [{ path: "api/question/:qnaId", element: <AnswerMain /> }],
         },
         ...routes,
       ],

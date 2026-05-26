@@ -266,3 +266,49 @@
   width: 100%;
   gap: 0.5rem;
 }
+
+/* 첨부파일 전체를 감싸는 회색 박스 영역 */
+.user-attached-box {
+  margin-top: 20px;
+  padding: 12px;
+  background-color: #f8f9fa;
+  border-radius: 6px;
+}
+
+/* '첨부파일 (n개)' 타이틀 스타일 */
+.file-section-title {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.9em;
+  color: #495057;
+}
+
+/* 파일 목록 목록 초기화 */
+.file-download-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* 리스트 간 여백 제공 */
+.file-download-list li {
+  margin-bottom: 6px;
+}
+
+.file-download-list li:last-child {
+  margin-bottom: 0;
+}
+
+/* 파일 다운로드 링크 앵커 태그 */
+.file-download-link {
+  text-decoration: none;
+  color: #0056b3;
+  font-size: 0.9em;
+}
+
+/* 파일 용량 표시용 회색 텍스트 */
+.file-size-text {
+  color: #6c757d;
+  font-size: 0.9em;
+}
