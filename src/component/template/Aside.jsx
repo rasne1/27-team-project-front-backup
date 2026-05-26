@@ -75,10 +75,6 @@ export const Aside = () => {
                   {sub.name}
                 </Link>
               ))}
-              {/* TODO aside submenu 여기 아래에 서브메뉴 등록*/}
-              {/*<Link to="">*/}
-              {/*  <div></div>*/}
-              {/*</Link>*/}
             </div>
           )}
         </div>
