@@ -65,15 +65,15 @@ export const RouterAppProvider = () => {
           element: <SurveyCreate />,
         },
         {
-          path: "/participant",
+          path: "/participant/:svId",
           element: <ParticipantMain />,
         },
         {
-          path: "/surveyPage",
+          path: "/surveyPage/:svId",
           element: <SurveyPage />,
         },
         {
-          path: "/surveyResult",
+          path: "/surveyResult/:svId",
           element: <SurveyResult />,
         },
         {
