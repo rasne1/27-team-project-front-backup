@@ -155,6 +155,7 @@ export const faqThunks = {
   categoryList(envParentId) {
     return async (dispatcher) => {
       const categoryList = await fetchCategoryList(envParentId);
+      console.log(categoryList);
       dispatcher(faqActions.viewCategoryList(categoryList));
     };
   },
