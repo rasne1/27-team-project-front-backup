@@ -1,8 +1,21 @@
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import { faqThunks } from "../../toolkit/slices/faqSlice";
 
-export const InquiryTable = () => {
-  const { qnaList } = useSelector((store) => store.faq);
+export const InquiryTable = ({ currentPage, setCurrentPage, searchOption }) => {
+  const { qnaList, pagination } = useSelector((store) => store.faq);
+
+  const dispatcher = useDispatch();
+
+  const pages =
+    pagination.totalPages > 0
+      ? Array.from(
+          {
+            length: pagination.endPage - pagination.startPage + 1,
+          },
+          (_, index) => pagination.startPage + index,
+        )
+      : [];
 
   return (
     <>
@@ -55,6 +68,20 @@ export const InquiryTable = () => {
           ))}
         </tbody>
       </table>
+      <div className="pagination">
+        {pages.map((page) => (
+          <button
+            key={page}
+            onClick={() => {
+              setCurrentPage(page);
+
+              dispatcher(faqThunks.questionsList(searchOption, page, 10));
+            }}
+          >
+            {page}
+          </button>
+        ))}
+      </div>
     </>
   );
 };

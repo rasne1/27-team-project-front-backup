@@ -9,14 +9,14 @@ import { useDispatch } from "react-redux";
 import { faqThunks } from "../../../toolkit/slices/faqSlice";
 
 const FaqUserPage = () => {
-  const [selectCategory, setSelectCategory] = useState(1);
+  const [selectCategory, setSelectCategory] = useState("040100");
 
   const [keyword, setKeyword] = useState("");
 
   const dispatcher = useDispatch();
 
   useEffect(() => {
-    dispatcher(faqThunks.refresh(selectCategory));
+    dispatcher(faqThunks.refresh(selectCategory, 1, 10));
   }, [selectCategory]);
 
   return (
@@ -24,12 +24,13 @@ const FaqUserPage = () => {
       <FaqSidebar
         selectCategory={selectCategory}
         setSelectCategory={setSelectCategory}
+        setKeyword={setKeyword}
       />
 
       <div className={styles.faqMain}>
-        <FaqSearch setKeyword={setKeyword} />
+        <FaqSearch keyword={keyword} setKeyword={setKeyword} />
 
-        <FaqList keyword={keyword} />
+        <FaqList keyword={keyword} selectCategory={selectCategory} />
       </div>
     </div>
   );
