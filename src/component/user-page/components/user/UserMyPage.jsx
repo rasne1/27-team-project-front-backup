@@ -264,7 +264,7 @@ const UserMyPage = () => {
   return (
     <div className={styles.wrapper}>
       <section className={styles.infoPanel}>
-        {/* TODO: [74-1]아이디를 제외한 나머지 수정 가능 */}
+        {/* TODO: [74-1]아이디를 제외한 나머지 수정 가능: 이메일만 남음 */}
         <div className={styles.infoGrid}>
           <span className={styles.infoLabel}>아이디</span>
           <span className={styles.infoValue}>{usrId || "-"}</span>
@@ -305,7 +305,6 @@ const UserMyPage = () => {
       </section>
       <section className={styles.buttonArea}>
         <div className={styles.buttonArea}>
-          {/* TODO: [73-3]비밀번호 변경하면 로그아웃 후 재로그인 */}
           <button
             type="button"
             className="ok-btn"

@@ -322,7 +322,7 @@ const UserInfo = () => {
       )}
 
       {showPopup === "password" && !isAdminAccount && (
-        // TODO: [29-5]관리자에게 비밀번호 변경을 당한 사용자는 직후 로그인 때 비밀번호 재설정 필수
+        // TODO: [29-5]관리자에게 비밀번호 변경을 당한 사용자는 직후 로그인 때 비밀번호 재설정 필수(USR_IS_PASSWORD_RESET Y로 변경은 되어 있음)
         // TODO: 어드민도 마찬가지.
         // TODO: 로그아웃도 필요(본인 것일 때만)
         <div className={styles.modalOverlay}>

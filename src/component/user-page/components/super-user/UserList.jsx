@@ -21,7 +21,6 @@ const defaultSearchKeyword = {
   startDate: "",
   endDate: today,
   usrEmail: "",
-  adminAccountFilter: "EXCLUDE",
   withdrawUserFilter: "EXCLUDE",
 };
 
@@ -325,18 +324,6 @@ const UserList = () => {
                 placeholder="회원명을 입력하세요."
               />
             </div>
-            <label className={styles.filterField} htmlFor="adminAccountFilter">
-              <span>관리자 계정</span>
-              <select
-                id="adminAccountFilter"
-                name="adminAccountFilter"
-                value={searchKeyword.adminAccountFilter}
-                onChange={onChangeSearchKeywordHandler}>
-                <option value="EXCLUDE">관리자 계정 제외</option>
-                <option value="INCLUDE">관리자 계정 포함</option>
-                <option value="ONLY">관리자 계정만</option>
-              </select>
-            </label>
             <div className={`${styles.filterField} ${styles.dateFilterField}`}>
               <span>등록 기간</span>
               <div className={styles.dateRange}>
@@ -463,7 +450,6 @@ const UserList = () => {
                 <col className={styles.dateColumn} />
                 <col className={styles.dateColumn} />
                 <col className={styles.nameColumn} />
-                <col className={styles.nameColumn} />
               </colgroup>
               <thead>
                 <tr>
@@ -491,14 +477,13 @@ const UserList = () => {
                   <th>이메일</th>
                   <th>등록일</th>
                   <th>마지막 수정일</th>
-                  <th>등록자</th>
                   <th>마지막 수정자</th>
                 </tr>
               </thead>
               <tbody>
                 {users.length === 0 ? (
                   <tr>
-                    <td colSpan={10}>등록된 사용자가 없습니다.</td>
+                    <td colSpan={9}>등록된 사용자가 없습니다.</td>
                   </tr>
                 ) : (
                   users.map((user, index) => (
@@ -510,22 +495,11 @@ const UserList = () => {
                           : ""
                       }
                       onClick={() => {
-                        const accountPath =
-                          user.accountType === "ADMIN"
-                            ? `/admin/${user.usrPkId.trim()}`
-                            : `/user/${user.usrPkId.trim()}`;
-
-                        navigate(accountPath);
+                        navigate(`/user/${user.usrPkId.trim()}`);
                       }}>
                       <td
                         onClick={(event) => {
                           event.stopPropagation();
-                          if (
-                            user.accountType === "ADMIN" ||
-                            user.usrStatus?.envId?.trim() !== "030100"
-                          ) {
-                            return;
-                          }
                           onChangeUserCheckedHandler(user.usrPkId);
                         }}>
                         <input
@@ -538,10 +512,6 @@ const UserList = () => {
                           onChange={() =>
                             onChangeUserCheckedHandler(user.usrPkId)
                           }
-                          disabled={
-                            user.accountType === "ADMIN" ||
-                            user.usrStatus?.envId?.trim() !== "030100"
-                          }
                         />
                       </td>
                       <td>{pagination.startRow + index + 1}</td>
@@ -551,9 +521,6 @@ const UserList = () => {
                       <td>{maskEmail(user.usrEmail)}</td>
                       <td>{user.usrRegistDate}</td>
                       <td>{user.usrModifyDate || "-"}</td>
-                      <td>
-                        {maskName(user.usrCreateName || user.usrCreateId)}
-                      </td>
                       <td>
                         {maskName(user.usrModifyName || user.usrModifyId) ||
                           "-"}
