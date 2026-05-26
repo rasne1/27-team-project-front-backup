@@ -37,6 +37,8 @@ async function request(method, url, body) {
       alert("접근 권한이 없습니다. (관리자 전용)");
     } else if (response.status === 400) {
       alert("올바른 값을 입력해주세요");
+    } else if (response.status === 423) {
+      alert("비밀번호를 5번 이상 틀려 메일을 보냈습니다.");
     }
     throw new Error(`HTTP error! status: ${response.status}`);
   }

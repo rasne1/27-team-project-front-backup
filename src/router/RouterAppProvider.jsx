@@ -24,6 +24,7 @@ import EnvironmentMain from "../component/environment/EnvironmentMain.jsx";
 import SurveyPreviewMain from "../component/survey/super-user/super-user-survey-preview/SurveyPreviewMain.jsx";
 import AnswerMain from "../component/answer/components/AnswerMain.jsx";
 import QuestionCreateMain from "../component/questions/components/QuestionCreateMain.jsx";
+import ChangePasswordView from "../component/login/ChangePasswordView.jsx";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -125,6 +126,14 @@ export const RouterAppProvider = () => {
         {
           path: "answer",
           children: [{ path: "api/question/:qnaId", element: <AnswerMain /> }],
+        },
+        {
+          path: "/admin/changePassword",
+          element: <ChangePasswordView />,
+        },
+        {
+          path: "/user/changePassword",
+          element: <ChangePasswordView />,
         },
         ...routes,
       ],

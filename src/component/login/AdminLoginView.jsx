@@ -4,8 +4,8 @@ import { fetchWrapper } from "./utils/fetchWrapper.js";
 import { loginPageActions } from "../../toolkit/slices/loginPageSlice";
 import { useDispatch } from "react-redux";
 import { AuthLayout } from "./layout/AuthLayout";
-import { AuthInput } from "./layout/AuthInput";
 import { useRef } from "react";
+import { Input } from "../template/Input.jsx";
 
 export const AdminLoginView = () => {
   const dispatch = useDispatch();
@@ -34,8 +34,8 @@ export const AdminLoginView = () => {
   return (
     <AuthLayout title="관리자 로그인">
       <form ref={formAreaRef} onSubmit={(e) => e.preventDefault()}>
-        <AuthInput label="아이디" name="usrId" />
-        <AuthInput label="비밀번호" name="usrPassword" type="password" />
+        <Input label="아이디" name="usrId" />
+        <Input label="비밀번호" name="usrPassword" type="password" />
         <div className={styles.buttonRow}>
           <button className={styles.loginBtn} onClick={onClickSaveButton}>
             관리자 로그인
