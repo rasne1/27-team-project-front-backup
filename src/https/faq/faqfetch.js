@@ -1,19 +1,29 @@
 import { fetchWrapper } from "../../component/login/utils/fetchWrapper";
 
-export const fetchFaqByCategoryId = async (envId) => {
+export const fetchFaqByCategoryId = async (envId, currentPage, pageSize) => {
   try {
     return await fetchWrapper.get(
-      `http://192.168.211.23:8080/api/faq/${envId}`,
+      `http://192.168.211.23:8080/api/faq/${envId}?currentPage=${currentPage}&pageSize=${pageSize}`,
     );
   } catch (e) {
     return { error: "서비스 중지" };
   }
 };
 
-export const fetchFaqAdminList = async (envId) => {
+export const fetchFaqAdminList = async (envId, currentPage, pageSize) => {
   try {
     return await fetchWrapper.get(
-      `http://192.168.211.23:8080/api/admin/faq/${envId}`,
+      `http://192.168.211.23:8080/api/admin/faq/${envId}?currentPage=${currentPage}&pageSize=${pageSize}`,
+    );
+  } catch (e) {
+    return { error: "서비스 중지" };
+  }
+};
+
+export const fetchFaqAdminAllList = async (envId) => {
+  try {
+    return await fetchWrapper.get(
+      `http://192.168.211.23:8080/api/admin/faq/all/${envId}`,
     );
   } catch (e) {
     return { error: "서비스 중지" };
@@ -118,7 +128,6 @@ export const fetchQuestionsList = async (searchOption = {}) => {
 };
 
 export const fetchCategoryList = async (envParentId) => {
-  console.log(envParentId);
   try {
     return await fetchWrapper.get(
       `http://192.168.211.23:8080/api/faq/categoryList?envParentId=${envParentId}`,
@@ -140,7 +149,6 @@ export const fetchAddCategory = async (category) => {
 };
 
 export const fetchDeleteCategory = async (envId, envParentId) => {
-  console.log("dk" + envParentId);
   return await fetchWrapper.post(
     `http://192.168.211.23:8080/api/admin/faq/delete/category/${envId}?envParentId=${envParentId}`,
   );

@@ -5,6 +5,7 @@ import { InquiryTable } from "../InquiryTable";
 
 const InquiryAdminPage = () => {
   const [envParentId] = useState("060000");
+  const [currentPage, setCurrentPage] = useState(1);
   const [searchOption, setSearchOption] = useState({
     envId: "",
     qnaState: "",
@@ -17,9 +18,15 @@ const InquiryAdminPage = () => {
         envParentId={envParentId}
         searchOption={searchOption}
         setSearchOption={setSearchOption}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
       />
 
-      <InquiryTable searchOption={searchOption} />
+      <InquiryTable
+        searchOption={searchOption}
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+      />
     </div>
   );
 };

@@ -1,3 +1,5 @@
+import { Input } from "../../../../template/Input.jsx";
+
 const InfoChange = ({
   title,
   label,
@@ -15,8 +17,9 @@ const InfoChange = ({
         <span>{currentValue}</span>
       </div>
       <div>
-        <span>새로운 {label}</span>
-        <input
+        <Input
+          id={`change-${label}`}
+          label={`새로운 ${label}`}
           type="text"
           value={value}
           onChange={onChange}
@@ -24,10 +27,13 @@ const InfoChange = ({
         />
       </div>
       <div>
-        <button type="button" onClick={onClose}>
+        <button type="button" className="cancel-btn" onClick={onClose}>
           취소
         </button>
-        <button type="button" onClick={onChangeButtonClick}>
+        <button
+          type="button"
+          className="submit-btn"
+          onClick={onChangeButtonClick}>
           변경
         </button>
       </div>

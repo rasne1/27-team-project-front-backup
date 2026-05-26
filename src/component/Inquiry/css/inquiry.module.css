@@ -1,0 +1,98 @@
+.inquiryAdminPage {
+  width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.inquirySearchBox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 20px;
+  margin-bottom: 24px;
+
+  border: 1px solid #dcdcdc;
+  border-radius: 10px;
+
+  background-color: #ffffff;
+}
+
+.inquirySearchBox select,
+.inquirySearchBox input {
+  height: 40px;
+  padding: 0 12px;
+
+  border: 1px solid #cfcfcf;
+  border-radius: 6px;
+
+  outline: none;
+}
+
+.inquirySearchBox input {
+  width: 220px;
+}
+
+.inquirySearchBox button {
+  height: 40px;
+  padding: 0 18px;
+
+  border: none;
+  border-radius: 6px;
+
+  background-color: #2f6fed;
+  color: white;
+
+  cursor: pointer;
+}
+
+.inquiryTable {
+  width: 100%;
+
+  border-collapse: collapse;
+
+  background-color: white;
+}
+
+.inquiryTable thead {
+  background-color: #f3f5f7;
+}
+
+.inquiryTable th {
+  padding: 14px 10px;
+
+  border-top: 2px solid #dcdcdc;
+  border-bottom: 1px solid #dcdcdc;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  text-align: center;
+}
+
+.inquiryTable td {
+  padding: 14px 10px;
+
+  border-bottom: 1px solid #ececec;
+
+  text-align: center;
+  font-size: 14px;
+}
+
+.inquiryTable tbody tr:hover {
+  background-color: #fafafa;
+}
+
+.waitRow {
+  color: red;
+}
+
+.completeStatus {
+  color: #222;
+  font-weight: 600;
+}
+
+.inquiryTitle {
+  text-align: left;
+  cursor: pointer;
+}

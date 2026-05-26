@@ -7,6 +7,11 @@ import {
   surveyFetch,
   fetchSurveyStat,
   fetchSurveyTextAnswer,
+  fetchSurveyPreviewStat,
+  fetchSurveyPreviewTextAnswer,
+  fetchSurveyPreviewParticipation,
+  //   fetchSurveyCompareStat,
+  //   fetchSurveyCompareRanking,
 } from "../../https/survey/surveyFetch";
 
 export const surveySlice = createSlice({
@@ -29,6 +34,9 @@ export const surveySlice = createSlice({
     surveyQuestions: [],
     surveyStat: [],
     surveyTextAnswer: [],
+    surveyPreviewParticipation: {},
+    // surveyCompareStat: null, 나중에 작년 값 넣으면 주석 해제
+    // surveyCompareRanking: null,
   },
   reducers: {
     addSurvey: (state, action) => {
@@ -53,6 +61,8 @@ export const surveySlice = createSlice({
       state.pagination = action.payload;
     },
     setSurveyQuestions: (state, action) => {
+      console.log("setSurveyQuestions payload", action.payload);
+
       state.surveyQuestions = action.payload;
     },
     setSurveyStat: (state, action) => {
@@ -61,8 +71,14 @@ export const surveySlice = createSlice({
     setSurveyTextAnswer: (state, action) => {
       state.surveyTextAnswer = action.payload;
     },
+    setSurveyPreviewParticipation: (state, action) => {
+      state.surveyPreviewParticipation = action.payload;
+    },
     // setSelectedSurveyId: (state, action) => {
     //   state.selectedSurveyId = action.payload;
+    // },
+    // setSurveyCompareRanking: (state, action) => {
+    //   state.surveyCompareRanking = action.payload;
     // },
   },
 });
@@ -129,6 +145,60 @@ export const surveyThunks = {
       dispatcher(surveyActions.setSurveyTextAnswer(response));
     };
   },
+
+  getSurveyPreviewStat(svId) {
+    return async (dispatcher) => {
+      const response = await fetchSurveyPreviewStat(svId);
+
+      dispatcher(surveyActions.setSurveyStat(response.result ?? response));
+    };
+  },
+
+  getSurveyPreviewTextAnswer(svId) {
+    return async (dispatcher) => {
+      const response = await fetchSurveyPreviewTextAnswer(svId);
+
+      dispatcher(
+        surveyActions.setSurveyTextAnswer(response.result ?? response),
+      );
+    };
+  },
+
+  getSurveyPreviewParticipation(svId) {
+    return async (dispatcher) => {
+      const response = await fetchSurveyPreviewParticipation(svId);
+
+      dispatcher(
+        surveyActions.setSurveyPreviewParticipation(
+          response.result ?? response,
+        ),
+      );
+    };
+  },
+
+  // getSurveyCompareStat(svId) {
+  //   return async (dispatcher) => {
+  //     const response = await fetchSurveyCompareStat(svId);
+
+  //     dispatcher(
+  //       surveyActions.setSurveyCompareStat(
+  //         response.result ?? response,
+  //       ),
+  //     );
+  //   };
+  // },
+
+  // getSurveyCompareRanking(svId) {
+  //   return async (dispatcher) => {
+  //     const response = await fetchSurveyCompareRanking(svId);
+
+  //     dispatcher(
+  //       surveyActions.setSurveyCompareRanking(
+  //         response.result ?? response,
+  //       ),
+  //     );
+  //   };
+  // },
 
   // saveSurvey(surveyData) {
   //   return async (dispatcher) => {

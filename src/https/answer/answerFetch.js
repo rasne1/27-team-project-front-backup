@@ -7,12 +7,11 @@ export const fetchAddAnswer = async (qnaId, content, ansFiles) => {
   }
 
   try {
-    const jwt = null; //TODO: jwt 기능 생길 시 사용
     const fetchResult = await fetch("http://localhost:8080/api/answer/write", {
       method: "POST",
       headers: {
-        Authorization: jwt,
-      }, //TODO: jwt 기능 생길 시 사용
+        Authorization: sessionStorage.getItem("accessToken") || "",
+      },
       body: formData,
     });
 

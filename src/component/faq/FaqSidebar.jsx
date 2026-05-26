@@ -8,6 +8,7 @@ import { faqThunks } from "../../toolkit/slices/faqSlice";
 export const FaqSidebar = ({
   selectCategory,
   setSelectCategory,
+  setKeyword,
   isAdmin,
   openModal,
 }) => {
@@ -46,7 +47,10 @@ export const FaqSidebar = ({
           className={`${styles.faqCategory} ${
             selectCategory === category.envId ? styles.active : ""
           }`}
-          onClick={() => setSelectCategory(category.envId)}
+          onClick={() => {
+            setKeyword("");
+            setSelectCategory(category.envId);
+          }}
         >
           {category.envName}
         </div>

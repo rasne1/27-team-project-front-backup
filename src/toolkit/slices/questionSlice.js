@@ -33,17 +33,17 @@ export const questionSlice = createSlice({
 export const questionAction = questionSlice.actions;
 
 export const questionThunk = {
-  write(subject, content, envName, qnaName, qnaCompanyName, qnaEmail, files) {
+  write(title, content, envId, qnaName, qnaCompanyName, usrPkId, files) {
     return async (dispatcher) => {
       const questionAddData = await fetchAddQuestion(
         // TODO: jwt 기능 생길 시 사용
         // sessionStorage.getItem("jwt")
-        subject,
+        title,
         content,
-        envName,
+        envId,
         qnaName,
         qnaCompanyName,
-        qnaEmail,
+        usrPkId,
         files,
       );
       if (questionAddData.error) {

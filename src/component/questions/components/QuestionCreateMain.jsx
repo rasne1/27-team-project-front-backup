@@ -46,7 +46,11 @@ function QuestionCreateMain() {
   };
 
   const removeFile = (index) => {
-    setFiles((prev) => prev.filter((_, i) => i !== index));
+    setFiles((prev) =>
+      prev.filter((file, i) => {
+        return i !== index;
+      }),
+    );
   };
 
   // 드래그 이벤트 핸들러
@@ -81,9 +85,6 @@ function QuestionCreateMain() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // 여기서 titleRef.current.value, contentRef.current.value와
-    // 현재 state에 있는 files 배열을 묶어서 FormData로 보내면 끝!
-
     questionDispatcher(
       questionThunk.write(
         titleRef.current.value,
@@ -91,7 +92,7 @@ function QuestionCreateMain() {
         envIdRef.current.value,
         questionUserInfo.usrName,
         questionUserInfo.usrCompanyName,
-        questionUserInfo.usrEmail,
+        questionUserInfo.usrPkId,
         files,
       ),
     );

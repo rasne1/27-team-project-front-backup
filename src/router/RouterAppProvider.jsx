@@ -23,6 +23,9 @@ import SurveyResult from "../component/survey/super-user/super-user-survey-resul
 import EnvironmentMain from "../component/environment/EnvironmentMain.jsx";
 import { AdminSignUpMain } from "../component/regist/AdminSignUpMain.jsx";
 import { AdminViewMain } from "../component/user-page/admin/AdminViewMain.jsx";
+import SurveyPreviewMain from "../component/survey/super-user/super-user-survey-preview/SurveyPreviewMain.jsx";
+import AnswerMain from "../component/answer/components/AnswerMain.jsx";
+import QuestionCreateMain from "../component/questions/components/QuestionCreateMain.jsx";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -74,6 +77,10 @@ export const RouterAppProvider = () => {
           element: <SurveyResult />,
         },
         {
+          path: "/survey-preview/:svId",
+          element: <SurveyPreviewMain />,
+        },
+        {
           path: "/survey-list/demand",
           element: <DemandSurveyListMain />,
         },
@@ -120,6 +127,14 @@ export const RouterAppProvider = () => {
         {
           path: "admin-search",
           element: <AdminViewMain />,
+        },
+        {
+          path: "questions",
+          element: <QuestionCreateMain />,
+        },
+        {
+          path: "answer",
+          children: [{ path: "api/question/:qnaId", element: <AnswerMain /> }],
         },
         ...routes,
       ],

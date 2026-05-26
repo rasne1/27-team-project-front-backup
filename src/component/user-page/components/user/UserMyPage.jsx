@@ -1,11 +1,49 @@
 import { useEffect, useState } from "react";
+import { MessageInput } from "../../../template/MessageInput.jsx";
 import InfoChange from "./component/InfoChange";
 import {
   userFetchMyInfo,
+  userFetchUpdateMyPassword,
   userFetchUpdateMyInfo,
   userFetchWithdrawMyInfo,
 } from "../../../../https/user/userFetch";
 import { useNavigate } from "react-router-dom";
+import styles from "../../css/userPage.module.css";
+import { REGEX } from "../../../../utils/regex";
+
+const passwordValidator = (password) => {
+  const isSizeValid = REGEX.SIZE.test(password);
+  const isNumberValid = REGEX.NUMBER.test(password);
+  const isSpecialValid = REGEX.SPECIAL_CHAR.test(password);
+  const isUpperLowerValid = REGEX.UPPER_LOWER.test(password);
+
+  if (isSizeValid && isNumberValid && isSpecialValid && isUpperLowerValid) {
+    return { error: false, content: "사용 가능한 비밀번호입니다." };
+  }
+
+  return {
+    upperLowerCase: { error: !isUpperLowerValid, content: "영문 대소문자" },
+    number: { error: !isNumberValid, content: "숫자" },
+    special: { error: !isSpecialValid, content: "특수문자" },
+    size: { error: !isSizeValid, content: "8자리 이상" },
+  };
+};
+
+const confirmPasswordCheck = (password, confirmPassword) => {
+  if (!password || !confirmPassword) {
+    return null;
+  }
+
+  const isMatch = password === confirmPassword;
+
+  return {
+    error: !isMatch,
+    content: isMatch
+      ? "비밀번호가 일치합니다."
+      : "비밀번호가 일치하지 않습니다.",
+  };
+};
+
 const UserMyPage = () => {
   const navigate = useNavigate();
   const [showPopup, setShowPopup] = useState();
@@ -17,6 +55,16 @@ const UserMyPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [deleteReason, setDeleteReason] = useState("");
   const [isDelete, setIsDelete] = useState(false);
+  const [passwordInfo, setPasswordInfo] = useState({
+    currentPassword: "",
+    newPassword: "",
+    newPasswordConfirm: "",
+  });
+  const [passwordMessage, setPasswordMessage] = useState({
+    newPassword: null,
+    newPasswordConfirm: null,
+  });
+  const [isPasswordChanging, setIsPasswordChanging] = useState(false);
   useEffect(() => {
     const loadMyInfo = async () => {
       setIsLoading(true);
@@ -40,7 +88,7 @@ const UserMyPage = () => {
   }, []);
 
   if (isLoading) {
-    return <div>불러오는 중...</div>;
+    return <div className={styles.wrapper}>불러오는 중...</div>;
   }
 
   const buttonClickHandler = (func) => {
@@ -49,11 +97,20 @@ const UserMyPage = () => {
   };
 
   const closeButtonClickHandler = () => {
-    if (isDelete) {
+    if (isDelete || isPasswordChanging) {
       return;
     }
     setChangeValue("");
     setDeleteReason("");
+    setPasswordInfo({
+      currentPassword: "",
+      newPassword: "",
+      newPasswordConfirm: "",
+    });
+    setPasswordMessage({
+      newPassword: null,
+      newPasswordConfirm: null,
+    });
     setShowPopup();
   };
 
@@ -82,6 +139,94 @@ const UserMyPage = () => {
     setUsrName(updateResult.body.user?.usrName || "");
     setUsrCompanyName(updateResult.body.user?.usrCompanyName || "");
     closeButtonClickHandler();
+  };
+
+  const passwordInputChangeHandler = (event) => {
+    const { name, value } = event.target;
+    const nextPasswordInfo = { ...passwordInfo, [name]: value };
+
+    setPasswordInfo(nextPasswordInfo);
+
+    if (name === "newPassword") {
+      setPasswordMessage({
+        newPassword: value === "" ? null : passwordValidator(value),
+        newPasswordConfirm: confirmPasswordCheck(
+          value,
+          nextPasswordInfo.newPasswordConfirm,
+        ),
+      });
+      return;
+    }
+
+    if (name === "newPasswordConfirm") {
+      setPasswordMessage((prevMessage) => ({
+        ...prevMessage,
+        newPasswordConfirm: confirmPasswordCheck(
+          nextPasswordInfo.newPassword,
+          value,
+        ),
+      }));
+    }
+  };
+
+  const passwordChangeButtonClickHandler = async () => {
+    const currentPassword = passwordInfo.currentPassword;
+    const newPassword = passwordInfo.newPassword;
+    const newPasswordConfirm = passwordInfo.newPasswordConfirm;
+
+    if (isPasswordChanging) {
+      return;
+    }
+
+    if (
+      !currentPassword.trim() ||
+      !newPassword.trim() ||
+      !newPasswordConfirm.trim()
+    ) {
+      alert("비밀번호를 모두 입력하세요.");
+      return;
+    }
+
+    const newPasswordMessage = passwordValidator(newPassword);
+    const newPasswordConfirmMessage = confirmPasswordCheck(
+      newPassword,
+      newPasswordConfirm,
+    );
+    const hasPasswordError =
+      newPasswordMessage?.error === true
+        ? newPasswordMessage.error
+        : Object.values(newPasswordMessage).some(
+            (item) => item?.error === true,
+          );
+
+    if (hasPasswordError || newPasswordConfirmMessage?.error) {
+      setPasswordMessage({
+        newPassword: newPasswordMessage,
+        newPasswordConfirm: newPasswordConfirmMessage,
+      });
+      alert("새 비밀번호 규정을 확인해주세요.");
+      return;
+    }
+
+    setIsPasswordChanging(true);
+
+    try {
+      const updateResult = await userFetchUpdateMyPassword({
+        currentPassword,
+        newPassword,
+      });
+
+      if (updateResult.errors || !updateResult.body) {
+        alert(updateResult.errors || "비밀번호를 변경하지 못했습니다.");
+        return;
+      }
+
+      sessionStorage.removeItem("accessToken");
+      alert("비밀번호가 변경되었습니다. 다시 로그인해주세요.");
+      navigate("/");
+    } finally {
+      setIsPasswordChanging(false);
+    }
   };
 
   const withdrawButtonClickHandler = async () => {
@@ -117,28 +262,34 @@ const UserMyPage = () => {
   // TODO: [72-3]5회 이상 틀리면 로그아웃 및 로그인 제한 30분
 
   return (
-    <>
-      <section>
-        <div>
-          {/* TODO: [74-1]아이디를 제외한 나머지 수정 가능 */}
-          <span>아이디</span>
-          <span>{usrId || "-"}</span>
+    <div className={styles.wrapper}>
+      <section className={styles.infoPanel}>
+        {/* TODO: [74-1]아이디를 제외한 나머지 수정 가능 */}
+        <div className={styles.infoGrid}>
+          <span className={styles.infoLabel}>아이디</span>
+          <span className={styles.infoValue}>{usrId || "-"}</span>
 
-          <span>회원명</span>
-          <span>{usrName || "-"}</span>
+          <span className={styles.infoLabel}>회원명</span>
+          <span className={styles.infoValue}>{usrName || "-"}</span>
+
+          <span className={styles.infoLabel}>회사명</span>
+          <span className={styles.infoValue}>{usrCompanyName || "-"}</span>
+
+          <span className={styles.infoLabel}>이메일</span>
+          <span className={styles.infoValue}>{usrEmail || "-"}</span>
+        </div>
+        <div className={styles.infoActions}>
           <button
             type="button"
+            className="ok-btn"
             onClick={() => {
               buttonClickHandler("name", usrName);
             }}>
             회원명 변경
           </button>
-        </div>
-        <div>
-          <span>회사명</span>
-          <span>{usrCompanyName || "-"}</span>
           <button
             type="button"
+            className="ok-btn"
             onClick={() => {
               buttonClickHandler("company", usrCompanyName);
             }}>
@@ -147,109 +298,189 @@ const UserMyPage = () => {
 
           {/* TODO: [74-2, 75-2]이메일 수정은 이메일 인증(인증번호) 필요{EmailChange.jsx} */}
           {/* TODO: [74-2, 75-1]이메일 수정하면 로그아웃 -> 로그인 때 이메일 인증 완료했는지 확인 */}
-          <span>이메일</span>
-          <span>{usrEmail || "-"}</span>
-          <button type="button">이메일 변경</button>
+          <button type="button" className="ok-btn">
+            이메일 변경
+          </button>
         </div>
       </section>
-      <section>
-        <div>
+      <section className={styles.buttonArea}>
+        <div className={styles.buttonArea}>
           {/* TODO: [73-3]비밀번호 변경하면 로그아웃 후 재로그인 */}
-          <button type="button">비밀번호 변경</button>
-          <button type="button" onClick={() => buttonClickHandler("withdraw")}>
+          <button
+            type="button"
+            className="ok-btn"
+            onClick={() => buttonClickHandler("password")}>
+            비밀번호 변경
+          </button>
+          <button
+            type="button"
+            className="cancel-btn"
+            onClick={() => buttonClickHandler("withdraw")}>
             탈퇴
           </button>
         </div>
       </section>
-      <section>
-        <table>
-          {/* TODO: [77-1]사용자 본인이 참여한 설문 조회 */}
-          <thead>
-            <tr>
-              <th>순번</th>
-              {/* TODO: [77-2]설문명 누르면 설문 내용과 응답 내용 조회 */}
-              <th>설문명</th>
-              <th>설문 기간(시작날짜-종료날짜)</th>
-              {/* TODO: [78-1]설문 기간이 종료되지 않았으면 제출 철회 가능 */}
-              {/* TODO: [78-2]제출 철회한 설문은 재응답 불가 */}
-              <th>제출 철회</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-          </tbody>
-        </table>
+      <section className={styles.tableSection}>
+        <div className={styles.tableArea}>
+          <table>
+            {/* TODO: [77-1]사용자 본인이 참여한 설문 조회 */}
+            <thead>
+              <tr>
+                <th>순번</th>
+                {/* TODO: [77-2]설문명 누르면 설문 내용과 응답 내용 조회 */}
+                <th>설문명</th>
+                <th>설문 기간(시작날짜-종료날짜)</th>
+                {/* TODO: [78-1]설문 기간이 종료되지 않았으면 제출 철회 가능 */}
+                {/* TODO: [78-2]제출 철회한 설문은 재응답 불가 */}
+                <th>제출 철회</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         {/* 참여 설문 테이블 */}
         {/* 참여 설문 조회 */}
         {/* 참여 설문 취소 */}
       </section>
       {showPopup === "name" && (
-        <div>
-          <InfoChange
-            titile="회원명 변경"
-            label="회원명"
-            currentValue={usrName}
-            value={changeValue}
-            onChange={(event) => setChangeValue(event.target.value)}
-            onClose={closeButtonClickHandler}
-            onChangeButtonClick={changeButtonClickHandler}
-          />
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalBox}>
+            <InfoChange
+              title="회원명 변경"
+              label="회원명"
+              currentValue={usrName}
+              value={changeValue}
+              onChange={(event) => setChangeValue(event.target.value)}
+              onClose={closeButtonClickHandler}
+              onChangeButtonClick={changeButtonClickHandler}
+            />
+          </div>
         </div>
       )}
       {showPopup === "company" && (
-        <div>
-          <InfoChange
-            titile="회사명 변경"
-            label="회사명"
-            currentValue={usrCompanyName}
-            value={changeValue}
-            onChange={(event) => setChangeValue(event.target.value)}
-            onClose={closeButtonClickHandler}
-            onChangeButtonClick={changeButtonClickHandler}
-          />
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalBox}>
+            <InfoChange
+              title="회사명 변경"
+              label="회사명"
+              currentValue={usrCompanyName}
+              value={changeValue}
+              onChange={(event) => setChangeValue(event.target.value)}
+              onClose={closeButtonClickHandler}
+              onChangeButtonClick={changeButtonClickHandler}
+            />
+          </div>
         </div>
       )}
       {showPopup === "withdraw" && (
-        <div>
-          <div>
-            <h2>사용자 계정 탈퇴</h2>
-          </div>
-          <div>
-            <div className="user-caution">
-              탈퇴는 되돌릴 수 없으며, 설문 참여 기록은 사라지지 않습니다. 탈퇴
-              후 동일한 이메일, 아이디로 가입해도 이전 설문 참여 기록은 조회되지
-              않습니다.
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalBox}>
+            <div>
+              <h2>사용자 계정 탈퇴</h2>
             </div>
-            <textarea
-              value={deleteReason}
-              maxLength={100}
-              onChange={(event) => setDeleteReason(event.target.value)}
-              placeholder="삭제 사유를 입력하세요."
-              disabled={isDelete}
-            />
-          </div>
-          <div>
-            <button
-              type="button"
-              onClick={closeButtonClickHandler}
-              disabled={isDelete}>
-              취소
-            </button>
-            <button
-              type="button"
-              onClick={withdrawButtonClickHandler}
-              disabled={isDelete}>
-              탈퇴
-            </button>
+            <div className={styles.searchArea}>
+              <div className={styles.resultCount}>
+                탈퇴는 되돌릴 수 없으며, 설문 참여 기록은 사라지지 않습니다.
+                탈퇴 후 동일한 이메일, 아이디로 가입해도 이전 설문 참여 기록은
+                조회되지 않습니다.
+              </div>
+              <textarea
+                value={deleteReason}
+                maxLength={100}
+                onChange={(event) => setDeleteReason(event.target.value)}
+                placeholder="삭제 사유를 입력하세요."
+                disabled={isDelete}
+              />
+            </div>
+            <div className={styles.buttonArea}>
+              <button
+                type="button"
+                className="cancel-btn"
+                onClick={closeButtonClickHandler}
+                disabled={isDelete}>
+                취소
+              </button>
+              <button
+                type="button"
+                className="cancel-btn"
+                onClick={withdrawButtonClickHandler}
+                disabled={isDelete}>
+                탈퇴
+              </button>
+            </div>
           </div>
         </div>
       )}
-    </>
+      {showPopup === "password" && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalBox}>
+            <div>
+              <h2>비밀번호 변경</h2>
+            </div>
+            <div className={styles.searchArea}>
+              <MessageInput
+                id="currentPassword"
+                label="현재 비밀번호"
+                name="currentPassword"
+                type="password"
+                value={passwordInfo.currentPassword}
+                onChange={passwordInputChangeHandler}
+                placeholder="현재 비밀번호를 입력하세요."
+                disabled={isPasswordChanging}
+              />
+              <MessageInput
+                id="newPassword"
+                label="새 비밀번호"
+                name="newPassword"
+                type="password"
+                value={passwordInfo.newPassword}
+                onChange={passwordInputChangeHandler}
+                message={passwordMessage.newPassword}
+                placeholder="새 비밀번호를 입력하세요."
+                disabled={isPasswordChanging}
+              />
+              <MessageInput
+                id="newPasswordConfirm"
+                label="새 비밀번호 확인"
+                name="newPasswordConfirm"
+                type="password"
+                value={passwordInfo.newPasswordConfirm}
+                onChange={passwordInputChangeHandler}
+                message={passwordMessage.newPasswordConfirm}
+                placeholder="새 비밀번호를 다시 입력하세요."
+                disabled={isPasswordChanging}
+              />
+              <div className={styles.resultCount}>
+                비밀번호 변경 후 다시 로그인해야 합니다.
+              </div>
+            </div>
+            <div className={styles.buttonArea}>
+              <button
+                type="button"
+                className="cancel-btn"
+                onClick={closeButtonClickHandler}
+                disabled={isPasswordChanging}>
+                취소
+              </button>
+              <button
+                type="button"
+                className="submit-btn"
+                onClick={passwordChangeButtonClickHandler}
+                disabled={isPasswordChanging}>
+                변경
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
 
