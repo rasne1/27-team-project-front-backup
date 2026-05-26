@@ -9,9 +9,7 @@ const ChangePasswordView = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  // 0. 주소창에서 user 빼오기
   const userType = window.location.pathname.split("/")[1];
-  // 1. 주소창의 ?token=xxxx-xxxx 값을 맑게 추출합니다.
   const token = searchParams.get("token");
 
   const [password, setPassword] = useState("");
@@ -35,7 +33,6 @@ const ChangePasswordView = () => {
     }
 
     try {
-      // 2. 백엔드 ChangePasswordVO 규격(token, password, passwordCheck)에 맞춰 전송
       const currentIp = window.location.hostname;
       const response = await fetchWrapper.post(
         `http://${currentIp}:8080/api/${userType}/changePassword`,
@@ -46,11 +43,9 @@ const ChangePasswordView = () => {
         },
       );
 
-      // 3. 성공 시 안내 후 메인 화면으로 튕겨주기
       alert(response.message || "비밀번호가 성공적으로 변경되었습니다.");
-      navigate("/"); // 관리자 로그인 경로로 이동
+      navigate("/");
     } catch (error) {
-      // CommonService 던진 400 에러(만료, 유효하지 않음 등) 처리
       alert(
         error.message || "비밀번호 변경에 실패했습니다. 다시 시도해 주세요.",
       );
