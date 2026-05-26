@@ -286,6 +286,18 @@ const UserList = () => {
     );
   };
 
+  const userTableColumns = [
+    { key: "checkbox", className: styles.checkboxColumn },
+    { key: "rnum" },
+    { key: "usrId" },
+    { key: "usrCompanyName" },
+    { key: "usrName" },
+    { key: "usrEmail" },
+    { key: "usrRegistDate", className: styles.dateColumn },
+    { key: "usrModifyDate", className: styles.dateColumn },
+    { key: "usrModifyName", className: styles.nameColumn },
+  ];
+
   return (
     <div className={styles.wrapper}>
       <form onSubmit={onSearchSubmitHandler}>
@@ -441,15 +453,9 @@ const UserList = () => {
           <div className={styles.tableScroll}>
             <table>
               <colgroup>
-                <col className={styles.checkboxColumn} />
-                <col />
-                <col />
-                <col />
-                <col />
-                <col />
-                <col className={styles.dateColumn} />
-                <col className={styles.dateColumn} />
-                <col className={styles.nameColumn} />
+                {userTableColumns.map((col) => (
+                  <col key={col.key} className={col.className} />
+                ))}
               </colgroup>
               <thead>
                 <tr>
@@ -483,7 +489,9 @@ const UserList = () => {
               <tbody>
                 {users.length === 0 ? (
                   <tr>
-                    <td colSpan={9}>등록된 사용자가 없습니다.</td>
+                    <td colSpan={userTableColumns.length}>
+                      등록된 사용자가 없습니다.
+                    </td>
                   </tr>
                 ) : (
                   users.map((user, index) => (
