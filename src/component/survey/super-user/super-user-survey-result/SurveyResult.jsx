@@ -16,23 +16,23 @@ const SurveyResult = () => {
     surveyTextAnswer,
   } = useSelector((state) => state.survey);
 
-  useEffect(() => {
-    // 확인용 임시 데이터-> 수정필요
-    const testId = "SV-20260514-000001";
-    dispatch(surveyThunks.getSurveyDetail(testId));
-    dispatch(surveyThunks.getSurveyQuestions(testId));
-    dispatch(surveyThunks.getSurveyStat(testId));
-    dispatch(surveyThunks.getSurveyTextAnswer(testId));
-  }, []);
-
   // useEffect(() => {
-  //   if (selectedSurveyId) {
-  //     dispatch(surveyThunks.getSurveyDetail(selectedSurveyId));
-  //     dispatch(surveyThunks.getSurveyStat(selectedSurveyId));
-  //     dispatch(surveyThunks.getSurveyQuestions(selectedSurveyId));
-  //     dispatch(surveyThunks.getSurveyTextAnswer(selectedSurveyId));
-  //   }
-  // }, [selectedSurveyId]);
+  //   // 확인용 임시 데이터-> 수정필요
+  //   const testId = "SV-20260514-000001";
+  //   dispatch(surveyThunks.getSurveyDetail(testId));
+  //   dispatch(surveyThunks.getSurveyQuestions(testId));
+  //   dispatch(surveyThunks.getSurveyStat(testId));
+  //   dispatch(surveyThunks.getSurveyTextAnswer(testId));
+  // }, []);
+
+  useEffect(() => {
+    if (selectedSurveyId) {
+      dispatch(surveyThunks.getSurveyDetail(selectedSurveyId));
+      dispatch(surveyThunks.getSurveyStat(selectedSurveyId));
+      dispatch(surveyThunks.getSurveyQuestions(selectedSurveyId));
+      dispatch(surveyThunks.getSurveyTextAnswer(selectedSurveyId));
+    }
+  }, [selectedSurveyId]);
 
   // 척도형/선택형 - 질문별 그룹핑
   const statByQuestion = (surveyStat ?? []).reduce((acc, row) => {
