@@ -36,7 +36,7 @@ export const FindPasswordView = () => {
       );
 
       if (!response.ok) {
-        dispatch(loginPageActions.changeView("NOT_FOUND_USER"));
+        dispatch(loginPageActions.changeView("NOT_FOUND_PWD"));
         return;
       }
 
@@ -45,7 +45,7 @@ export const FindPasswordView = () => {
       if (data.success) {
         dispatch(loginPageActions.changeView("FOUND_PWD"));
       } else {
-        dispatch(dispatch(loginPageActions.changeView("NOT_FOUND_USER")));
+        dispatch(dispatch(loginPageActions.changeView("NOT_FOUND_PWD")));
       }
     } catch (error) {
       console.error("비밀번호 찾기 실패:", error.message);
