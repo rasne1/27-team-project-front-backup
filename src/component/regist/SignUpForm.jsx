@@ -1,9 +1,9 @@
-import {Input} from "../template/Input.jsx";
+import { Input } from "../template/Input.jsx";
 import style from "../template/css/input.module.css";
 import sign from "./css/signUpForm.module.css";
-import {MessageInput} from "../template/MessageInput.jsx";
-import {FileInput} from "../template/input/FileInput.jsx";
-import {useNavigate} from "react-router-dom";
+import { MessageInput } from "../template/MessageInput.jsx";
+import { FileInput } from "../template/input/FileInput.jsx";
+import { useNavigate } from "react-router-dom";
 
 export const SignUpForm = ({ formProps }) => {
   const {
