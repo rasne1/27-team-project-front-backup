@@ -27,7 +27,7 @@ export const AdminLoginView = () => {
       alert("로그인 성공!");
       dispatch(loginPageActions.closeModal());
     } catch (error) {
-      console.error("로그인 실패:", error.message);
+      console(error.message);
     }
   };
 

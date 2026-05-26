@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { fetchWrapper } from "./utils/fetchWrapper";
 import spsLogo from "./image/SPS_logo.png";
@@ -14,6 +14,34 @@ const ChangePasswordView = () => {
 
   const [password, setPassword] = useState("");
   const [passwordCheck, setPasswordCheck] = useState("");
+  const [isValidating, setIsValidating] = useState(true);
+
+  useEffect(() => {
+    const checkToken = async () => {
+      try {
+        const currentIp = window.location.hostname;
+        await fetchWrapper.get(
+          `http://${currentIp}:8080/api/${userType}/changePassword?token=${token}`,
+        );
+        setIsValidating(false);
+      } catch (error) {
+        console.log(
+          error.message ||
+            "이미 사용되었거나 만료된 링크입니다. 비밀번호 찾기를 다시 진행해주세요.",
+        );
+        navigate("/");
+      }
+    };
+
+    if (token) {
+      checkToken();
+    } else {
+      console.log(
+        "이미 사용되었거나 만료된 링크입니다. 비밀번호 찾기를 다시 진행해주세요.",
+      );
+      navigate("/");
+    }
+  }, [token, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -51,6 +79,14 @@ const ChangePasswordView = () => {
       );
     }
   };
+
+  if (isValidating) {
+    return (
+      <div style={{ textAlign: "center", marginTop: "100px" }}>
+        링크 유효성을 검증하고 있습니다...
+      </div>
+    );
+  }
 
   return (
     <div className={styles.signUpWrapper}>

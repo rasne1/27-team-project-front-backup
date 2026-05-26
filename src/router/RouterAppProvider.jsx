@@ -8,9 +8,6 @@ import UserInfo from "../component/user-page/components/super-user/UserInfo.jsx"
 import FaqAdminPage from "../component/faq/page/FaqAdminPage.jsx";
 import FaqUserPage from "../component/faq/page/FaqUserPage.jsx";
 import InquiryAdminPage from "../component/Inquiry/page/InquiryAdminPage.jsx";
-import { AdminDashboard } from "../component/login/authenticationtest/AdminDashBoard";
-import { SuperAdminDashboard } from "../component/login/authenticationtest/SuperAdminDashBoard";
-import { UserDashboard } from "../component/login/authenticationtest/UserDashBoard";
 import SurveyCreate from "../component/survey/super-user/super-user-survey-create/SurveyCreate.jsx";
 import SurveyPage from "../component/survey/super-user/super-user-survey-email/SurveyPage.jsx";
 import ParticipantMain from "../component/survey/super-user/super-user-survey-participant/ParticipantMain.jsx";
@@ -108,18 +105,6 @@ export const RouterAppProvider = () => {
         {
           path: "my-page",
           element: <UserMyPage />,
-        },
-        {
-          path: "superadmintest",
-          element: <SuperAdminDashboard />,
-        },
-        {
-          path: "admintest",
-          element: <AdminDashboard />,
-        },
-        {
-          path: "usertest",
-          element: <UserDashboard />,
         },
         {
           path: "admin-regist",
