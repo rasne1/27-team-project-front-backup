@@ -3,9 +3,9 @@ import styles from "./css/LoginModal.module.css";
 import { loginPageActions } from "../../toolkit/slices/loginPageSlice";
 import { useDispatch } from "react-redux";
 import { AuthActionLink } from "./layout/AuthActionLink";
-import { AuthInput } from "./layout/AuthInput";
 import { AuthLayout } from "./layout/AuthLayout";
 import { useRef } from "react";
+import { Input } from "../template/Input";
 
 export const FindPasswordView = () => {
   const dispatch = useDispatch();
@@ -36,7 +36,7 @@ export const FindPasswordView = () => {
       );
 
       if (!response.ok) {
-        dispatch(loginPageActions.changeView("NOT_FOUND_USER"));
+        dispatch(loginPageActions.changeView("NOT_FOUND_PWD"));
         return;
       }
 
@@ -45,7 +45,7 @@ export const FindPasswordView = () => {
       if (data.success) {
         dispatch(loginPageActions.changeView("FOUND_PWD"));
       } else {
-        dispatch(dispatch(loginPageActions.changeView("NOT_FOUND_USER")));
+        dispatch(dispatch(loginPageActions.changeView("NOT_FOUND_PWD")));
       }
     } catch (error) {
       console.error("비밀번호 찾기 실패:", error.message);
@@ -55,10 +55,10 @@ export const FindPasswordView = () => {
   return (
     <AuthLayout title="비밀번호 찾기">
       <form ref={formAreaRef} onSubmit={(e) => e.preventDefault()}>
-        <AuthInput label="회사명" name="usrCompanyName" />
-        <AuthInput label="회원명" name="usrName" />
-        <AuthInput label="이메일" name="usrEmail" />
-        <AuthInput label="아이디" name="usrId" />
+        <Input label="회사명" name="usrCompanyName" />
+        <Input label="회원명" name="usrName" />
+        <Input label="이메일" name="usrEmail" />
+        <Input label="아이디" name="usrId" />
         <div className={styles.buttonRow}>
           <button className={styles.loginBtn} onClick={onClickSubmitButton}>
             비밀번호 찾기
