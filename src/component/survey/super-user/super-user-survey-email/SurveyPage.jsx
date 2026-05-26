@@ -32,17 +32,11 @@ const SurveyPage = () => {
   });
 
   useEffect(() => {
-    // 임시 테스트용 - 나중에 삭제
-    const testId = "SV-20260514-000001";
-    dispatch(surveyThunks.getSurveyDetail(testId));
-    dispatch(surveyThunks.getSurveyQuestions(testId));
-  }, []);
-  //   useEffect(() => {
-  //   if (selectedSurveyId) {
-  //     dispatch(surveyThunks.getSurveyDetail(selectedSurveyId));
-  //     dispatch(surveyThunks.getSurveyQuestions(selectedSurveyId));
-  //   }
-  // }, [selectedSurveyId]);
+    if (selectedSurveyId) {
+      dispatch(surveyThunks.getSurveyDetail(selectedSurveyId));
+      dispatch(surveyThunks.getSurveyQuestions(selectedSurveyId));
+    }
+  }, [selectedSurveyId]);
 
   useEffect(() => {
     if (surveyDetail?.svStatus) {
