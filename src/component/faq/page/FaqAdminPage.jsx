@@ -50,6 +50,7 @@ const FaqAdminPage = () => {
       </div>
 
       <div className={styles.faqAdminRight}>
+        <div>분야별 검색</div>
         <FaqSearch keyword={keyword} setKeyword={setKeyword} />
 
         <FaqWrite

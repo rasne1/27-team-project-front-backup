@@ -138,10 +138,7 @@ export const FaqWrite = ({
               <div className={styles.errorMessage}>{answerError}</div>
             )}
 
-            <button
-              className={styles.faqSubmitButton}
-              onClick={onSaveButtonClickHandler}
-            >
+            <button className="submit-btn" onClick={onSaveButtonClickHandler}>
               등록
             </button>
           </div>
