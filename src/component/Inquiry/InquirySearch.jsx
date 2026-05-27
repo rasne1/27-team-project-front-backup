@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import styles from "../Inquiry/css/inquiry.module.css";
 import { useDispatch, useSelector } from "react-redux";
 import { faqThunks } from "../../toolkit/slices/faqSlice";
 import { Input } from "../template/Input";
@@ -25,7 +26,7 @@ export const InquirySearch = ({
   };
 
   return (
-    <div className="inquiry-search-box">
+    <div className={styles.inquirySearchBox}>
       <select
         value={searchOption.envId}
         onChange={(e) =>

@@ -1,5 +1,6 @@
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import styles from "../Inquiry/css/inquiry.module.css";
 import { faqThunks } from "../../toolkit/slices/faqSlice";
 
 export const InquiryTable = ({ currentPage, setCurrentPage, searchOption }) => {
@@ -19,7 +20,7 @@ export const InquiryTable = ({ currentPage, setCurrentPage, searchOption }) => {
 
   return (
     <>
-      <table className="inquiry-table">
+      <table className={styles.inquiryTable}>
         <thead>
           <tr>
             <th>순번</th>
@@ -41,7 +42,7 @@ export const InquiryTable = ({ currentPage, setCurrentPage, searchOption }) => {
               key={inquiry.qnaId}
               className={
                 inquiry.qnaState === "N" && inquiry.calculatedDate > 3
-                  ? "wait-row"
+                  ? styles.waitRow
                   : ""
               }
             >
