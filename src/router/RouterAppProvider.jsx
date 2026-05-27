@@ -24,6 +24,9 @@ import SurveyPreviewMain from "../component/survey/super-user/super-user-survey-
 import AnswerMain from "../component/answer/components/AnswerMain.jsx";
 import QuestionCreateMain from "../component/questions/components/QuestionCreateMain.jsx";
 import ChangePasswordView from "../component/login/ChangePasswordView.jsx";
+import SurveyMain from "../component/survey/client/client-response-survey/SurveyMain.jsx";
+import SurveyListMain from "../component/survey/client/client-survey-list/SurveyListMain.jsx";
+import SurveyCancelMain from "../component/survey/client/client-response-cancel/SurveyCancelMain.jsx";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -59,7 +62,7 @@ export const RouterAppProvider = () => {
           element: <EnvironmentMain />,
         },
         {
-          path: "/create/:surveyCategory",
+          path: "/survey-list/:surveyCategory/surveyCreate",
           element: <SurveyCreate />,
         },
         {
@@ -117,6 +120,18 @@ export const RouterAppProvider = () => {
         {
           path: "questions",
           element: <QuestionCreateMain />,
+        },
+        {
+          path: "surveys/:svId/response",
+          element: <SurveyMain />,
+        },
+        {
+          path: "/surveyList",
+          element: <SurveyListMain />,
+        },
+        {
+          path: "/surveyCancel",
+          element: <SurveyCancelMain />,
         },
         {
           path: "answer",
