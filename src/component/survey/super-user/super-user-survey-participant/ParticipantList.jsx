@@ -1,3 +1,5 @@
+import styles from "./Participant.module.css";
+
 const ParticipantList = ({ data, startIndex, sort, onSortButtonClick }) => {
   const getSortIcon = (field) => {
     if (sort.field !== field) return "⇅";
@@ -5,7 +7,7 @@ const ParticipantList = ({ data, startIndex, sort, onSortButtonClick }) => {
   };
 
   return (
-    <table className="participant-table">
+    <table className={styles.participantTable}>
       <thead>
         <tr>
           <th>순번</th>
@@ -13,7 +15,7 @@ const ParticipantList = ({ data, startIndex, sort, onSortButtonClick }) => {
           <th>
             회원명
             <button
-              className="btn-sort"
+              className={styles.btnSort}
               onClick={() => onSortButtonClick("member")}
             >
               {getSortIcon("member")}
@@ -22,7 +24,7 @@ const ParticipantList = ({ data, startIndex, sort, onSortButtonClick }) => {
           <th>
             설문 참여 여부
             <button
-              className="btn-sort"
+              className={styles.btnSort}
               onClick={() => onSortButtonClick("participated")}
             >
               {getSortIcon("participated")}
@@ -31,7 +33,7 @@ const ParticipantList = ({ data, startIndex, sort, onSortButtonClick }) => {
           <th>
             참여일시
             <button
-              className="btn-sort"
+              className={styles.btnSort}
               onClick={() => onSortButtonClick("date")}
             >
               {getSortIcon("date")}
@@ -45,7 +47,7 @@ const ParticipantList = ({ data, startIndex, sort, onSortButtonClick }) => {
           return (
             <tr
               key={`${row.id}-${index}`}
-              className={isNotParticipated ? "no-participate" : ""}
+              className={isNotParticipated ? styles.noParticipate : ""}
             >
               <td>{startIndex + index + 1}</td>
               <td>{row.company}</td>

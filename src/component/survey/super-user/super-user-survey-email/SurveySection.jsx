@@ -1,6 +1,7 @@
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { surveyActions } from "../../../../toolkit/slices/surveySlice.js";
+import styles from "./SurveyStatusModal.module.css";
 
 const envTypeMap = {
   "050100": "척도형",
@@ -17,10 +18,10 @@ const SurveySection = ({ surveyDetail, currentStatus }) => {
 
   const onEditButtonClickHandler = () => {
     dispatch(surveyActions.selectSurvey(surveyDetail?.svId));
-    navigate("/create");
+    // todo: 관련 설문 분야에 따른 페이지로 이동해야함 + 작성 내용 그대로 남아있어야함
+    navigate("/create/satisfaction");
   };
 
-  // 분야 -> 질문 -> 옵션 그룹핑
   const groupedByPart = (surveyQuestions ?? []).reduce((acc, row) => {
     const part = row.ptTitle;
     const qst = row.qstContent;
@@ -32,13 +33,13 @@ const SurveySection = ({ surveyDetail, currentStatus }) => {
   }, {});
 
   return (
-    <div className="survey-section">
-      <div className="section-header">
-        <span className="section-title">설문 문항</span>
-        <div className="section-btns">
+    <div className={styles.surveySection}>
+      <div className={styles.sectionHeader}>
+        <span className={styles.sectionTitle}>설문 문항</span>
+        <div className={styles.sectionBtns}>
           {isEditable && (
             <button
-              className="btn btn-outline"
+              className={`${styles.customBtn} ${styles.btnOutline}`}
               onClick={onEditButtonClickHandler}
             >
               수정
@@ -48,23 +49,23 @@ const SurveySection = ({ surveyDetail, currentStatus }) => {
       </div>
 
       {Object.keys(groupedByPart).length > 0 ? (
-        <div className="field-result-list">
+        <div className={styles.fieldResultList}>
           {Object.entries(groupedByPart).map(
             ([ptTitle, questions], fieldIdx) => (
-              <div key={fieldIdx} className="field-result-item">
-                <p className="field-result-name">분야: {ptTitle}</p>
+              <div key={fieldIdx} className={styles.fieldResultItem}>
+                <p className={styles.fieldResultName}>분야: {ptTitle}</p>
                 {Object.entries(questions).map(
                   ([qstContent, { envId, options }], qIdx) => (
-                    <div key={qIdx} className="question-result-item">
-                      <p className="question-result-text">
+                    <div key={qIdx} className={styles.questionResultItem}>
+                      <p className={styles.questionResultText}>
                         질문 {qIdx + 1}. [{envTypeMap[envId] ?? envId}]{" "}
                         {qstContent}
                       </p>
 
                       {envId === "050100" && options.length > 0 && (
-                        <div className="scale-result-row">
+                        <div className={styles.scaleResultRow}>
                           {options.map((opt, i) => (
-                            <span key={i} className="scale-result-label">
+                            <span key={i} className={styles.scaleResultLabel}>
                               {i + 1}. {opt}
                             </span>
                           ))}
@@ -72,13 +73,15 @@ const SurveySection = ({ surveyDetail, currentStatus }) => {
                       )}
 
                       {envId === "050200" && (
-                        <div className="input-result-box">사용자 자유 입력</div>
+                        <div className={styles.inputResultBox}>
+                          사용자 자유 입력
+                        </div>
                       )}
 
                       {envId === "050300" && options.length > 0 && (
-                        <div className="options-result-col">
+                        <div className={styles.optionsResultCol}>
                           {options.map((opt, i) => (
-                            <span key={i} className="option-result-item">
+                            <span key={i} className={styles.optionResultItem}>
                               - {opt}
                             </span>
                           ))}
@@ -92,7 +95,7 @@ const SurveySection = ({ surveyDetail, currentStatus }) => {
           )}
         </div>
       ) : (
-        <div className="section-empty">등록된 설문 문항이 없습니다.</div>
+        <div className={styles.sectionEmpty}>등록된 설문 문항이 없습니다.</div>
       )}
     </div>
   );

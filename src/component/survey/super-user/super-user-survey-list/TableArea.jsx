@@ -85,7 +85,7 @@ const TableArea = () => {
                   >
                     {survey.svTitle}
                   </td>
-                  <td rowSpan={2}>-</td>
+                  <td rowSpan={2}>{survey.cntQstId ?? 0}</td>
                   <td rowSpan={2}>{survey.svExpectedCompletionTime ?? "-"}</td>
                   <td rowSpan={2}>{showStatus(survey.svStatus)}</td>
                   <td colSpan={2}>{survey.svTrgtCount}</td>
@@ -119,7 +119,7 @@ const TableArea = () => {
                     className="td-link"
                     onClick={() => onParticipantClickHandler(survey.svId)}
                   >
-                    -
+                    {survey.cntSbmtId ?? 0}
                   </td>
                   <td>{survey.svStartDate}</td>
                   <td>{survey.svEndDate}</td>

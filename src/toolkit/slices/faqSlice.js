@@ -155,7 +155,6 @@ export const faqThunks = {
   categoryList(envParentId) {
     return async (dispatcher) => {
       const categoryList = await fetchCategoryList(envParentId);
-      console.log(categoryList);
       dispatcher(faqActions.viewCategoryList(categoryList));
     };
   },
@@ -174,7 +173,7 @@ export const faqThunks = {
       const result = await fetchDeleteCategory(envId, envParentId);
 
       if (!result.success) {
-        alert("최소 한개의 분야는 있어야 합니다.");
+        alert(result.message);
         return;
       }
       dispatcher(faqThunks.categoryList(envParentId));

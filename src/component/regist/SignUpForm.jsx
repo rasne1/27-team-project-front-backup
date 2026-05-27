@@ -14,7 +14,8 @@ export const SignUpForm = ({ formProps }) => {
     onChangePasswordHandler,
     onChangeConfirmPasswordHandler,
     onClickRegistHandler,
-    onClickAuthenticateCodeHandler,
+    onClickEmailAuthSendHandler,
+    onClickEmailAuthCheckHandler,
   } = formProps;
 
   const navigate = useNavigate();
@@ -40,16 +41,22 @@ export const SignUpForm = ({ formProps }) => {
         onChange={onChangeEmailHandler}
         message={message.email}
       >
-        <button className={style.inputButton}>코드 요청</button>
+        <button
+          className={style.inputButton}
+          onClick={onClickEmailAuthSendHandler}
+        >
+          코드 요청
+        </button>
       </MessageInput>
       <MessageInput
         id="authentication-code"
         label="인증번호"
+        ref={(el) => (formRef.current.authenticateCode = el)}
         message={message.authenticateCode}
       >
         <button
           className={style.inputButton}
-          onClick={onClickAuthenticateCodeHandler}
+          onClick={onClickEmailAuthCheckHandler}
         >
           인증
         </button>
@@ -85,7 +92,11 @@ export const SignUpForm = ({ formProps }) => {
 
       <div className={sign.buttonRow}>
         <button onClick={onClickMainHandler}>메인으로</button>
-        <button className="ok-btn" onClick={onClickRegistHandler}>
+        <button
+          className="ok-btn"
+          onClick={onClickRegistHandler}
+          ref={(el) => (formRef.current.registButton = el)}
+        >
           회원가입
         </button>
       </div>

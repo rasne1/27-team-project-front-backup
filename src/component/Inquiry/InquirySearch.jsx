@@ -1,6 +1,8 @@
 import { useEffect } from "react";
+import styles from "../Inquiry/css/inquiry.module.css";
 import { useDispatch, useSelector } from "react-redux";
 import { faqThunks } from "../../toolkit/slices/faqSlice";
+import { Input } from "../template/Input";
 
 export const InquirySearch = ({
   searchOption,
@@ -24,7 +26,13 @@ export const InquirySearch = ({
   };
 
   return (
-    <div className="inquiry-search-box">
+    <form
+      className={styles.inquirySearchBox}
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSearchClickHandler();
+      }}
+    >
       <select
         value={searchOption.envId}
         onChange={(e) =>
@@ -51,7 +59,7 @@ export const InquirySearch = ({
         <option value="Y">답변 완료</option>
       </select>
 
-      <input
+      <Input
         value={searchOption.qnaTitle}
         onChange={(e) =>
           setSearchOption({ ...searchOption, qnaTitle: e.target.value })
@@ -59,7 +67,7 @@ export const InquirySearch = ({
         placeholder="문의 제목 입력"
       />
 
-      <input
+      <Input
         value={searchOption.qnaName}
         onChange={(e) =>
           setSearchOption({ ...searchOption, qnaName: e.target.value })
@@ -67,7 +75,9 @@ export const InquirySearch = ({
         placeholder="문의 등록자 입력"
       />
 
-      <button onClick={onSearchClickHandler}>검색</button>
-    </div>
+      <button className="ok-btn" type="submit">
+        검색
+      </button>
+    </form>
   );
 };

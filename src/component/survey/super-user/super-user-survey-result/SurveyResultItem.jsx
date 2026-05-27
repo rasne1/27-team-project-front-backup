@@ -1,5 +1,6 @@
 import BarChart from "./BarChart.jsx";
 import InputAnswerList from "./InputAnswerList.jsx";
+import styles from "./SurveyResult.module.css";
 
 const envTypeMap = {
   "050100": "척도형",
@@ -10,8 +11,8 @@ const SurveyResultItem = ({ question, totalRespondents }) => {
   const { type, qstContent, envId, options, answers } = question;
 
   return (
-    <div className="result-item">
-      <p className="result-item-title">
+    <div className={styles.resultItem}>
+      <p className={styles.resultItemTitle}>
         {type === "stat"
           ? `(${envTypeMap[envId] ?? envId}) ${qstContent}`
           : `(입력형) ${qstContent}`}

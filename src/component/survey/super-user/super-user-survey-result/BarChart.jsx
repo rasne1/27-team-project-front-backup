@@ -7,6 +7,7 @@ import {
   LinearScale,
   Tooltip,
 } from "chart.js";
+import styles from "./SurveyResult.module.css";
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 
@@ -40,7 +41,8 @@ const BarChart = ({ answers }) => {
         datasets: [
           {
             data: counts,
-            backgroundColor: "#4a90e2",
+
+            backgroundColor: "#3b82f6",
             borderRadius: 3,
             barThickness: 50,
           },
@@ -48,6 +50,7 @@ const BarChart = ({ answers }) => {
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: {
           legend: { display: false },
           tooltip: {
@@ -70,7 +73,7 @@ const BarChart = ({ answers }) => {
           y: {
             beginAtZero: true,
             ticks: { stepSize: 1 },
-            grid: { color: "#eee" },
+            grid: { color: "#e5e7eb" },
           },
         },
       },
@@ -84,7 +87,7 @@ const BarChart = ({ answers }) => {
   }, [answers]);
 
   return (
-    <div className="chart-wrapper">
+    <div className={styles.chartWrapper}>
       <canvas ref={canvasRef} />
     </div>
   );

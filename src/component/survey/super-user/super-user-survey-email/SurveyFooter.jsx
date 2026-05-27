@@ -1,16 +1,17 @@
-import { Link } from "react-router-dom";
+import styles from "./SurveyStatusModal.module.css";
+import { useNavigate } from "react-router-dom";
 
 const SurveyFooter = ({ nextStatus, onNextStatusButtonClick }) => {
+  const navigate = useNavigate();
   return (
-    <div className="page-footer">
-      {/* <Link to={"/crea"}>
-        <button className="btn btn-outline">목록으로</button>
-      </Link> */}
-      <div className="footer-right">
-        {/* <button className="btn btn-save">저장</button> */}
+    <div className={styles.pageFooter}>
+      <button className={styles.customBtn} onClick={() => navigate(-1)}>
+        목록으로
+      </button>
+      <div className={styles.footerRight}>
         {nextStatus && (
           <button
-            className="btn btn-next-status"
+            className={`${styles.customBtn} ${styles.btnNextStatus}`}
             onClick={onNextStatusButtonClick}
           >
             {nextStatus}으로 변경

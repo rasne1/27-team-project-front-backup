@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import "./css/surveyCreate.css";
 import SurveyBasicCard from "./SurveyBasicCard";
 import SurveyQuestionHeader from "./SurveyQuestionHeader";
@@ -22,9 +22,9 @@ const createClientId = () => {
 };
 
 const QUESTION_TYPE_ENV_ID = {
-  척도형: "0101",
-  입력형: "0102",
-  선택형: "0103",
+  척도형: "050100",
+  입력형: "050200",
+  선택형: "050300",
 };
 
 const getQuestionTypeEnvId = (questionType) => {
@@ -73,16 +73,18 @@ const createSection = () => ({
 const SurveyCreate = () => {
   const { surveyCategory } = useParams();
 
+  const navigate = useNavigate();
+
   const getSurveyEnvId = (surveyCategory) => {
     switch (surveyCategory) {
       case "satisfaction":
-        return "0303";
+        return "070300";
 
       case "demand":
-        return "0301";
+        return "070100";
 
       case "prepost":
-        return "0302";
+        return "070200";
 
       default:
         return "";
@@ -518,7 +520,7 @@ const SurveyCreate = () => {
 
         questions: section.questions.map((question, questionIndex) => ({
           qstOrder: questionIndex + 1,
-          qstRequire: "Y",
+          qstRequired: "Y",
           qstContent: question.content,
           qstType: question.type,
 
@@ -547,35 +549,25 @@ const SurveyCreate = () => {
       })),
     };
 
-    console.log("백엔드로 보낼 데이터:", requestBody);
-
-    console.log(
-      "질문별 envId:",
-      requestBody.parts.flatMap((part) =>
-        part.questions.map((question) => ({
-          qstType: question.qstType,
-          envId: question.envId,
-        })),
-      ),
-    );
-
-    console.log("백엔드로 보낼 데이터 JSON:");
-    console.log(JSON.stringify(requestBody, null, 2));
+    // console.log("백엔드로 보낼 데이터:", requestBody);
+    // console.log(JSON.stringify(requestBody, null, 2));
     try {
       const result = await fetchWrapper.post(
-        `http://${currentIp}:8080/api/surveys`,
+        `http://${currentIp}:8080/api/surveys/create`,
         requestBody,
       );
 
-      console.log("설문 저장 결과:", result);
+      // console.log("설문 저장 결과:", result);
 
       if (result.result) {
         alert("설문이 저장되었습니다.");
+
+        navigate(`/survey-list/${surveyCategory}`);
       } else {
         alert("설문 저장에 실패했습니다.");
       }
-    } catch (error) {
-      console.error("설문 저장 오류:", error);
+    } catch {
+      // console.error("설문 저장 오류:", error);
       alert("설문 저장 중 오류가 발생했습니다.");
     }
   };
@@ -610,7 +602,10 @@ const SurveyCreate = () => {
         onDeleteSection={onDeleteSection}
       />
 
-      <BottomButtonArea onSaveSurvey={onSaveSurveyHandler} />
+      <BottomButtonArea
+        onSaveSurvey={onSaveSurveyHandler}
+        onAddSection={onAddSection}
+      />
     </div>
   );
 };

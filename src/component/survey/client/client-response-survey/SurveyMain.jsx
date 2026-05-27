@@ -1,59 +1,81 @@
-import { useState } from "react";
-// import { useParams } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
 import "./css/surveyMainModal.css";
 import SurveyHeader from "./SurveyHeader";
 import SurveyProgressArea from "./SurveyProgressArea";
 import QuestionCard from "./QuestionCard";
 import ButtonArea from "./ButtonArea";
-
-const surveyData = {
-  svId: "SV-20260514-000002",
-  title: "2026 서비스 만족도 조사",
-  subtitle: "고객 경험 향상을 위한 서비스 만족도 조사",
-  overview:
-    "본 설문은 서비스 이용 경험과 개선 의견을 수집하기 위한 조사입니다. 모든 응답은 서비스 품질 개선을 위한 자료로 활용됩니다.",
-  sections: [
-    {
-      sectionId: "SEC-001",
-      title: "회사 전반에 대한 설문",
-      questions: [
-        {
-          questionId: "Q-001",
-          number: 10,
-          type: "SCALE",
-          content: "우리 회사의 전반적인 업무 환경에 대해 어떻게 생각하십니까?",
-          options: ["매우 만족", "만족", "보통", "불만족", "매우 불만족"],
-        },
-        {
-          questionId: "Q-002",
-          number: 11,
-          type: "TEXT",
-          content: "회사 업무 환경에서 가장 개선되었으면 하는 점은 무엇인가요?",
-          placeholder: "응답을 입력해주세요",
-        },
-      ],
-    },
-  ],
-};
+import { useNavigate, useParams } from "react-router-dom";
+import { fetchWrapper } from "../../../login/utils/fetchWrapper";
 
 const SurveyMain = () => {
-  // const { svId } = useParams();
-
+  const { svId } = useParams();
+  const navigate = useNavigate();
+  const [surveyData, setSurveyData] = useState(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState({});
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const allQuestions = surveyData.sections.flatMap((section) =>
-    section.questions.map((question) => ({
-      ...question,
-      sectionTitle: section.title,
-    })),
-  );
+  useEffect(() => {
+    let ignore = false;
+
+    const fetchSurveyForm = async () => {
+      try {
+        const currentIp = window.location.hostname;
+
+        const json = await fetchWrapper.get(
+          `http://${currentIp}:8080/api/surveys/${svId}/form`,
+        );
+
+        if (!ignore) {
+          // console.log("설문 양식 조회 결과:", json);
+
+          setSurveyData(json.survey);
+          setCurrentQuestionIndex(0);
+          setErrorMessage("");
+        }
+      } catch (error) {
+        if (!ignore) {
+          setErrorMessage("설문 정보를 불러오지 못했습니다.", error);
+        }
+      } finally {
+        if (!ignore) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchSurveyForm();
+
+    return () => {
+      ignore = true;
+    };
+  }, [svId]);
+
+  const allQuestions = useMemo(() => {
+    if (!surveyData?.sections) {
+      return [];
+    }
+
+    return surveyData.sections.flatMap((section) =>
+      (section.questions || []).map((question) => ({
+        ...question,
+        sectionTitle: section.title,
+      })),
+    );
+  }, [surveyData]);
 
   const currentQuestion = allQuestions[currentQuestionIndex];
 
   const totalCount = allQuestions.length;
   const currentNumber = currentQuestionIndex + 1;
   const progressPercent = Math.round((currentNumber / totalCount) * 100);
+
+  const QUESTION_TYPE_ENV_ID = {
+    척도형: "050100",
+    입력형: "050200",
+    선택형: "050300",
+  };
 
   const onAnswerChangeHandler = (questionId, value) => {
     setAnswers((prev) => ({
@@ -81,10 +103,138 @@ const SurveyMain = () => {
     setCurrentQuestionIndex((prev) => prev + 1);
   };
 
-  const onSubmitClickHandler = () => {
-    console.log("제출할 답변:", answers);
-    alert("설문이 제출되었습니다.");
+  const onSubmitClickHandler = async () => {
+    const submitAnswers = allQuestions.map((question) => {
+      const answerValue = answers[question.questionId];
+      const questionType = question.type?.trim();
+      const envId = QUESTION_TYPE_ENV_ID[questionType];
+
+      if (questionType === "척도형") {
+        return {
+          questionId: question.questionId,
+          envId: envId,
+          answerText: null,
+          selectedOptions: answerValue ? [answerValue] : [],
+        };
+      }
+
+      if (questionType === "입력형") {
+        return {
+          questionId: question.questionId,
+          envId: envId,
+          answerText: answerValue || "",
+          selectedOptions: [],
+        };
+      }
+
+      if (questionType === "선택형") {
+        return {
+          questionId: question.questionId,
+          envId: envId,
+          answerText: null,
+          selectedOptions: Array.isArray(answerValue) ? answerValue : [],
+        };
+      }
+
+      return {
+        questionId: question.questionId,
+        envId: envId || null,
+        answerText: null,
+        selectedOptions: [],
+      };
+    });
+
+    const requiredNotAnswered = allQuestions.some((question) => {
+      if (question.requiredYn !== "Y") {
+        return false;
+      }
+
+      const answerValue = answers[question.questionId];
+
+      if (question.type === "입력형") {
+        return !answerValue || answerValue.trim() === "";
+      }
+
+      if (question.type === "척도형") {
+        return !answerValue;
+      }
+
+      if (question.type === "선택형") {
+        return !Array.isArray(answerValue) || answerValue.length === 0;
+      }
+
+      return false;
+    });
+
+    if (requiredNotAnswered) {
+      alert("필수 문항에 모두 응답해주세요.");
+      return;
+    }
+
+    const requestBody = {
+      svId: svId,
+      answers: submitAnswers,
+    };
+
+    try {
+      const currentIp = window.location.hostname;
+
+      // console.log("제출 requestBody:", requestBody);
+      const response = await fetchWrapper.post(
+        `http://${currentIp}:8080/api/surveys/answers/submit`,
+        requestBody,
+      );
+
+      // console.log("설문 제출 결과:", response);
+
+      if (response.result) {
+        alert("설문이 제출되었습니다.");
+        navigate("/surveyList");
+      } else {
+        alert("설문 제출에 실패했습니다.");
+      }
+    } catch {
+      // console.error("설문 제출 오류:", error);
+      alert("설문 제출 중 오류가 발생했습니다.");
+    }
   };
+
+  if (isLoading) {
+    return (
+      <div className="survey-response-wrapper">
+        <h2 className="page-title">설문 응답</h2>
+        <div>설문 정보를 불러오는 중입니다.</div>
+      </div>
+    );
+  }
+
+  if (errorMessage) {
+    return (
+      <div className="survey-response-wrapper">
+        <h2 className="page-title">설문 응답</h2>
+        <div>{errorMessage}</div>
+      </div>
+    );
+  }
+
+  if (!surveyData) {
+    return (
+      <div className="survey-response-wrapper">
+        <h2 className="page-title">설문 응답</h2>
+        <div>설문 정보가 없습니다.</div>
+      </div>
+    );
+  }
+
+  if (totalCount === 0) {
+    return (
+      <div className="survey-response-wrapper">
+        <h2 className="page-title">설문 응답</h2>
+        <SurveyHeader surveyData={surveyData} currentQuestion={null} />
+        <div>등록된 문항이 없습니다.</div>
+      </div>
+    );
+  }
 
   return (
     <div className="survey-response-wrapper">

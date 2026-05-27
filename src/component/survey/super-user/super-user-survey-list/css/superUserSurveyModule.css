@@ -179,3 +179,12 @@
   font-size: 0.8125rem;
   color: #222;
 }
+.td-link {
+  cursor: pointer;
+  color: #4a6cf7;
+  text-decoration: underline;
+}
+
+.td-link:hover {
+  color: #2a4cc7;
+}

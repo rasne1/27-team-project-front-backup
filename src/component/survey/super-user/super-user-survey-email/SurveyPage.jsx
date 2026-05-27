@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import "./SurveyStatusModal.css";
+import styles from "./SurveyStatusModal.module.css";
 import SurveyHeader from "./SurveyHeader.jsx";
 import SurveySection from "./SurveySection.jsx";
 import SurveyFooter from "./SurveyFooter.jsx";
 import StatusModal from "./StatusModal.jsx";
-import { surveyThunks } from "../../../../toolkit/slices/surveySlice.js";
+import {
+  surveyActions,
+  surveyThunks,
+} from "../../../../toolkit/slices/surveySlice.js";
 
 const statusFlow = ["작성중", "진행중", "완료"];
 
@@ -36,7 +39,7 @@ const SurveyPage = () => {
       dispatch(surveyThunks.getSurveyDetail(selectedSurveyId));
       dispatch(surveyThunks.getSurveyQuestions(selectedSurveyId));
     }
-  }, [selectedSurveyId]);
+  }, [selectedSurveyId, dispatch]);
 
   useEffect(() => {
     if (surveyDetail?.svStatus) {
@@ -53,19 +56,34 @@ const SurveyPage = () => {
     setSurveyState((prevData) => ({ ...prevData, isModalOpen: true }));
   };
 
+  const statusNumberMap = {
+    작성중: "1",
+    진행중: "2",
+    완료: "3",
+  };
+
   const onConfirmButtonClickHandler = () => {
-    // 진행중으로 변경할 때 이메일 발송
+    const newStatusNumber = statusNumberMap[nextStatus];
     if (nextStatus === "진행중") {
       dispatch(surveyThunks.sendSurveyEmail(selectedSurveyId, true));
     }
+
+    dispatch(
+      surveyThunks.updateSurveyStatus(selectedSurveyId, newStatusNumber),
+    );
+
+    dispatch(
+      surveyActions.updateSurveyStatusById({
+        svId: selectedSurveyId,
+        svStatus: statusNumberMap[nextStatus],
+      }),
+    );
 
     setSurveyState((prevData) => ({
       ...prevData,
       currentStatus: nextStatus,
       isModalOpen: false,
     }));
-
-    console.log("상태 변경:", nextStatus);
   };
 
   const onCancelButtonClickHandler = () => {
@@ -73,7 +91,7 @@ const SurveyPage = () => {
   };
 
   return (
-    <div className="page">
+    <div className={styles.page}>
       <SurveyHeader
         surveyName={surveyDetail?.svTitle ?? "설문명"}
         currentStatus={currentStatus}

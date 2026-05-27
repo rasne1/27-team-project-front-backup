@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import "./Participant.css";
+import styles from "./Participant.module.css";
 import ParticipantPagination from "./ParticipantPagination.jsx";
 import ParticipantHeader from "./ParticipantHeader.jsx";
 import ParticipantList from "./ParticipantList.jsx";
@@ -22,19 +22,18 @@ const ParticipantMain = () => {
   const { surveyDetail, participants, loading, error } = useSelector(
     (state) => state.survey,
   );
-  // useEffect(() => {
-  //   // 확인용 임시 데이터-> 수정필요
-  //   const testId = "SV-20260514-000001";
-  //   dispatch(surveyThunks.getSurveyDetail(testId));
-  //   dispatch(surveyThunks.getParticipantList());
-  // }, []);
+  // console.log("=== [1] Redux Store 원본 데이터 ===");
+  // console.log("svId (URL 파라미터):", svId);
+  // console.log("participants:", participants);
+  // console.log("loading 상태:", loading);
+
   useEffect(() => {
     if (svId) {
       dispatch(surveyActions.selectSurvey(svId));
       dispatch(surveyThunks.getSurveyDetail(svId));
-      dispatch(surveyThunks.getParticipantList());
+      dispatch(surveyThunks.getParticipantList(svId));
     }
-  }, [svId]);
+  }, [svId, dispatch]);
 
   const [{ search, appliedSearch, pageSize, currentPage, sort }, setListState] =
     useState({
@@ -97,9 +96,9 @@ const ParticipantMain = () => {
 
   const filteredData = (participants ?? [])
     .map((row) => ({
-      id: row.trgtId,
-      company: row.usrCompanyName,
-      member: row.usrName,
+      id: row.sbmtId,
+      company: row.usrCompanyName ?? "-",
+      member: row.usrName ?? "-",
       participated: row.trgtYn === "Y",
       date: row.sbmtDate ?? "-",
     }))
@@ -124,7 +123,6 @@ const ParticipantMain = () => {
     if (sort.field === "company") {
       compare = a.company.localeCompare(b.company, "ko");
     }
-
     if (sort.field === "member") {
       compare = a.member.localeCompare(b.member, "ko");
     }
@@ -150,7 +148,7 @@ const ParticipantMain = () => {
   if (error) return <div>에러: {error}</div>;
 
   return (
-    <div className="participant-page">
+    <div className={styles.participantPage}>
       <h2>참여 회원 목록</h2>
       <p>설문명 : {surveyDetail?.svTitle ?? "설문명"}</p>
 
