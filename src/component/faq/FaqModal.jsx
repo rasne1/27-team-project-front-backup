@@ -5,6 +5,7 @@ import styles from "../faq/css/Faq.module.css";
 
 import { faqThunks } from "../../toolkit/slices/faqSlice";
 import { Input } from "../template/Input";
+import { MessageInput } from "../template/MessageInput";
 
 export const FaqModal = ({ closeModal, envParentId }) => {
   const [envId, setEnvId] = useState("");
@@ -48,16 +49,13 @@ export const FaqModal = ({ closeModal, envParentId }) => {
 
         <Input value={envParentId} label={"상위분야ID"} disabled />
 
-        <Input
+        <MessageInput
           value={envId}
           label={"하위분야ID"}
           onChange={(e) => setEnvId(e.target.value)}
-          placeholder="분야 아이디"
+          placeholder="분야 아이디 ex)040100"
+          message={errorMessage ? { error: true, content: errorMessage } : ""}
         />
-
-        {errorMessage && (
-          <div className={styles.modalErrorMessage}>{errorMessage}</div>
-        )}
 
         <Input
           value={envName}
