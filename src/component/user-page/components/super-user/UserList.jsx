@@ -1,61 +1,143 @@
-import { useEffect, useState } from "react";
+// UserList.jsx
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { userThunks } from "../../../../toolkit/slices/userSlice";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   userFetchChangePassword,
   userFetchDelete,
   userFetchExcelDownload,
 } from "../../../../https/user/userFetch";
 import { Input } from "../../../template/Input.jsx";
-import styles from "../../css/userPage.module.css";
-const today = new Date().toISOString().slice(0, 10);
-const limitDateSet = new Date();
-limitDateSet.setDate(limitDateSet.getDate() - 30);
-// const limitDate = limitDateSet.toISOString().slice(0, 10);
+import { GridTable } from "../../../template/GridTable.jsx";
+import gridTableStyle from "../../../template/css/gridTable.module.css";
+import style from "../../admin/css/adminViewMain.module.css";
+import modalStyle from "../../css/userPage.module.css";
+import { maskName, maskEmail } from "../../../../utils/maskUtils";
 
 const defaultSearchKeyword = {
   usrId: "",
   usrCompanyName: "",
   usrName: "",
   startDate: "",
-  endDate: today,
+  endDate: "",
   usrEmail: "",
-  adminAccountFilter: "EXCLUDE",
   withdrawUserFilter: "EXCLUDE",
 };
 
 const UserList = () => {
   const navigate = useNavigate();
-  const [showPopup, setShowPopup] = useState();
-  const [searchKeyword, setSearchKeyword] = useState(defaultSearchKeyword);
-  const [appliedSearchKeyword, setAppliedSearchKeyword] =
-    useState(defaultSearchKeyword);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const storeDispatcher = useDispatch();
 
   const users = useSelector((store) => store.user.users);
   const pagination = useSelector((store) => store.user.pagination);
 
-  const storeDispatcher = useDispatch();
+  const initialCurrentPage = Number(searchParams.get("currentPage")) || 1;
+  const initialPageSize = Number(searchParams.get("pageSize")) || 10;
+  const [currentPage, setCurrentPage] = useState(initialCurrentPage);
+  const [pageSize, setPageSize] = useState(initialPageSize);
+  const [appliedSearchKeyword, setAppliedSearchKeyword] =
+    useState(defaultSearchKeyword);
+
   const [selectedUserPkIds, setSelectedUserPkIds] = useState([]);
+  const [showPopup, setShowPopup] = useState();
   const [deleteReason, setDeleteReason] = useState("");
   const [passwordChangeReason, setPasswordChangeReason] = useState("");
-  const [isLoading, setIsLoading] = useState();
-  const activeUsers = users.filter(
-    (user) => user.usrStatus?.envId?.trim() === "030100",
+  const [isLoading, setIsLoading] = useState(false);
+
+  const usrIdRef = useRef();
+  const usrNameRef = useRef();
+  const usrEmailRef = useRef();
+  const usrCompanyNameRef = useRef();
+  const startDateRef = useRef();
+  const endDateRef = useRef();
+
+  const activeUserPkIds = useMemo(
+    () =>
+      users
+        .filter((user) => user.usrStatus?.envId?.trim() === "030100")
+        .map((user) => user.usrPkId?.trim())
+        .filter(Boolean),
+    [users],
   );
+
   const isAllChecked =
-    activeUsers.length > 0 && selectedUserPkIds.length === activeUsers.length;
+    activeUserPkIds.length > 0 &&
+    activeUserPkIds.every((usrPkId) => selectedUserPkIds.includes(usrPkId));
+
+  const createSearchKeyword = useCallback(
+    () => ({
+      ...defaultSearchKeyword,
+      usrId: usrIdRef.current?.value || "",
+      usrName: usrNameRef.current?.value || "",
+      usrEmail: usrEmailRef.current?.value || "",
+      usrCompanyName: usrCompanyNameRef.current?.value || "",
+      startDate: startDateRef.current?.value || "",
+      endDate: endDateRef.current?.value || "",
+    }),
+    [],
+  );
+
+  const fetchUserData = useCallback(
+    async (searchKeyword, page, size) => {
+      setSelectedUserPkIds([]);
+      await storeDispatcher(
+        userThunks.refresh({
+          ...searchKeyword,
+          currentPage: page,
+          pageSize: size,
+        }),
+      );
+    },
+    [storeDispatcher],
+  );
+
+  useEffect(() => {
+    fetchUserData(appliedSearchKeyword, currentPage, pageSize);
+  }, [appliedSearchKeyword, currentPage, fetchUserData, pageSize]);
+
+  const handleSearch = () => {
+    setAppliedSearchKeyword(createSearchKeyword());
+    setCurrentPage(1);
+    setSearchParams({
+      currentPage: 1,
+      pageSize,
+    });
+  };
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    setSearchParams({
+      currentPage: page,
+      pageSize,
+    });
+  };
+
+  const handlePageSizeChange = (size) => {
+    setPageSize(size);
+    setCurrentPage(1);
+    setSearchParams({
+      currentPage: 1,
+      pageSize: size,
+    });
+  };
 
   const onChangeAllCheckedHandler = (checked) => {
     if (checked) {
-      setSelectedUserPkIds(activeUsers.map((user) => user.usrPkId.trim()));
+      setSelectedUserPkIds(activeUserPkIds);
       return;
     }
+
     setSelectedUserPkIds([]);
   };
 
   const onChangeUserCheckedHandler = (usrPkId) => {
-    const checkedUsrPkId = usrPkId.trim();
+    const checkedUsrPkId = usrPkId?.trim();
+
+    if (!checkedUsrPkId || !activeUserPkIds.includes(checkedUsrPkId)) {
+      return;
+    }
 
     setSelectedUserPkIds((prev) =>
       prev.includes(checkedUsrPkId)
@@ -64,71 +146,11 @@ const UserList = () => {
     );
   };
 
-  useEffect(() => {
-    storeDispatcher(
-      userThunks.refresh({
-        ...defaultSearchKeyword,
-        currentPage: 1,
-        pageSize: pagination.pageSize,
-      }),
-    );
-  }, [storeDispatcher]);
-
-  const onChangeSearchKeywordHandler = (event) => {
-    const { name, value } = event.target;
-    setSearchKeyword((prevData) => ({ ...prevData, [name]: value }));
-  };
-
-  const onSearchSubmitHandler = (event) => {
-    event.preventDefault();
-    setAppliedSearchKeyword(searchKeyword);
-    setSelectedUserPkIds([]);
-    storeDispatcher(
-      userThunks.refresh({
-        ...searchKeyword,
-        currentPage: 1,
-        pageSize: pagination.pageSize,
-      }),
-    );
-    setSelectedUserPkIds([]);
-  };
-
-  const onPageSizeChangeHandler = (event) => {
-    setSelectedUserPkIds([]);
-    storeDispatcher(
-      userThunks.refresh({
-        ...appliedSearchKeyword,
-        currentPage: 1,
-        pageSize: Number(event.target.value),
-      }),
-    );
-  };
-
-  const onPageChangeHandler = (currentPage) => {
-    setSelectedUserPkIds([]);
-    storeDispatcher(
-      userThunks.refresh({
-        ...appliedSearchKeyword,
-        currentPage,
-        pageSize: pagination.pageSize,
-      }),
-    );
-  };
-
-  const pages =
-    pagination.totalPages > 0
-      ? Array.from(
-          {
-            length: pagination.endPage - pagination.startPage + 1,
-          },
-          (_, index) => pagination.startPage + index,
-        )
-      : [];
-
   const closeButtonClickHandler = () => {
     if (isLoading) {
       return;
     }
+
     setShowPopup();
   };
 
@@ -140,7 +162,18 @@ const UserList = () => {
       alert("선택된 사용자가 없습니다.");
       return;
     }
+
     setShowPopup(func);
+  };
+
+  const refreshCurrentPage = async () => {
+    await storeDispatcher(
+      userThunks.refresh({
+        ...appliedSearchKeyword,
+        currentPage,
+        pageSize,
+      }),
+    );
   };
 
   const excelDownloadButtonClickHandler = async () => {
@@ -192,13 +225,7 @@ const UserList = () => {
           result.value?.error,
       );
 
-      await storeDispatcher(
-        userThunks.refresh({
-          ...appliedSearchKeyword,
-          currentPage: pagination.currentPage,
-          pageSize: pagination.pageSize,
-        }),
-      );
+      await refreshCurrentPage();
 
       setSelectedUserPkIds([]);
       setDeleteReason("");
@@ -242,13 +269,7 @@ const UserList = () => {
           result.value?.error,
       );
 
-      await storeDispatcher(
-        userThunks.refresh({
-          ...appliedSearchKeyword,
-          currentPage: pagination.currentPage,
-          pageSize: pagination.pageSize,
-        }),
-      );
+      await refreshCurrentPage();
 
       setSelectedUserPkIds([]);
       setPasswordChangeReason("");
@@ -265,337 +286,185 @@ const UserList = () => {
     }
   };
 
-  const maskName = (name) => {
-    if (!name) {
-      return "-";
+  const userTableColumns = [
+    // <input
+    //   type="checkbox"
+    //   aria-label="전체 선택"
+    //   checked={isAllChecked}
+    //   disabled={activeUserPkIds.length === 0}
+    //   onChange={(event) => onChangeAllCheckedHandler(event.target.checked)}
+    // />,
+    "순번",
+    "회원 아이디",
+    "회사명",
+    "회원 명",
+    "회원 이메일",
+    "등록일",
+    "마지막 수정일",
+    "마지막 수정자",
+  ];
+
+  const gridTableWrapperRef = useRef();
+  const moveToUserDetail = (usrPkId) => {
+    const targetUsrPkId = usrPkId?.trim();
+
+    if (!targetUsrPkId) {
+      return;
     }
-    if (name.length === 2) {
-      return name[0] + "*";
-    } else if (name.length > 2) {
-      return name[0] + "*".repeat(name.length - 2) + name[name.length - 1];
-    }
-    return name;
+    navigate(`/user/${targetUsrPkId}`);
   };
 
-  const maskEmail = (email) => {
-    if (!email) {
-      return "-";
+  const gridTableClickHandler = (event) => {
+    const rowElement = event.target.closest(`.${gridTableStyle.bodyRow}`);
+
+    if (!rowElement || !gridTableWrapperRef.current?.contains(rowElement)) {
+      return;
     }
-    return email.replace(
-      /(...)(.*)(@.*)/,
-      "$1" + "*".repeat(email.split("@")[0].length - 2) + "$3",
+
+    const rowElements = Array.from(
+      gridTableWrapperRef.current.querySelectorAll(
+        `.${gridTableStyle.bodyRow}`,
+      ),
     );
+    const rowIndex = rowElements.indexOf(rowElement);
+    const usrPkId = users[rowIndex]?.usrPkId;
+
+    moveToUserDetail(usrPkId);
   };
+
+  const mappedUserList = users.map((user, index) => {
+    const usrPkId = user.usrPkId?.trim() || "";
+    const isActiveUser = activeUserPkIds.includes(usrPkId);
+
+    const moveToUserDetail = () => {
+      if (!usrPkId) {
+        return;
+      }
+
+      navigate(`/user/${usrPkId}`);
+    };
+
+    return {
+      // checkbox: (
+      //   <input
+      //     type="checkbox"
+      //     value={usrPkId}
+      //     checked={selectedUserPkIds.includes(usrPkId)}
+      //     disabled={!isActiveUser || !usrPkId}
+      //     onChange={() => onChangeUserCheckedHandler(usrPkId)}
+      //   />
+      // ),
+      rnum: user.rnum || pagination.startRow + index + 1,
+      userId: user.usrId || "-",
+      companyName: user.usrCompanyName || "-",
+      name: maskName(user.usrName),
+      email: maskEmail(user.usrEmail),
+      registDate: user.usrRegistDate ? user.usrRegistDate.split(" ")[0] : "-",
+      modifyDate: user.usrModifyDate ? user.usrModifyDate.split(" ")[0] : "-",
+      modifyName: maskName(user.usrModifyName || user.usrModifyId) || "-",
+    };
+  });
 
   return (
-    <div className={styles.wrapper}>
-      <form onSubmit={onSearchSubmitHandler}>
-        <section className={`${styles.searchPanel} ${styles.filterPanel}`}>
-          <p className={styles.resultCount}>
-            {pagination.totalCount}명의 회원이 검색되었습니다.
-          </p>
-          <div className={styles.filterGrid}>
-            <div className={styles.filterField}>
-              <Input
-                id="usrId"
-                label="아이디"
-                name="usrId"
-                value={searchKeyword.usrId}
-                onChange={onChangeSearchKeywordHandler}
-                placeholder="아이디를 입력하세요."
-              />
-            </div>
-            <div className={styles.filterField}>
-              <Input
-                id="usrCompanyName"
-                label="회사명"
-                name="usrCompanyName"
-                value={searchKeyword.usrCompanyName}
-                onChange={onChangeSearchKeywordHandler}
-                placeholder="회사명을 입력하세요."
-              />
-            </div>
-            <div className={styles.filterField}>
-              <Input
-                id="usrName"
-                label="회원명"
-                name="usrName"
-                value={searchKeyword.usrName}
-                onChange={onChangeSearchKeywordHandler}
-                placeholder="회원명을 입력하세요."
-              />
-            </div>
-            <label className={styles.filterField} htmlFor="adminAccountFilter">
-              <span>관리자 계정</span>
-              <select
-                id="adminAccountFilter"
-                name="adminAccountFilter"
-                value={searchKeyword.adminAccountFilter}
-                onChange={onChangeSearchKeywordHandler}>
-                <option value="EXCLUDE">관리자 계정 제외</option>
-                <option value="INCLUDE">관리자 계정 포함</option>
-                <option value="ONLY">관리자 계정만</option>
-              </select>
-            </label>
-            <div className={`${styles.filterField} ${styles.dateFilterField}`}>
-              <span>등록 기간</span>
-              <div className={styles.dateRange}>
-                <input
-                  id="startDate"
-                  name="startDate"
-                  value={searchKeyword.startDate}
-                  onChange={onChangeSearchKeywordHandler}
-                  type="date"
-                  // min={limitDate}
-                  max={today}
-                />
-                <span className={styles.dateSeparator}>-</span>
-                <input
-                  id="endDate"
-                  name="endDate"
-                  value={searchKeyword.endDate}
-                  onChange={onChangeSearchKeywordHandler}
-                  type="date"
-                  max={today}
-                />
-              </div>
-            </div>
-            <div className={styles.filterField}>
-              <Input
-                id="usrEmail"
-                label="이메일"
-                name="usrEmail"
-                value={searchKeyword.usrEmail}
-                onChange={onChangeSearchKeywordHandler}
-                placeholder="이메일을 입력하세요."
-              />
-            </div>
-            <label className={styles.filterField} htmlFor="withdrawUserFilter">
-              <span>탈퇴 사용자</span>
-              <select
-                id="withdrawUserFilter"
-                name="withdrawUserFilter"
-                value={searchKeyword.withdrawUserFilter}
-                onChange={onChangeSearchKeywordHandler}>
-                <option value="EXCLUDE">탈퇴 사용자 제외</option>
-                <option value="INCLUDE">탈퇴 사용자 포함</option>
-                <option value="ONLY">탈퇴자만</option>
-              </select>
-            </label>
-          </div>
-          <div className={styles.filterActions}>
-            <button type="submit" className="ok-btn">
-              검색
-            </button>
-          </div>
-        </section>
-      </form>
-      <section className={styles.tableSection}>
-        <div className={styles.tableArea}>
-          <div className={styles.toolbar}>
-            <select
-              value={pagination.pageSize}
-              onChange={onPageSizeChangeHandler}>
-              <option value="10">10개씩 보기</option>
-              <option value="30">30개씩 보기</option>
-              <option value="50">50개씩 보기</option>
-              <option value="100">100개씩 보기</option>
-            </select>
-          </div>
+    <div className={style.layout}>
+      <h2>사용자 조회</h2>
 
-          <div className={styles.pagination}>
-            <button
-              type="button"
-              disabled={!pagination.hasPrevPage}
-              onClick={() => {
-                onPageChangeHandler(1);
-              }}>
-              처음
-            </button>
-            <button
-              type="button"
-              disabled={!pagination.hasPrevPage}
-              onClick={() => {
-                onPageChangeHandler(pagination.currentPage - 10);
-              }}>
-              이전
-            </button>
-            {pages.map((page) => {
-              return (
-                <button
-                  type="button"
-                  key={page}
-                  disabled={page === pagination.currentPage}
-                  onClick={() => {
-                    onPageChangeHandler(page);
-                  }}>
-                  {page}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              disabled={!pagination.hasNextPage}
-              onClick={() => {
-                onPageChangeHandler(pagination.currentPage + 10);
-              }}>
-              다음
-            </button>
-            <button
-              type="button"
-              disabled={!pagination.hasNextPage}
-              onClick={() => {
-                onPageChangeHandler(pagination.totalPages);
-              }}>
-              맨 끝
-            </button>
-          </div>
-
-          <div className={styles.tableScroll}>
-            <table>
-              <colgroup>
-                <col className={styles.checkboxColumn} />
-                <col />
-                <col />
-                <col />
-                <col />
-                <col />
-                <col className={styles.dateColumn} />
-                <col className={styles.dateColumn} />
-                <col className={styles.nameColumn} />
-                <col className={styles.nameColumn} />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th
-                    onClick={() => {
-                      if (activeUsers.length === 0) {
-                        return;
-                      }
-                      onChangeAllCheckedHandler(!isAllChecked);
-                    }}>
-                    <input
-                      type="checkbox"
-                      checked={isAllChecked}
-                      disabled={activeUsers.length === 0}
-                      onClick={(event) => event.stopPropagation()}
-                      onChange={(event) =>
-                        onChangeAllCheckedHandler(event.target.checked)
-                      }
-                    />
-                  </th>
-                  <th>순번</th>
-                  <th>아이디</th>
-                  <th>회사명</th>
-                  <th>회원명</th>
-                  <th>이메일</th>
-                  <th>등록일</th>
-                  <th>마지막 수정일</th>
-                  <th>등록자</th>
-                  <th>마지막 수정자</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.length === 0 ? (
-                  <tr>
-                    <td colSpan={10}>등록된 사용자가 없습니다.</td>
-                  </tr>
-                ) : (
-                  users.map((user, index) => (
-                    <tr
-                      key={user.usrPkId}
-                      className={
-                        user.usrStatus?.envId?.trim() === "030200"
-                          ? styles.inactive
-                          : ""
-                      }
-                      onClick={() => {
-                        const accountPath =
-                          user.accountType === "ADMIN"
-                            ? `/admin/${user.usrPkId.trim()}`
-                            : `/user/${user.usrPkId.trim()}`;
-
-                        navigate(accountPath);
-                      }}>
-                      <td
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          if (
-                            user.accountType === "ADMIN" ||
-                            user.usrStatus?.envId?.trim() !== "030100"
-                          ) {
-                            return;
-                          }
-                          onChangeUserCheckedHandler(user.usrPkId);
-                        }}>
-                        <input
-                          type="checkbox"
-                          value={user.usrPkId}
-                          checked={selectedUserPkIds.includes(
-                            user.usrPkId.trim(),
-                          )}
-                          onClick={(event) => event.stopPropagation()}
-                          onChange={() =>
-                            onChangeUserCheckedHandler(user.usrPkId)
-                          }
-                          disabled={
-                            user.accountType === "ADMIN" ||
-                            user.usrStatus?.envId?.trim() !== "030100"
-                          }
-                        />
-                      </td>
-                      <td>{pagination.startRow + index + 1}</td>
-                      <td>{user.usrId}</td>
-                      <td>{user.usrCompanyName}</td>
-                      <td>{maskName(user.usrName)}</td>
-                      <td>{maskEmail(user.usrEmail)}</td>
-                      <td>{user.usrRegistDate}</td>
-                      <td>{user.usrModifyDate || "-"}</td>
-                      <td>
-                        {maskName(user.usrCreateName || user.usrCreateId)}
-                      </td>
-                      <td>
-                        {maskName(user.usrModifyName || user.usrModifyId) ||
-                          "-"}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+      <div className={style.searchArea}>
+        <div>
+          <Input
+            label="아이디"
+            id="usrId"
+            placeholder="회원 아이디를 입력하세요."
+            ref={usrIdRef}
+          />
+          <Input
+            label="이름"
+            id="usrName"
+            placeholder="회원 이름을 입력하세요."
+            ref={usrNameRef}
+          />
         </div>
-      </section>
-      <section className={styles.buttonArea}>
+        <div>
+          <Input
+            label="이메일"
+            id="usrEmail"
+            placeholder="회원 이메일을 입력하세요."
+            ref={usrEmailRef}
+          />
+          <Input
+            label="등록일 (시작)"
+            id="registStartDate"
+            type="date"
+            ref={startDateRef}
+          />
+        </div>
+        <div>
+          <Input
+            label="회사명"
+            id="companyName"
+            placeholder="회사명을 입력하세요."
+            ref={usrCompanyNameRef}
+          />
+          <Input
+            label="등록일 (종료)"
+            id="registEndDate"
+            type="date"
+            ref={endDateRef}
+          />
+        </div>
         <button
           type="button"
-          className="submit-btn"
-          onClick={excelDownloadButtonClickHandler}
-          disabled={isLoading}>
-          엑셀 다운로드
+          className={`ok-btn ${style.okBtn}`}
+          onClick={handleSearch}>
+          검색
         </button>
-        <button
-          type="button"
-          className="ok-btn"
-          onClick={buttonClickHandler.bind(this, "password")}>
-          비밀번호 초기화
-        </button>
-        {/* TODO: [31-1]관리자에게 비밀번호 변경을 당한 사용자는 직후 로그인 때 비밀번호 재설정 필수 */}
-        <button
-          type="button"
-          className="cancel-btn"
-          onClick={buttonClickHandler.bind(this, "delete")}>
-          일괄 탈퇴
-        </button>
-      </section>
+      </div>
+
+      <div ref={gridTableWrapperRef} onClick={gridTableClickHandler}>
+        <GridTable
+          columns={userTableColumns}
+          data={mappedUserList}
+          paginationInfo={pagination}
+          onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
+        />
+      </div>
+
+      <div className={style.footer}>
+        <div>
+          <button
+            type="button"
+            className={`submit-btn ${style.footerBtn}`}
+            onClick={excelDownloadButtonClickHandler}
+            disabled={isLoading}>
+            Excel 다운로드
+          </button>
+        </div>
+        <div className={style.rightBtnArea}>
+          <button
+            type="button"
+            className={`cancel-btn ${style.footerBtn}`}
+            onClick={() => buttonClickHandler("password")}
+            disabled={isLoading}>
+            비밀번호 초기화
+          </button>
+          <button
+            type="button"
+            className={`cancel-btn ${style.footerBtn}`}
+            onClick={() => buttonClickHandler("delete")}
+            disabled={isLoading}>
+            사용자 삭제
+          </button>
+        </div>
+      </div>
 
       {showPopup === "password" && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modalBox}>
+        <div className={modalStyle.modalOverlay}>
+          <div className={modalStyle.modalBox}>
             <div>
               <h2>비밀번호 일괄 변경</h2>
             </div>
-            <div className={styles.searchArea}>
+            <div className={modalStyle.searchArea}>
               <textarea
                 value={passwordChangeReason}
                 maxLength={100}
@@ -605,11 +474,11 @@ const UserList = () => {
                 placeholder="비밀번호 변경 사유를 입력하세요."
                 disabled={isLoading}
               />
-              <div className={styles.resultCount}>
+              <div className={modalStyle.resultCount}>
                 변경된 비밀번호와 변경 사유가 회원에게 전송됩니다.
               </div>
             </div>
-            <div className={styles.buttonArea}>
+            <div className={modalStyle.buttonArea}>
               <button
                 type="button"
                 className="cancel-btn"
@@ -630,12 +499,12 @@ const UserList = () => {
       )}
 
       {showPopup === "delete" && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modalBox}>
+        <div className={modalStyle.modalOverlay}>
+          <div className={modalStyle.modalBox}>
             <div>
               <h2>사용자 계정 탈퇴</h2>
             </div>
-            <div className={styles.searchArea}>
+            <div className={modalStyle.searchArea}>
               <textarea
                 value={deleteReason}
                 maxLength={100}
@@ -644,12 +513,12 @@ const UserList = () => {
                 disabled={isLoading}
               />
 
-              <div className={styles.resultCount}>
+              <div className={modalStyle.resultCount}>
                 삭제는 되돌릴 수 없으며 삭제 결과와 삭제 사유가 회원에게
                 전송됩니다.
               </div>
             </div>
-            <div className={styles.buttonArea}>
+            <div className={modalStyle.buttonArea}>
               <button
                 type="button"
                 className="cancel-btn"

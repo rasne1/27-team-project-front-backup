@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import "./SurveyStatusModal.css";
+import styles from "./SurveyStatusModal.module.css"; // 모듈 CSS 연결
 import SurveyHeader from "./SurveyHeader.jsx";
 import SurveySection from "./SurveySection.jsx";
 import SurveyFooter from "./SurveyFooter.jsx";
@@ -32,24 +32,18 @@ const SurveyPage = () => {
   });
 
   useEffect(() => {
-    // 임시 테스트용 - 나중에 삭제
-    const testId = "SV-20260514-000001";
-    dispatch(surveyThunks.getSurveyDetail(testId));
-    dispatch(surveyThunks.getSurveyQuestions(testId));
-  }, []);
-  //   useEffect(() => {
-  //   if (selectedSurveyId) {
-  //     dispatch(surveyThunks.getSurveyDetail(selectedSurveyId));
-  //     dispatch(surveyThunks.getSurveyQuestions(selectedSurveyId));
-  //   }
-  // }, [selectedSurveyId]);
+    if (selectedSurveyId) {
+      dispatch(surveyThunks.getSurveyDetail(selectedSurveyId));
+      dispatch(surveyThunks.getSurveyQuestions(selectedSurveyId));
+    }
+  }, [selectedSurveyId, dispatch]);
 
   useEffect(() => {
     if (surveyDetail?.svStatus) {
-      setSurveyState((prevData) => ({
+      (prevData) => ({
         ...prevData,
         currentStatus: statusMap[surveyDetail.svStatus] ?? "작성중",
-      }));
+      });
     }
   }, [surveyDetail]);
 
@@ -60,7 +54,6 @@ const SurveyPage = () => {
   };
 
   const onConfirmButtonClickHandler = () => {
-    // 진행중으로 변경할 때 이메일 발송
     if (nextStatus === "진행중") {
       dispatch(surveyThunks.sendSurveyEmail(selectedSurveyId, true));
     }
@@ -79,7 +72,7 @@ const SurveyPage = () => {
   };
 
   return (
-    <div className="page">
+    <div className={styles.page}>
       <SurveyHeader
         surveyName={surveyDetail?.svTitle ?? "설문명"}
         currentStatus={currentStatus}

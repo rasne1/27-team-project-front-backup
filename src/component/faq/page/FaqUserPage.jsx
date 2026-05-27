@@ -28,6 +28,7 @@ const FaqUserPage = () => {
       />
 
       <div className={styles.faqMain}>
+        <div>전체 검색</div>
         <FaqSearch keyword={keyword} setKeyword={setKeyword} />
 
         <FaqList keyword={keyword} selectCategory={selectCategory} />

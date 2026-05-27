@@ -1,0 +1,372 @@
+/* SurveyStatusModal.module.css */
+
+/* 1. 전역 오염을 유발하는 *, body, 태그 선택자 스타일은 제거하거나 서브 클래스로 격리했습니다.
+   2. 하드코딩된 테마 컬러들을 var() 변수로 교체했습니다. */
+
+/* ── 페이지 레이아웃 ── */
+.page {
+  max-width: 760px;
+  margin: var(--space-2xl) auto;
+  background-color: #fff;
+  border: 1px solid var(--color-gray-light-1);
+  border-radius: var(--radius-md);
+  padding: var(--space-xl);
+}
+
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--color-gray-light-2);
+  margin-bottom: var(--space-lg);
+}
+
+.headerLeft,
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.headerRight {
+  gap: var(--space-sm);
+}
+
+.headerLabel {
+  color: var(--color-gray);
+  font-size: var(--font-sm);
+}
+
+.headerValue {
+  font-size: var(--font-base);
+  font-weight: 600;
+  color: var(--color-gray-dark);
+}
+
+/* ── 설문 문항 영역 ── */
+.surveySection {
+  border: 1px solid var(--color-gray-light-1);
+  border-radius: var(--radius-sm);
+  padding: var(--space-md);
+  margin-bottom: var(--space-xl);
+}
+
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.sectionTitle {
+  font-weight: 600;
+  font-size: var(--font-sm);
+  color: var(--color-gray-dark);
+}
+
+.sectionBtns {
+  display: flex;
+  gap: 6px;
+}
+
+/* ── [추가] SurveySection 내부 문항 결과 스타일 상세 정의 ── */
+.fieldResultList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.fieldResultItem {
+  border-bottom: 1px solid var(--color-gray-light-3);
+  padding-bottom: var(--space-md);
+}
+
+.fieldResultItem:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.fieldResultName {
+  font-size: var(--font-sm);
+  font-weight: 700;
+  color: var(--color-blue-dark);
+  margin-bottom: var(--space-sm);
+}
+
+.questionResultItem {
+  background-color: var(--color-gray-light-4);
+  border-radius: var(--radius-sm);
+  padding: var(--space-md);
+  margin-bottom: var(--space-sm);
+  border: 1px solid var(--color-gray-light-3);
+}
+
+.questionResultText {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--color-gray-dark);
+  margin-bottom: var(--space-sm);
+}
+
+.scaleResultRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.scaleResultLabel {
+  font-size: var(--font-xs);
+  color: var(--color-gray);
+}
+
+.inputResultBox {
+  font-size: var(--font-xs);
+  color: var(--color-gray);
+  background-color: #fff;
+  padding: var(--space-sm);
+  border: 1px dashed var(--color-gray-light-1);
+  border-radius: var(--radius-sm);
+}
+
+.optionsResultCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.optionResultItem {
+  font-size: var(--font-xs);
+  color: var(--color-gray-dark);
+}
+
+.sectionEmpty {
+  font-size: var(--font-sm);
+  color: var(--color-gray);
+  text-align: center;
+  padding: var(--space-xl) 0;
+}
+
+/* ── 하단 버튼 영역 ── */
+.pageFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footerRight {
+  display: flex;
+  gap: 8px;
+}
+
+/* ── 공통 버튼 커스텀 스타일 ── */
+.customBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 18px;
+  border-radius: var(--border-radius-base);
+  font-size: var(--font-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btnOutline {
+  background-color: #fff;
+  color: var(--color-gray-dark);
+  border: 1px solid var(--color-gray-light-1);
+}
+
+.btnNextStatus {
+  background-color: var(--color-green);
+  border-color: var(--color-green);
+  color: #fff;
+}
+
+.btnCancel {
+  background-color: #fff;
+  color: var(--color-gray-dark);
+  border: 1px solid var(--color-gray-light-1);
+}
+
+.btnConfirm {
+  background-color: #f5a623;
+  border-color: #f5a623;
+  color: #fff;
+}
+
+/* ── 상태 뱃지 ── */
+.statusBadge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: var(--radius-round);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  border: 1.5px solid;
+}
+
+/* 한국어 클래스도 브래킷 표기법으로 안전하게 맵핑 가능합니다 */
+.status-작성중 {
+  background-color: #eaf0fb;
+  color: #3b6fcf;
+  border-color: #3b6fcf;
+}
+
+.status-진행중 {
+  background-color: #e8f8f0;
+  color: var(--color-green-dark);
+  border-color: var(--color-green-dark);
+}
+
+.status-완료 {
+  background-color: var(--color-gray-light-3);
+  color: var(--color-gray);
+  border-color: var(--color-gray-light-1);
+  text-align: center;
+}
+
+/* ── 모달 기본 구조 ── */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: var(--space-md);
+}
+
+.modal {
+  background-color: #fff;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 540px;
+  padding: var(--space-xl);
+}
+
+.modalTitle {
+  font-size: var(--font-base);
+  font-weight: 700;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-gray-light-2);
+  margin-bottom: var(--space-lg);
+  color: var(--color-gray-dark);
+}
+
+.statusTransition {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xl);
+  margin-bottom: var(--space-lg);
+}
+
+.statusItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.statusLabel {
+  font-size: var(--font-xs);
+  color: var(--color-gray);
+}
+
+.transitionArrow {
+  font-size: var(--font-2xl);
+  color: var(--color-gray-light-1);
+  margin-top: 18px;
+}
+
+/* ── 경고 & 인포 박스 ── */
+.warningBox {
+  display: flex;
+  gap: 10px;
+  background-color: #fff8ec;
+  border: 1px solid #f5a623;
+  border-radius: var(--radius-sm);
+  padding: 12px var(--space-md);
+  margin-bottom: var(--space-md);
+  font-size: var(--font-sm);
+  color: #7a4a00;
+  line-height: 1.6;
+  width: 100%;
+}
+
+.infoBox {
+  background-color: #eef4ff;
+  border-color: #3b6fcf;
+  color: #1e3a6e;
+}
+
+.warningIcon {
+  flex-shrink: 0;
+  font-size: var(--font-base);
+}
+
+/* ── 이메일 미리보기 ── */
+.emailPreview {
+  border: 1px solid var(--color-gray-light-1);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-bottom: var(--space-lg);
+  background-color: var(--color-gray-light-4);
+}
+
+.emailPreviewTitle {
+  font-size: var(--font-xs);
+  color: var(--color-gray);
+  font-weight: 600;
+  margin-bottom: var(--space-sm);
+}
+
+.emailPreviewBody {
+  display: flex;
+  gap: 12px;
+}
+
+.emailLeft {
+  flex: 1;
+  background-color: #fff;
+  border: 1px solid var(--color-gray-light-1);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+
+.emailSubject {
+  font-size: var(--font-xs);
+  color: var(--color-gray);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-gray-light-2);
+  margin-bottom: var(--space-sm);
+}
+
+.emailContent {
+  font-size: var(--font-xs);
+  line-height: 1.8;
+  color: var(--color-gray-dark);
+}
+
+.emailRight {
+  width: 150px;
+  flex-shrink: 0;
+  background-color: #edf4ff;
+  border: 1.5px dashed #90b8f0;
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  font-size: var(--font-xs);
+  color: #3b6fcf;
+  line-height: 1.6;
+  display: flex;
+  align-items: center;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  padding-top: var(--space-xs);
+}
