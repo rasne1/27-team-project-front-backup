@@ -47,7 +47,12 @@ const SurveyTableArea = ({ surveys, onSurveyActionClick }) => {
               </td>
               <td>
                 {survey.status === "응답취소" ? (
-                  <span className="action-static-canceled">응답취소</span>
+                  <span
+                    className="action-static-canceled"
+                    onClick={() => onSurveyActionClick(survey, "응답취소")}
+                  >
+                    응답취소
+                  </span>
                 ) : (
                   <div className="action-button-group">
                     {survey.action && (
