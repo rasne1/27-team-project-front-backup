@@ -3,6 +3,7 @@ const SurveyList = ({
   onSectionNameChange,
   onAddQuestion,
   onAddOption,
+  onDeleteOption,
   questionNumber,
   onQuestionTypeChange,
   onQuestionChange,
@@ -155,12 +156,12 @@ const SurveyList = ({
                         )}
                       </>
                     )}
-
                     {question.type === "선택형" && (
                       <div className="choice-option-area">
                         {question.options.map((option, optionIndex) => (
-                          <label className="choice-option" key={optionIndex}>
+                          <div className="choice-option" key={optionIndex}>
                             <input type="checkbox" disabled />
+
                             <input
                               type="text"
                               value={option}
@@ -174,7 +175,22 @@ const SurveyList = ({
                                 )
                               }
                             />
-                          </label>
+
+                            <button
+                              type="button"
+                              className="choice-option-delete-btn"
+                              onClick={() =>
+                                onDeleteOption(
+                                  section.id,
+                                  question.id,
+                                  optionIndex,
+                                )
+                              }
+                              aria-label={`${optionIndex + 1}번 선택지 삭제`}
+                            >
+                              ×
+                            </button>
+                          </div>
                         ))}
 
                         <button
