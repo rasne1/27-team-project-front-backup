@@ -17,7 +17,7 @@ const SurveyListMain = () => {
     const statusMap = {
       Y: {
         status: "응답완료",
-        action: "조회하기",
+        action: null,
         canCancel: true,
       },
       I: {
@@ -99,10 +99,6 @@ const SurveyListMain = () => {
       case "이어하기":
         alert("임시 저장된 설문응답을 불러옵니다.");
         navigate(`/surveys/${survey.svId}/response?mode=continue`);
-        break;
-
-      case "조회하기":
-        navigate(`/surveys/${survey.svId}/answer`);
         break;
 
       case "응답취소":
