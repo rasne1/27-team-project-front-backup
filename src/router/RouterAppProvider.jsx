@@ -18,11 +18,8 @@ import SatisfactionSurveyListMain from "../component/survey/super-user/super-use
 import UserMyPage from "../component/user-page/components/user/UserMyPage.jsx";
 import SurveyResult from "../component/survey/super-user/super-user-survey-result/SurveyResult.jsx";
 import EnvironmentMain from "../component/environment/EnvironmentMain.jsx";
-<<<<<<< HEAD
 import { AdminSignUpMain } from "../component/regist/AdminSignUpMain.jsx";
 import { AdminViewMain } from "../component/user-page/admin/AdminViewMain.jsx";
-=======
->>>>>>> db816b09a8b04faff96ad1174c992eeff641efb4
 import SurveyPreviewMain from "../component/survey/super-user/super-user-survey-preview/SurveyPreviewMain.jsx";
 import AnswerMain from "../component/answer/components/AnswerMain.jsx";
 import QuestionCreateMain from "../component/questions/components/QuestionCreateMain.jsx";
