@@ -264,7 +264,7 @@
 
 .tableScroll {
   width: 100%;
-  max-height: calc(100vh - 18.5rem);
+  max-height: 14rem;
   overflow: auto;
 }
 
@@ -408,4 +408,50 @@
 
 .modalBox .buttonArea {
   justify-content: flex-end;
+}
+
+.infoChangeContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.infoChangeHeader h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #222;
+}
+
+.infoChangeCurrent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding-bottom: 0.875rem;
+  border-bottom: 0.0625rem solid #eee;
+}
+
+.infoChangeCurrentLabel {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #555;
+}
+
+.infoChangeCurrentValue {
+  min-height: 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #222;
+  word-break: break-all;
+}
+
+.infoChangeField {
+  display: flex;
+  flex-direction: column;
+}
+
+.infoChangeActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.875rem;
 }

@@ -1,239 +1,331 @@
-.survey-cancel-wrapper {
-  width: 100%;
-  min-height: 100vh;
-  padding: 1.5rem 3.875rem;
+/* 응답 취소 모달 전체 배경 */
+.survey-cancel-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  background-color: rgba(0, 0, 0, 0.45);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
   box-sizing: border-box;
+}
+
+/* 응답 취소 모달 박스 */
+.survey-cancel-modal-panel {
+  width: 45rem;
+  max-width: 92vw;
+  max-height: 90vh;
+
+  overflow-y: auto;
+
   background-color: #ffffff;
   color: #111;
+
+  border-radius: 0.75rem;
+  padding: 1.5rem 2rem 2rem;
+  box-sizing: border-box;
+
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.25);
 }
 
-.page-title {
-  margin: 0 0 1.125rem;
+/* 모달 헤더 */
+.survey-cancel-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 1.5rem;
+
+  background-color: #ffffff;
+}
+
+.survey-cancel-modal-header .page-title {
+  margin: 0;
   font-size: 1.5rem;
-  font-weight: 600;
+  font-weight: 700;
+  color: #111827;
+
+  background-color: #ffffff;
 }
 
-.warning-box {
-  width: 55.75rem;
-  height: 4rem;
+.survey-cancel-modal-close {
+  width: 2rem;
+  height: 2rem;
+
+  border: none;
+  background-color: transparent;
+
+  font-size: 2rem;
+  line-height: 1;
+  color: #374151;
+
+  cursor: pointer;
+}
+
+.survey-cancel-modal-close:hover {
+  color: #111827;
+}
+
+/* 경고 박스 */
+.survey-cancel-modal-panel .warning-box {
+  width: 100%;
+  min-height: 4rem;
+
+  margin: 0 0 2rem;
+
   border: 0.0625rem solid #ff303c;
   background-color: #fff4f4;
   border-radius: 0.1875rem;
+
   display: flex;
   align-items: center;
-  gap: 1.375rem;
-  padding: 0 1.5rem;
+  gap: 1rem;
+
+  padding: 0.875rem 1.25rem;
   box-sizing: border-box;
+
   color: #ff303c;
-  font-size: 1.125rem;
-  margin-bottom: 2.5rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
 
-.warning-icon {
-  font-size: 1.75rem;
+.survey-cancel-modal-panel .warning-box span {
+  background-color: #fff4f4;
+}
+
+.survey-cancel-modal-panel .warning-icon {
+  font-size: 1.5rem;
   color: #222;
+  flex-shrink: 0;
+
+  background-color: #fff4f4;
 }
 
-.content-layout {
-  display: flex;
-  gap: 4.125rem;
-  align-items: flex-start;
+/* 중앙 콘텐츠 영역 */
+.survey-cancel-modal-panel .content-layout {
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+
+  background-color: #ffffff;
 }
 
-.left-area {
-  width: 25.0625rem;
-}
+/* 설문 정보 카드 */
+.survey-cancel-modal-panel .survey-info-card {
+  width: 100%;
 
-.right-area {
-  width: 25.0625rem;
-}
-
-.survey-info-card {
-  width: 25.0625rem;
-  height: 12.4375rem;
   border: 0.0625rem solid #bdbdbd;
   border-radius: 0.4375rem;
+
   display: grid;
-  grid-template-columns: 8.25rem 1fr;
+  grid-template-columns: 8.75rem 1fr;
+
   overflow: hidden;
-  margin-bottom: 1.4375rem;
+  margin-bottom: 1.5rem;
+
+  box-sizing: border-box;
+  background-color: #ffffff;
 }
 
-.info-label {
-  background-color: #f0f0f0;
-  font-size: 1.125rem;
+.survey-cancel-modal-panel .info-label {
+  min-height: 4rem;
+
+  background-color: #f3f4f6;
+
+  font-size: 1rem;
   font-weight: 700;
+  color: #111827;
+
   display: flex;
   align-items: center;
+
   padding-left: 1.125rem;
   box-sizing: border-box;
 }
 
-.info-value {
+.survey-cancel-modal-panel .info-value {
+  min-height: 4rem;
+
   display: flex;
   align-items: center;
-  padding-left: 0.9375rem;
+
+  padding: 0 1rem;
   box-sizing: border-box;
-  font-size: 0.9375rem;
+
+  font-size: 0.95rem;
+  color: #111827;
+
+  background-color: #ffffff;
 }
 
-.status-badge {
+/* 상태 뱃지 */
+.survey-cancel-modal-panel .status-badge {
   min-width: 5.5rem;
   height: 1.75rem;
+
+  padding: 0 0.75rem;
   border-radius: 0.4375rem;
-  font-size: 0.9375rem;
+
+  font-size: 0.875rem;
   font-weight: 600;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: #fff;
+
+  box-sizing: border-box;
 }
 
-.status-badge.canceled {
+.survey-cancel-modal-panel .status-badge.canceled {
   color: #ff303c;
   border: 0.0625rem solid #ff6470;
+  background-color: #fff4f4;
 }
 
-.status-badge.progress {
-  color: #1575e8;
-  border: 0.0625rem solid #6aa9ff;
-}
+/* 동의 박스 */
+.survey-cancel-modal-panel .agree-box {
+  width: 100%;
+  min-height: 4rem;
 
-.status-badge.completed {
-  color: #25ad5f;
-  border: 0.0625rem solid #63d78f;
-}
-
-.agree-box {
-  width: 25.0625rem;
-  height: 4rem;
   border: 0.0625rem solid #ff303c;
   background-color: #fff4f4;
+
   display: flex;
   align-items: center;
   gap: 0.8125rem;
-  padding: 0 1.0625rem;
+
+  padding: 0.75rem 1rem;
   box-sizing: border-box;
+
   color: #ff303c;
-  font-size: 0.8125rem;
-  margin-bottom: 1.375rem;
-}
+  font-size: 0.9rem;
+  line-height: 1.5;
 
-.agree-box input {
-  width: 1.75rem;
-  height: 1.75rem;
+  margin-bottom: 1.5rem;
+
   cursor: pointer;
 }
 
-.cancel-button {
-  width: 25.0625rem;
-  height: 3.375rem;
-  border: none;
-  border-radius: 0.375rem;
-  background-color: #ff2933;
-  color: #ffffff;
-  font-size: 1.25rem;
-  font-weight: 700;
+.survey-cancel-modal-panel .agree-box span {
+  background-color: #fff4f4;
+}
+
+.survey-cancel-modal-panel .agree-box input {
+  width: 1.5rem;
+  height: 1.5rem;
+
+  flex-shrink: 0;
   cursor: pointer;
-  margin-bottom: 2.0625rem;
+  accent-color: #0d84d8;
 }
 
-.cancel-button:hover {
-  background-color: #ed1f29;
-}
+/* 안내 박스 */
+.survey-cancel-modal-panel .notice-box {
+  width: 100%;
 
-.notice-box {
-  width: 25.0625rem;
-  height: 6.75rem;
   background-color: #eef2ff;
-  padding: 1.125rem 1.1875rem;
+
+  padding: 1rem 1.125rem;
   box-sizing: border-box;
+
+  margin-bottom: 1.5rem;
 }
 
-.notice-row {
+.survey-cancel-modal-panel .notice-row {
   display: flex;
   align-items: center;
-  gap: 1.125rem;
+  gap: 0.875rem;
+
   color: #001eff;
-  font-size: 1.125rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+
+  background-color: #eef2ff;
 }
 
-.notice-row + .notice-row {
-  margin-top: 1.125rem;
+.survey-cancel-modal-panel .notice-row + .notice-row {
+  margin-top: 0.875rem;
 }
 
-.notice-icon {
-  width: 1.6875rem;
-  height: 1.6875rem;
+.survey-cancel-modal-panel .notice-row span {
+  background-color: #eef2ff;
+}
+
+.survey-cancel-modal-panel .notice-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+
   border-radius: 50%;
-  background-color: #001eff;
-  color: #fff;
-  font-size: 1.1875rem;
+
+  background-color: #001eff !important;
+  color: #ffffff;
+
+  font-size: 1rem;
   font-weight: 700;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
+  flex-shrink: 0;
 }
 
-.status-card {
-  width: 25.0625rem;
-  height: 23.25rem;
-  border: 0.0625rem solid #bdbdbd;
-  border-radius: 0.5rem;
-  overflow: hidden;
-  box-sizing: border-box;
-  margin-bottom: 1.625rem;
-}
-
-.status-card-title {
-  height: 3.125rem;
-  border-bottom: 0.0625rem solid #8d8d8d;
+/* 모달 하단 버튼 영역 */
+.survey-cancel-modal-button-area {
   display: flex;
-  align-items: center;
-  padding-left: 1.0625rem;
-  box-sizing: border-box;
-  font-size: 1.25rem;
-  font-weight: 700;
+  justify-content: center;
+  gap: 1rem;
+
+  margin-top: 0.5rem;
+
+  background-color: #ffffff;
 }
 
-.survey-status-list {
-  padding: 0.875rem;
-  box-sizing: border-box;
-}
+.cancel-close-button,
+.cancel-confirm-button {
+  min-width: 8rem;
+  height: 2.75rem;
 
-.survey-status-item {
-  width: 23.3125rem;
-  height: 4.125rem;
-  border: 0.0625rem solid #d9d9d9;
-  border-radius: 0.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 2.1875rem 0 0.875rem;
-  box-sizing: border-box;
-  margin-bottom: 0.5625rem;
-}
+  border: none;
+  border-radius: 0.375rem;
 
-.survey-title {
-  font-size: 0.9375rem;
-}
-
-.disabled-answer-button {
-  width: 25.0625rem;
-  height: 3.9375rem;
-  border: 0.0625rem solid #c6c6c6;
-  border-radius: 0.9375rem;
-  background-color: #e5e5e5;
-  color: #8d8d8d;
-  font-size: 1.375rem;
+  font-size: 0.95rem;
   font-weight: 600;
+
+  cursor: pointer;
+}
+
+.cancel-close-button {
+  background-color: #e5e7eb;
+  color: #111827;
+}
+
+.cancel-close-button:hover {
+  background-color: #d1d5db;
+}
+
+.cancel-confirm-button {
+  background-color: #ff2933;
+  color: #ffffff;
+}
+
+.cancel-confirm-button:hover {
+  background-color: #ed1f29;
+}
+
+.cancel-confirm-button:disabled {
+  background-color: #d1d5db;
+  color: #6b7280;
   cursor: not-allowed;
 }
 
-.disabled-message {
-  text-align: center;
-  color: #8d8d8d;
-  font-size: 1.375rem;
-  font-weight: 600;
-  margin-top: 1.5rem;
+/* 이미 응답취소된 목록 텍스트 */
+.action-static-canceled {
+  color: #6b7280;
+  font-size: 1.02rem;
+  font-weight: 500;
+  cursor: default;
 }

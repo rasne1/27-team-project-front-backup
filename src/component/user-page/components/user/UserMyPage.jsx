@@ -55,6 +55,8 @@ const UserMyPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [deleteReason, setDeleteReason] = useState("");
   const [isDelete, setIsDelete] = useState(false);
+  const [surveyHistory, setSurveyHistory] = useState([]);
+  const [passwordChangeHistory, setPasswordChangeHistory] = useState([]);
   const [passwordInfo, setPasswordInfo] = useState({
     currentPassword: "",
     newPassword: "",
@@ -80,12 +82,31 @@ const UserMyPage = () => {
         setUsrName(userResult.body.usrName || "");
         setUsrCompanyName(userResult.body.usrCompanyName || "");
         setUsrEmail(userResult.body.usrEmail || "");
+        setSurveyHistory(userResult.body.surveyHistory || []);
+        setPasswordChangeHistory(userResult.body.passwordChangeHistory || []);
       } finally {
         setIsLoading(false);
       }
     };
     loadMyInfo();
   }, []);
+
+  const getSurveyTypeName = (envId) => {
+    const surveyTypeMap = {
+      DEMAND: "demand",
+      PRE: "pre",
+      POST: "post",
+      SATISFACTION: "satisfaction",
+      "070100": "demand",
+      "070200": "pre",
+      "070300": "post",
+      "070400": "satisfaction",
+      "0301": "demand",
+      "0302": "prepost",
+      "0303": "satisfaction",
+    };
+    return surveyTypeMap[envId] || envId || "-";
+  };
 
   if (isLoading) {
     return <div className={styles.wrapper}>불러오는 중...</div>;
@@ -264,7 +285,7 @@ const UserMyPage = () => {
   return (
     <div className={styles.wrapper}>
       <section className={styles.infoPanel}>
-        {/* TODO: [74-1]아이디를 제외한 나머지 수정 가능 */}
+        {/* TODO: [74-1]아이디를 제외한 나머지 수정 가능: 이메일만 남음 */}
         <div className={styles.infoGrid}>
           <span className={styles.infoLabel}>아이디</span>
           <span className={styles.infoValue}>{usrId || "-"}</span>
@@ -305,7 +326,6 @@ const UserMyPage = () => {
       </section>
       <section className={styles.buttonArea}>
         <div className={styles.buttonArea}>
-          {/* TODO: [73-3]비밀번호 변경하면 로그아웃 후 재로그인 */}
           <button
             type="button"
             className="ok-btn"
@@ -321,7 +341,7 @@ const UserMyPage = () => {
         </div>
       </section>
       <section className={styles.tableSection}>
-        <div className={styles.tableArea}>
+        <div className={`${styles.tableArea} ${styles.tableScroll}`}>
           <table>
             {/* TODO: [77-1]사용자 본인이 참여한 설문 조회 */}
             <thead>
@@ -329,25 +349,68 @@ const UserMyPage = () => {
                 <th>순번</th>
                 {/* TODO: [77-2]설문명 누르면 설문 내용과 응답 내용 조회 */}
                 <th>설문명</th>
+                <th>설문 유형</th>
                 <th>설문 기간(시작날짜-종료날짜)</th>
                 {/* TODO: [78-1]설문 기간이 종료되지 않았으면 제출 철회 가능 */}
                 {/* TODO: [78-2]제출 철회한 설문은 재응답 불가 */}
-                <th>제출 철회</th>
+                <th>비고</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
+              {surveyHistory.length === 0 ? (
+                <tr>
+                  <td colSpan={4}>참여한 설문조사가 없습니다.</td>
+                </tr>
+              ) : (
+                surveyHistory.map((survey, index) => (
+                  <tr key={survey.svId}>
+                    <td>{surveyHistory.length - index}</td>
+                    <td>{survey.svTitle}</td>
+                    <td>{getSurveyTypeName(surveyHistory.envId)}</td>
+                    <td>
+                      {surveyHistory.svStartDate} - {surveyHistory.svEndDate}
+                    </td>
+                    <td></td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
         {/* 참여 설문 테이블 */}
         {/* 참여 설문 조회 */}
         {/* 참여 설문 취소 */}
+      </section>
+      <section className={styles.tableSection}>
+        <span className={styles.resultCount}>비밀번호 변경 이력</span>
+        <div className={`${styles.tableArea} ${styles.tableScroll}`}>
+          <table>
+            <thead>
+              <tr>
+                <th>순번</th>
+                <th>변경일</th>
+                <th>변경자</th>
+                <th>변경 사유</th>
+              </tr>
+            </thead>
+            <tbody>
+              {passwordChangeHistory.length === 0 ? (
+                <tr>
+                  <td colSpan={4}>변경 내역이 없습니다.</td>
+                </tr>
+              ) : (
+                passwordChangeHistory.map((history, index) => (
+                  <tr key={history.pchId}>
+                    <td>{index + 1}</td>
+                    <td>{history.pchDate}</td>
+                    <td>{history.pchEditor}</td>
+                    <td>{history.pchReason}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </section>
       {showPopup === "name" && (
         <div className={styles.modalOverlay}>

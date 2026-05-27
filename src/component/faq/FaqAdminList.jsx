@@ -64,9 +64,6 @@ export const FaqAdminList = ({
         )
       : [];
 
-  console.log(adminFaqList);
-  console.log(keyword);
-
   return (
     <>
       {filterList.length === 0 ? (
@@ -78,7 +75,7 @@ export const FaqAdminList = ({
               <div className={styles.faqItemTop}>
                 {faq.fqDisplayYn !== "Y" ? (
                   <button
-                    className={`${styles.faqActionButton} ${styles.registerButton}`}
+                    className="submit-btn"
                     onClick={() =>
                       onRegisterClickHandler(faq.fqId, faq.fqDisplayYn)
                     }
@@ -87,17 +84,17 @@ export const FaqAdminList = ({
                   </button>
                 ) : (
                   <button
-                    className={`${styles.faqActionButton} ${styles.unregisterButton}`}
+                    className={styles.unregisterButton}
                     onClick={() =>
                       onRegisterClickHandler(faq.fqId, faq.fqDisplayYn)
                     }
                   >
-                    등록해제
+                    해제
                   </button>
                 )}
 
                 <button
-                  className={`${styles.faqActionButton} ${styles.editButton}`}
+                  className="ok-btn"
                   onClick={() => {
                     setEditFaq(faq);
 
@@ -108,7 +105,7 @@ export const FaqAdminList = ({
                 </button>
 
                 <button
-                  className={`${styles.faqActionButton} ${styles.deleteButton}`}
+                  className="cancel-btn"
                   onClick={() => onDeleteHandler(faq.fqId)}
                 >
                   삭제
