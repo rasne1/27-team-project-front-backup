@@ -549,27 +549,15 @@ const SurveyCreate = () => {
       })),
     };
 
-    console.log("백엔드로 보낼 데이터:", requestBody);
-
-    console.log(
-      "질문별 envId:",
-      requestBody.parts.flatMap((part) =>
-        part.questions.map((question) => ({
-          qstType: question.qstType,
-          envId: question.envId,
-        })),
-      ),
-    );
-
-    console.log("백엔드로 보낼 데이터 JSON:");
-    console.log(JSON.stringify(requestBody, null, 2));
+    // console.log("백엔드로 보낼 데이터:", requestBody);
+    // console.log(JSON.stringify(requestBody, null, 2));
     try {
       const result = await fetchWrapper.post(
         `http://${currentIp}:8080/api/surveys/create`,
         requestBody,
       );
 
-      console.log("설문 저장 결과:", result);
+      // console.log("설문 저장 결과:", result);
 
       if (result.result) {
         alert("설문이 저장되었습니다.");
@@ -578,8 +566,8 @@ const SurveyCreate = () => {
       } else {
         alert("설문 저장에 실패했습니다.");
       }
-    } catch (error) {
-      console.error("설문 저장 오류:", error);
+    } catch {
+      // console.error("설문 저장 오류:", error);
       alert("설문 저장 중 오류가 발생했습니다.");
     }
   };

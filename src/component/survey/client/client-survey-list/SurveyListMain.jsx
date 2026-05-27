@@ -63,7 +63,7 @@ const SurveyListMain = () => {
         );
 
         if (!ignore) {
-          console.log("설문 목록 응답:", json);
+          // console.log("설문 목록 응답:", json);
 
           const responseList = json?.result?.result ?? [];
           const surveyList = responseList.map(convertSurveyData);
@@ -71,9 +71,9 @@ const SurveyListMain = () => {
           setSurveys(surveyList);
           setErrorMessage("");
         }
-      } catch (error) {
+      } catch {
         if (!ignore) {
-          console.error("설문 목록 조회 오류:", error);
+          // console.error("설문 목록 조회 오류:", error);
           setErrorMessage("설문 목록을 불러오지 못했습니다.");
         }
       } finally {
@@ -154,8 +154,8 @@ const SurveyListMain = () => {
       } else {
         alert("응답 취소에 실패했습니다.");
       }
-    } catch (error) {
-      console.error("응답 취소 오류:", error);
+    } catch {
+      // console.error("응답 취소 오류:", error);
       alert("응답 취소 중 오류가 발생했습니다.");
     }
   };

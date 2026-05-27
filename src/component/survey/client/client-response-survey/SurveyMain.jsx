@@ -28,7 +28,7 @@ const SurveyMain = () => {
         );
 
         if (!ignore) {
-          console.log("설문 양식 조회 결과:", json);
+          // console.log("설문 양식 조회 결과:", json);
 
           setSurveyData(json.survey);
           setCurrentQuestionIndex(0);
@@ -36,8 +36,7 @@ const SurveyMain = () => {
         }
       } catch (error) {
         if (!ignore) {
-          console.error("설문 양식 조회 오류:", error);
-          setErrorMessage("설문 정보를 불러오지 못했습니다.");
+          setErrorMessage("설문 정보를 불러오지 못했습니다.", error);
         }
       } finally {
         if (!ignore) {
@@ -173,6 +172,7 @@ const SurveyMain = () => {
     }
 
     const requestBody = {
+      svId: svId,
       answers: submitAnswers,
     };
 
@@ -181,7 +181,7 @@ const SurveyMain = () => {
 
       // console.log("제출 requestBody:", requestBody);
       const response = await fetchWrapper.post(
-        `http://${currentIp}:8080/api/surveys/${svId}/answers/submit`,
+        `http://${currentIp}:8080/api/surveys/answers/submit`,
         requestBody,
       );
 
@@ -193,8 +193,8 @@ const SurveyMain = () => {
       } else {
         alert("설문 제출에 실패했습니다.");
       }
-    } catch (error) {
-      console.error("설문 제출 오류:", error);
+    } catch {
+      // console.error("설문 제출 오류:", error);
       alert("설문 제출 중 오류가 발생했습니다.");
     }
   };
