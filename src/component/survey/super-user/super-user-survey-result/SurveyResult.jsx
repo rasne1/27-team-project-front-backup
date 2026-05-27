@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { surveyThunks } from "../../../../toolkit/slices/surveySlice.js";
-import "./SurveyResult.css";
+// 기존의 import "./SurveyResult.css"; 대신 모듈 방식으로 변경합니다.
+import styles from "./SurveyResult.module.css";
 import SurveyResultHeader from "./SurveyResultHeader.jsx";
 import SurveyResultItem from "./SurveyResultItem.jsx";
 import InputAnswerList from "./InputAnswerList.jsx";
@@ -16,15 +17,6 @@ const SurveyResult = () => {
     surveyTextAnswer,
   } = useSelector((state) => state.survey);
 
-  // useEffect(() => {
-  //   // 확인용 임시 데이터-> 수정필요
-  //   const testId = "SV-20260514-000001";
-  //   dispatch(surveyThunks.getSurveyDetail(testId));
-  //   dispatch(surveyThunks.getSurveyQuestions(testId));
-  //   dispatch(surveyThunks.getSurveyStat(testId));
-  //   dispatch(surveyThunks.getSurveyTextAnswer(testId));
-  // }, []);
-
   useEffect(() => {
     if (selectedSurveyId) {
       dispatch(surveyThunks.getSurveyDetail(selectedSurveyId));
@@ -32,7 +24,7 @@ const SurveyResult = () => {
       dispatch(surveyThunks.getSurveyQuestions(selectedSurveyId));
       dispatch(surveyThunks.getSurveyTextAnswer(selectedSurveyId));
     }
-  }, [selectedSurveyId]);
+  }, [selectedSurveyId, dispatch]);
 
   // 척도형/선택형 - 질문별 그룹핑
   const statByQuestion = (surveyStat ?? []).reduce((acc, row) => {
@@ -74,14 +66,14 @@ const SurveyResult = () => {
   const totalRespondents = surveyDetail?.cntSbmtId ?? 0;
 
   return (
-    <div className="result-page">
+    <div className={styles.resultPage}>
       <SurveyResultHeader
         surveyName={surveyDetail?.svTitle ?? "설문명"}
         field={surveyQuestions?.[0]?.ptTitle ?? "분야명"}
         totalRespondents={totalRespondents}
       />
 
-      <div className="result-list">
+      <div className={styles.resultList}>
         {statQuestions.map((question, idx) => (
           <SurveyResultItem
             key={idx}
@@ -90,10 +82,10 @@ const SurveyResult = () => {
           />
         ))}
         {textQuestions.length > 0 && (
-          <div className="result-item">
+          <div className={styles.resultItem}>
             {textQuestions.map((question, idx) => (
-              <div key={idx} className="text-question-group">
-                <p className="result-item-title">
+              <div key={idx} className={styles.textQuestionGroup}>
+                <p className={styles.resultItemTitle}>
                   (입력형) {question.qstContent}
                 </p>
                 <InputAnswerList answers={question.answers ?? []} />

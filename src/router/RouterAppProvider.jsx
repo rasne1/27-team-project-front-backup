@@ -8,9 +8,6 @@ import UserInfo from "../component/user-page/components/super-user/UserInfo.jsx"
 import FaqAdminPage from "../component/faq/page/FaqAdminPage.jsx";
 import FaqUserPage from "../component/faq/page/FaqUserPage.jsx";
 import InquiryAdminPage from "../component/Inquiry/page/InquiryAdminPage.jsx";
-import { AdminDashboard } from "../component/login/authenticationtest/AdminDashBoard";
-import { SuperAdminDashboard } from "../component/login/authenticationtest/SuperAdminDashBoard";
-import { UserDashboard } from "../component/login/authenticationtest/UserDashBoard";
 import SurveyCreate from "../component/survey/super-user/super-user-survey-create/SurveyCreate.jsx";
 import SurveyPage from "../component/survey/super-user/super-user-survey-email/SurveyPage.jsx";
 import ParticipantMain from "../component/survey/super-user/super-user-survey-participant/ParticipantMain.jsx";
@@ -26,6 +23,7 @@ import { AdminViewMain } from "../component/user-page/admin/AdminViewMain.jsx";
 import SurveyPreviewMain from "../component/survey/super-user/super-user-survey-preview/SurveyPreviewMain.jsx";
 import AnswerMain from "../component/answer/components/AnswerMain.jsx";
 import QuestionCreateMain from "../component/questions/components/QuestionCreateMain.jsx";
+import ChangePasswordView from "../component/login/ChangePasswordView.jsx";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -61,7 +59,7 @@ export const RouterAppProvider = () => {
           element: <EnvironmentMain />,
         },
         {
-          path: "/create",
+          path: "/create/:surveyCategory",
           element: <SurveyCreate />,
         },
         {
@@ -109,18 +107,6 @@ export const RouterAppProvider = () => {
           element: <UserMyPage />,
         },
         {
-          path: "superadmintest",
-          element: <SuperAdminDashboard />,
-        },
-        {
-          path: "admintest",
-          element: <AdminDashboard />,
-        },
-        {
-          path: "usertest",
-          element: <UserDashboard />,
-        },
-        {
           path: "admin-regist",
           element: <AdminSignUpMain />,
         },
@@ -135,6 +121,14 @@ export const RouterAppProvider = () => {
         {
           path: "answer",
           children: [{ path: "api/question/:qnaId", element: <AnswerMain /> }],
+        },
+        {
+          path: "/admin/changePassword",
+          element: <ChangePasswordView />,
+        },
+        {
+          path: "/user/changePassword",
+          element: <ChangePasswordView />,
         },
         ...routes,
       ],

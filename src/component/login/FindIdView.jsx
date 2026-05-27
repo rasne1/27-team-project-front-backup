@@ -4,8 +4,8 @@ import { loginPageActions } from "../../toolkit/slices/loginPageSlice";
 import { useDispatch } from "react-redux";
 import { AuthActionLink } from "./layout/AuthActionLink";
 import { AuthLayout } from "./layout/AuthLayout";
-import { AuthInput } from "./layout/AuthInput";
 import { useRef } from "react";
+import { Input } from "../template/Input";
 
 export const FindIdView = () => {
   const dispatch = useDispatch();
@@ -64,9 +64,9 @@ export const FindIdView = () => {
   return (
     <AuthLayout title="아이디 찾기">
       <form ref={formAreaRef} onSubmit={(e) => e.preventDefault()}>
-        <AuthInput label="회사명" name="usrCompanyName" />
-        <AuthInput label="회원명" name="usrName" />
-        <AuthInput label="이메일" name="usrEmail" />
+        <Input label="회사명" name="usrCompanyName" />
+        <Input label="회원명" name="usrName" />
+        <Input label="이메일" name="usrEmail" />
         <div className={styles.buttonRow}>
           <button className={styles.loginBtn} onClick={onClickSubmitButton}>
             아이디 찾기

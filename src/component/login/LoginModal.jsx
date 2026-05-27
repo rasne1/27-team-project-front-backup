@@ -6,6 +6,7 @@ import { FindPasswordView } from "./FindPasswordView";
 import { LoginView } from "./LoginView";
 import { loginPageActions } from "../../toolkit/slices/loginPageSlice";
 import { NotFoundUserView } from "./NotFoundUserView";
+import { NotFoundPasswordView } from "./NotFoundPasswordView";
 import { FoundIdView } from "./FoundIdView";
 import { FoundPasswordView } from "./FoundPasswordView";
 import { AdminLoginView } from "./AdminLoginView";
@@ -36,8 +37,11 @@ export const LoginModal = () => {
         return <FoundIdView />;
       case "FOUND_PWD":
         return <FoundPasswordView />;
+      case "NOT_FOUND_PWD":
+        return <NotFoundPasswordView />;
       case "ADMIN_IP_ACCESS_FAIL":
         return <AdminIpAccessFailView />;
+
       default:
         return <LoginView />;
     }
