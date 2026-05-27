@@ -158,8 +158,8 @@ tbody > tr:hover {
 
 /* 상위 분류 추가*/
 .addForm {
-  display: flex;
-  align-items: flex-end;
+  display: grid;
+  align-items: end;
   gap: 0.875rem;
   width: 100%;
 }
@@ -205,6 +205,12 @@ tbody > tr:hover {
 
 .detailBox p {
   margin: 0.25rem 0;
+}
+
+.emptyMessage {
+  text-align: center;
+  padding: 30px;
+  color: #999;
 }
 
 .buttonWrap {

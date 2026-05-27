@@ -61,6 +61,8 @@ export const surveySlice = createSlice({
       state.pagination = action.payload;
     },
     setSurveyQuestions: (state, action) => {
+      console.log("setSurveyQuestions payload", action.payload);
+
       state.surveyQuestions = action.payload;
     },
     setSurveyStat: (state, action) => {

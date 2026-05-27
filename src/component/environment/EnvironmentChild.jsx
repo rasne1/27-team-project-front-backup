@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import styles from "./css/Environment.module.css";
 import { createEnvironment } from "../../https/environment/environmentFetch";
+import "../template/css/input.module.css";
+import { Input } from "../template/Input";
 
 function ENVChild({
   selectedParentName,
@@ -107,29 +109,6 @@ function ENVChild({
 
       <div className={styles.addForm}>
         <div className={styles.formGroup}>
-          <label>환경 변수 ID</label>
-
-          <input
-            type="text"
-            placeholder="ID"
-            maxLength={6}
-            value={id}
-            onChange={(e) => setId(e.target.value)}
-          />
-        </div>
-
-        <div className={styles.formGroup}>
-          <label>환경 변수명</label>
-
-          <input
-            type="text"
-            placeholder="변수명"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </div>
-
-        <div className={styles.formGroup}>
           <label>순서</label>
 
           <input
@@ -154,7 +133,7 @@ function ENVChild({
 
         <div className={styles.buttonWrap}>
           <button className={styles.addBtn} onClick={handleAdd}>
-            + 추가
+            ======= + 추가
           </button>
         </div>
       </div>

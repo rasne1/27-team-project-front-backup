@@ -77,6 +77,17 @@
   margin-bottom: 20px;
 }
 
+<<<<<<< HEAD
+=======
+.previewSectionSubTitle {
+  margin-top: 0.5rem;
+  margin-bottom: 1.5rem;
+
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+>>>>>>> db816b09a8b04faff96ad1174c992eeff641efb4
 .previewTable {
   width: 100%;
   border-collapse: collapse;
@@ -151,9 +162,15 @@
   margin-top: 24px;
 }
 
+<<<<<<< HEAD
 /* .rankingTable {
   margin-top: 24px;
 } */
+=======
+.rankingTable {
+  margin-top: 24px;
+}
+>>>>>>> db816b09a8b04faff96ad1174c992eeff641efb4
 
 .gapUp {
   color: #2563eb;
@@ -165,7 +182,11 @@
   font-weight: 700;
 }
 
+<<<<<<< HEAD
 /* .upText {
+=======
+.upText {
+>>>>>>> db816b09a8b04faff96ad1174c992eeff641efb4
   color: #2563eb;
   font-weight: 700;
 }
@@ -173,13 +194,20 @@
 .downText {
   color: #dc2626;
   font-weight: 700;
+<<<<<<< HEAD
 } */
+=======
+}
+>>>>>>> db816b09a8b04faff96ad1174c992eeff641efb4
 
 .questionCardList {
   display: flex;
   flex-direction: column;
   gap: 2rem;
+<<<<<<< HEAD
   margin-top: 24px;
+=======
+>>>>>>> db816b09a8b04faff96ad1174c992eeff641efb4
 }
 
 .questionCard {
