@@ -56,6 +56,7 @@ const UserMyPage = () => {
   const [deleteReason, setDeleteReason] = useState("");
   const [isDelete, setIsDelete] = useState(false);
   const [surveyHistory, setSurveyHistory] = useState([]);
+  const [passwordChangeHistory, setPasswordChangeHistory] = useState([]);
   const [passwordInfo, setPasswordInfo] = useState({
     currentPassword: "",
     newPassword: "",
@@ -82,6 +83,7 @@ const UserMyPage = () => {
         setUsrCompanyName(userResult.body.usrCompanyName || "");
         setUsrEmail(userResult.body.usrEmail || "");
         setSurveyHistory(userResult.body.surveyHistory || []);
+        setPasswordChangeHistory(userResult.body.passwordChangeHistory || []);
       } finally {
         setIsLoading(false);
       }
@@ -339,7 +341,7 @@ const UserMyPage = () => {
         </div>
       </section>
       <section className={styles.tableSection}>
-        <div className={styles.tableArea}>
+        <div className={`${styles.tableArea} ${styles.tableScroll}`}>
           <table>
             {/* TODO: [77-1]사용자 본인이 참여한 설문 조회 */}
             <thead>
@@ -378,6 +380,37 @@ const UserMyPage = () => {
         {/* 참여 설문 테이블 */}
         {/* 참여 설문 조회 */}
         {/* 참여 설문 취소 */}
+      </section>
+      <section className={styles.tableSection}>
+        <span className={styles.resultCount}>비밀번호 변경 이력</span>
+        <div className={`${styles.tableArea} ${styles.tableScroll}`}>
+          <table>
+            <thead>
+              <tr>
+                <th>순번</th>
+                <th>변경일</th>
+                <th>변경자</th>
+                <th>변경 사유</th>
+              </tr>
+            </thead>
+            <tbody>
+              {passwordChangeHistory.length === 0 ? (
+                <tr>
+                  <td colSpan={4}>변경 내역이 없습니다.</td>
+                </tr>
+              ) : (
+                passwordChangeHistory.map((history, index) => (
+                  <tr key={history.pchId}>
+                    <td>{index + 1}</td>
+                    <td>{history.pchDate}</td>
+                    <td>{history.pchEditor}</td>
+                    <td>{history.pchReason}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </section>
       {showPopup === "name" && (
         <div className={styles.modalOverlay}>

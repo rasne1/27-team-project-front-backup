@@ -97,7 +97,12 @@ button:hover {
   background-color: var(--color-gray-light-3);
 }
 
-button.cancel-btn,
+button:disabled,
+button:disabled:hover {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 button.ok-btn,
 button.submit-btn {
   color: #fff;
