@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import ContentArea from "./ContentArea";
 import "./css/surveyListModule.css";
 import { fetchWrapper } from "../../../login/utils/fetchWrapper";
+import SurveyCancelMain from "../client-response-cancel/SurveyCancelMain.jsx";
 
 const SurveyListMain = () => {
   const navigate = useNavigate();
@@ -10,6 +11,7 @@ const SurveyListMain = () => {
   const [surveys, setSurveys] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [cancelTargetSurvey, setCancelTargetSurvey] = useState(null);
 
   const convertSurveyData = (survey) => {
     const statusMap = {
@@ -103,51 +105,12 @@ const SurveyListMain = () => {
         navigate(`/surveys/${survey.svId}/answer`);
         break;
 
-      case "응답취소하기": {
-        const isConfirm = window.confirm(
-          "응답을 취소하면 재응답이 불가능합니다. 취소하시겠습니까?",
-        );
-
-        if (!isConfirm) {
-          return;
-        }
-
-        try {
-          const currentIp = window.location.hostname;
-
-          const response = await fetchWrapper.post(
-            `http://${currentIp}:8080/api/surveys/${survey.svId}/target/cancel`,
-            {},
-          );
-
-          if (response.result) {
-            alert("응답이 취소되었습니다.");
-
-            setSurveys((prevSurveys) =>
-              prevSurveys.map((item) =>
-                item.trgtId === survey.trgtId
-                  ? {
-                      ...item,
-                      status: "응답취소",
-                      action: "응답취소",
-                      canCancel: false,
-                    }
-                  : item,
-              ),
-            );
-          } else {
-            alert("응답 취소에 실패했습니다.");
-          }
-        } catch (error) {
-          console.error("응답 취소 오류:", error);
-          alert("응답 취소 중 오류가 발생했습니다.");
-        }
-
-        break;
-      }
-
       case "응답취소":
-        alert("응답 취소된 설문은 재응답이 불가능합니다.");
+        if (survey.canCancel) {
+          setCancelTargetSurvey(survey);
+        } else {
+          alert("이미 응답취소 처리된 설문은 상태 변경이 어렵습니다.");
+        }
         break;
 
       default:
@@ -155,6 +118,47 @@ const SurveyListMain = () => {
     }
   };
 
+  const onCloseCancelModal = () => {
+    setCancelTargetSurvey(null);
+  };
+
+  const onConfirmCancelSurvey = async () => {
+    if (!cancelTargetSurvey) {
+      return;
+    }
+    try {
+      const currentIp = window.location.hostname;
+
+      const response = await fetchWrapper.post(
+        `http://${currentIp}:8080/api/surveys/${cancelTargetSurvey.svId}/target/cancel`,
+        {},
+      );
+
+      if (response.result) {
+        alert("응답이 취소되었습니다.");
+
+        setSurveys((prevSurveys) =>
+          prevSurveys.map((item) =>
+            item.trgtId === cancelTargetSurvey.trgtId
+              ? {
+                  ...item,
+                  status: "응답취소",
+                  action: "응답취소",
+                  canCancel: false,
+                }
+              : item,
+          ),
+        );
+
+        setCancelTargetSurvey(null);
+      } else {
+        alert("응답 취소에 실패했습니다.");
+      }
+    } catch (error) {
+      console.error("응답 취소 오류:", error);
+      alert("응답 취소 중 오류가 발생했습니다.");
+    }
+  };
   return (
     <div className="survey-wrapper">
       <h2 className="page-title">진행중 설문 조회</h2>
@@ -167,6 +171,14 @@ const SurveyListMain = () => {
         <ContentArea
           surveys={surveys}
           onSurveyActionClick={onSurveyActionClick}
+        />
+      )}
+
+      {cancelTargetSurvey && (
+        <SurveyCancelMain
+          currentSurvey={cancelTargetSurvey}
+          onClose={onCloseCancelModal}
+          onConfirm={onConfirmCancelSurvey}
         />
       )}
     </div>

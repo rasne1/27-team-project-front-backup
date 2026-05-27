@@ -32,10 +32,6 @@ const CancelContentLayout = ({ currentSurvey, checked, setChecked }) => {
         <span>위 내용을 확인하였으며, 응답을 취소하는 것에 동의합니다.</span>
       </label>
 
-      <button type="button" className="cancel-button" onClick={onCancelClick}>
-        응답 취소
-      </button>
-
       <div className="notice-box">
         <div className="notice-row">
           <span className="notice-icon">i</span>
