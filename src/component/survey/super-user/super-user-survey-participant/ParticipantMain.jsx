@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-// 기존의 import "./Participant.css"; 대신 모듈 방식으로 변경합니다.
 import styles from "./Participant.module.css";
 import ParticipantPagination from "./ParticipantPagination.jsx";
 import ParticipantHeader from "./ParticipantHeader.jsx";
@@ -23,12 +22,16 @@ const ParticipantMain = () => {
   const { surveyDetail, participants, loading, error } = useSelector(
     (state) => state.survey,
   );
+  // console.log("=== [1] Redux Store 원본 데이터 ===");
+  // console.log("svId (URL 파라미터):", svId);
+  // console.log("participants:", participants);
+  // console.log("loading 상태:", loading);
 
   useEffect(() => {
     if (svId) {
       dispatch(surveyActions.selectSurvey(svId));
       dispatch(surveyThunks.getSurveyDetail(svId));
-      dispatch(surveyThunks.getParticipantList());
+      dispatch(surveyThunks.getParticipantList(svId));
     }
   }, [svId, dispatch]);
 
@@ -93,9 +96,9 @@ const ParticipantMain = () => {
 
   const filteredData = (participants ?? [])
     .map((row) => ({
-      id: row.trgtId,
-      company: row.usrCompanyName,
-      member: row.usrName,
+      id: row.sbmtId,
+      company: row.usrCompanyName ?? "-",
+      member: row.usrName ?? "-",
       participated: row.trgtYn === "Y",
       date: row.sbmtDate ?? "-",
     }))

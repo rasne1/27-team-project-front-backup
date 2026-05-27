@@ -1,8 +1,13 @@
 import styles from "./SurveyStatusModal.module.css";
+import { useNavigate } from "react-router-dom";
 
 const SurveyFooter = ({ nextStatus, onNextStatusButtonClick }) => {
+  const navigate = useNavigate();
   return (
     <div className={styles.pageFooter}>
+      <button className={styles.customBtn} onClick={() => navigate(-1)}>
+        목록으로
+      </button>
       <div className={styles.footerRight}>
         {nextStatus && (
           <button
