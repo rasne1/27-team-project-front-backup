@@ -4,6 +4,8 @@ import { useDispatch, useSelector } from "react-redux";
 import styles from "../faq/css/Faq.module.css";
 
 import { faqThunks } from "../../toolkit/slices/faqSlice";
+import { Input } from "../template/Input";
+import { MessageInput } from "../template/MessageInput";
 
 export const FaqModal = ({ closeModal, envParentId }) => {
   const [envId, setEnvId] = useState("");
@@ -45,29 +47,29 @@ export const FaqModal = ({ closeModal, envParentId }) => {
       <div className={styles.modalContainer}>
         <h3>분야 추가</h3>
 
-        <input value={envParentId} disabled />
+        <Input value={envParentId} label={"상위분야ID"} disabled />
 
-        <input
+        <MessageInput
           value={envId}
+          label={"하위분야ID"}
           onChange={(e) => setEnvId(e.target.value)}
-          placeholder="분야 아이디"
+          placeholder="분야 아이디 ex)040100"
+          message={errorMessage ? { error: true, content: errorMessage } : ""}
         />
 
-        {errorMessage && (
-          <div className={styles.modalErrorMessage}>{errorMessage}</div>
-        )}
-
-        <input
+        <Input
           value={envName}
+          label={"분야 이름"}
           onChange={(e) => setEnvName(e.target.value)}
           placeholder="분야 이름 입력"
         />
 
-        <div className={styles.modalButtonBox}>
-          <button onClick={closeModal}>취소</button>
-
-          <button onClick={handleAdd}>추가</button>
-        </div>
+        <button className="cancel-btn" onClick={closeModal}>
+          취소
+        </button>
+        <button className="submit-btn" onClick={handleAdd}>
+          추가
+        </button>
       </div>
     </div>
   );

@@ -22,7 +22,9 @@ export const FaqSidebar = ({
   }, []);
 
   const onDeleteCategory = () => {
-    dispatcher(faqThunks.deleteCategory(selectCategory, envParentId));
+    if (confirm("삭제하시겠습니까?")) {
+      dispatcher(faqThunks.deleteCategory(selectCategory, envParentId));
+    }
   };
 
   return (

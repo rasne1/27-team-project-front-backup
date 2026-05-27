@@ -1,5 +1,6 @@
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import styles from "../Inquiry/css/inquiry.module.css";
 import { faqThunks } from "../../toolkit/slices/faqSlice";
 
 export const InquiryTable = ({ currentPage, setCurrentPage, searchOption }) => {
@@ -19,7 +20,7 @@ export const InquiryTable = ({ currentPage, setCurrentPage, searchOption }) => {
 
   return (
     <>
-      <table className="inquiry-table">
+      <table className={styles.inquiryTable}>
         <thead>
           <tr>
             <th>순번</th>
@@ -39,11 +40,15 @@ export const InquiryTable = ({ currentPage, setCurrentPage, searchOption }) => {
           {qnaList.map((inquiry, number) => (
             <tr
               key={inquiry.qnaId}
-              className={inquiry.qnaState === "N" ? "wait-row" : ""}
+              className={
+                inquiry.qnaState === "N" && inquiry.calculatedDate > 3
+                  ? styles.waitRow
+                  : ""
+              }
             >
               <td>{number + 1}</td>
 
-              <td>{inquiry.qnaEnvname}</td>
+              <td>{inquiry.qnaEnvName}</td>
 
               <td>{inquiry.qnaState === "N" ? "답변 대기" : "답변 완료"}</td>
 
@@ -59,8 +64,8 @@ export const InquiryTable = ({ currentPage, setCurrentPage, searchOption }) => {
 
               <td>{inquiry.qnaManagerName}</td>
 
-              <td className="inquiry-title">
-                <Link to={`/admin/inquiry/${inquiry.qnaId}`}>
+              <td>
+                <Link to={`/answer/api/question/${inquiry.qnaId}`}>
                   {inquiry.qnaTitle}
                 </Link>
               </td>

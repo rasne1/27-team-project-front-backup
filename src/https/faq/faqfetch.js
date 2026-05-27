@@ -86,10 +86,10 @@ export const fetchAddFaq = async (envId, fqQuestion, fqAnswer) => {
   return await faqResponse.json();
 };
 
-export const fetchDeleteFaq = async (fqId) => {
+export const fetchDeleteFaq = async (fqId, envId) => {
   try {
     await fetchWrapper.post(
-      `http://192.168.211.23:8080/api/admin/faq/delete/${fqId}`,
+      `http://192.168.211.23:8080/api/admin/faq/delete/${fqId}?envId=${envId}`,
     );
   } catch (e) {
     return { error: "삭제 실패" };
