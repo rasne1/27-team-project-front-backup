@@ -5,10 +5,7 @@ const SurveyFooter = ({ nextStatus, onNextStatusButtonClick }) => {
   const navigate = useNavigate();
   return (
     <div className={styles.pageFooter}>
-      <button
-        className={styles.customBtn}
-        onClick={() => navigate(-1)} // ← 이전 페이지(목록)로 이동
-      >
+      <button className={styles.customBtn} onClick={() => navigate(-1)}>
         목록으로
       </button>
       <div className={styles.footerRight}>

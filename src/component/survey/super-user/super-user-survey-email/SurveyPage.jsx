@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import styles from "./SurveyStatusModal.module.css"; // 모듈 CSS 연결
+import styles from "./SurveyStatusModal.module.css";
 import SurveyHeader from "./SurveyHeader.jsx";
 import SurveySection from "./SurveySection.jsx";
 import SurveyFooter from "./SurveyFooter.jsx";
