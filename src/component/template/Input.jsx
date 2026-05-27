@@ -13,6 +13,7 @@ export const Input = ({
     onKeyDown?.(event);
 
     if (
+      !onEnter ||
       event.defaultPrevented ||
       event.key !== "Enter" ||
       event.nativeEvent.isComposing
