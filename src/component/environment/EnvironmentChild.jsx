@@ -133,7 +133,7 @@ function ENVChild({
 
         <div className={styles.buttonWrap}>
           <button className={styles.addBtn} onClick={handleAdd}>
-            ======= + 추가
+            + 추가
           </button>
         </div>
       </div>
