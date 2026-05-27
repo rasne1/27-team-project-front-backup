@@ -1,8 +1,8 @@
-// UserList.jsx
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { userThunks } from "../../../../toolkit/slices/userSlice";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { usePaginationSearchParams } from "../../hook/usePaginationSearchParams.js";
 import {
   userFetchChangePassword,
   userFetchDelete,
@@ -11,7 +11,7 @@ import {
 import { Input } from "../../../template/Input.jsx";
 import { GridTable } from "../../../template/GridTable.jsx";
 import gridTableStyle from "../../../template/css/gridTable.module.css";
-import style from "../../admin/css/adminViewMain.module.css";
+import style from "../../admin/css/AdminList.module.css";
 import modalStyle from "../../css/userPage.module.css";
 import { maskName, maskEmail } from "../../../../utils/maskUtils";
 
@@ -27,16 +27,18 @@ const defaultSearchKeyword = {
 
 const UserList = () => {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const {
+    currentPage,
+    pageSize,
+    resetPage,
+    handlePageChange,
+    handlePageSizeChange,
+  } = usePaginationSearchParams();
   const storeDispatcher = useDispatch();
 
   const users = useSelector((store) => store.user.users);
   const pagination = useSelector((store) => store.user.pagination);
 
-  const initialCurrentPage = Number(searchParams.get("currentPage")) || 1;
-  const initialPageSize = Number(searchParams.get("pageSize")) || 10;
-  const [currentPage, setCurrentPage] = useState(initialCurrentPage);
-  const [pageSize, setPageSize] = useState(initialPageSize);
   const [appliedSearchKeyword, setAppliedSearchKeyword] =
     useState(defaultSearchKeyword);
 
@@ -52,6 +54,7 @@ const UserList = () => {
   const usrCompanyNameRef = useRef();
   const startDateRef = useRef();
   const endDateRef = useRef();
+  const withdrawUserFilterRef = useRef();
 
   const activeUserPkIds = useMemo(
     () =>
@@ -75,6 +78,9 @@ const UserList = () => {
       usrCompanyName: usrCompanyNameRef.current?.value || "",
       startDate: startDateRef.current?.value || "",
       endDate: endDateRef.current?.value || "",
+      withdrawUserFilter:
+        withdrawUserFilterRef.current?.value ||
+        defaultSearchKeyword.withdrawUserFilter,
     }),
     [],
   );
@@ -98,29 +104,12 @@ const UserList = () => {
   }, [appliedSearchKeyword, currentPage, fetchUserData, pageSize]);
 
   const handleSearch = () => {
+    if (isLoading) {
+      return;
+    }
+
     setAppliedSearchKeyword(createSearchKeyword());
-    setCurrentPage(1);
-    setSearchParams({
-      currentPage: 1,
-      pageSize,
-    });
-  };
-
-  const handlePageChange = (page) => {
-    setCurrentPage(page);
-    setSearchParams({
-      currentPage: page,
-      pageSize,
-    });
-  };
-
-  const handlePageSizeChange = (size) => {
-    setPageSize(size);
-    setCurrentPage(1);
-    setSearchParams({
-      currentPage: 1,
-      pageSize: size,
-    });
+    resetPage();
   };
 
   const onChangeAllCheckedHandler = (checked) => {
@@ -287,13 +276,6 @@ const UserList = () => {
   };
 
   const userTableColumns = [
-    // <input
-    //   type="checkbox"
-    //   aria-label="전체 선택"
-    //   checked={isAllChecked}
-    //   disabled={activeUserPkIds.length === 0}
-    //   onChange={(event) => onChangeAllCheckedHandler(event.target.checked)}
-    // />,
     "순번",
     "회원 아이디",
     "회사명",
@@ -334,7 +316,6 @@ const UserList = () => {
 
   const mappedUserList = users.map((user, index) => {
     const usrPkId = user.usrPkId?.trim() || "";
-    const isActiveUser = activeUserPkIds.includes(usrPkId);
 
     const moveToUserDetail = () => {
       if (!usrPkId) {
@@ -345,15 +326,6 @@ const UserList = () => {
     };
 
     return {
-      // checkbox: (
-      //   <input
-      //     type="checkbox"
-      //     value={usrPkId}
-      //     checked={selectedUserPkIds.includes(usrPkId)}
-      //     disabled={!isActiveUser || !usrPkId}
-      //     onChange={() => onChangeUserCheckedHandler(usrPkId)}
-      //   />
-      // ),
       rnum: user.rnum || pagination.startRow + index + 1,
       userId: user.usrId || "-",
       companyName: user.usrCompanyName || "-",
@@ -376,12 +348,14 @@ const UserList = () => {
             id="usrId"
             placeholder="회원 아이디를 입력하세요."
             ref={usrIdRef}
+            onEnter={handleSearch}
           />
           <Input
             label="이름"
             id="usrName"
             placeholder="회원 이름을 입력하세요."
             ref={usrNameRef}
+            onEnter={handleSearch}
           />
         </div>
         <div>
@@ -390,6 +364,7 @@ const UserList = () => {
             id="usrEmail"
             placeholder="회원 이메일을 입력하세요."
             ref={usrEmailRef}
+            onEnter={handleSearch}
           />
           <Input
             label="등록일 (시작)"
@@ -412,21 +387,51 @@ const UserList = () => {
             ref={endDateRef}
           />
         </div>
-        <button
-          type="button"
-          className={`ok-btn ${style.okBtn}`}
-          onClick={handleSearch}>
-          검색
-        </button>
+        <div>
+          <Input
+            label="탈퇴 사용자"
+            id="withdrawUserFilter"
+            type="select"
+            ref={withdrawUserFilterRef}
+            defaultValue={defaultSearchKeyword.withdrawUserFilter}>
+            <option value="EXCLUDE">탈퇴 사용자 제외</option>
+            <option value="ALL">탈퇴 사용자 포함</option>
+            <option value="ONLY">탈퇴 사용자만</option>
+          </Input>
+          <div className={style.searchButtonSpacer} aria-hidden="true" />
+          <button
+            type="button"
+            className={`ok-btn ${style.okBtn}`}
+            onClick={handleSearch}
+            disabled={isLoading}>
+            검색
+          </button>
+        </div>
       </div>
-
-      <div ref={gridTableWrapperRef} onClick={gridTableClickHandler}>
+      <div className={style.tableScrollArea}>
         <GridTable
           columns={userTableColumns}
           data={mappedUserList}
           paginationInfo={pagination}
+          totalCountLabel="사용자"
           onPageChange={handlePageChange}
           onPageSizeChange={handlePageSizeChange}
+          onRowClick={(_, rowIndex) =>
+            moveToUserDetail(users[rowIndex]?.usrPkId)
+          }
+          selectable
+          isAllChecked={isAllChecked}
+          isAllCheckDisabled={activeUserPkIds.length === 0}
+          isRowChecked={(_, rowIndex) =>
+            selectedUserPkIds.includes(users[rowIndex]?.usrPkId?.trim())
+          }
+          isRowSelectable={(_, rowIndex) =>
+            activeUserPkIds.includes(users[rowIndex]?.usrPkId?.trim())
+          }
+          onAllCheckedChange={onChangeAllCheckedHandler}
+          onRowCheckedChange={(_, __, rowIndex) =>
+            onChangeUserCheckedHandler(users[rowIndex]?.usrPkId)
+          }
         />
       </div>
 
@@ -445,15 +450,15 @@ const UserList = () => {
             type="button"
             className={`cancel-btn ${style.footerBtn}`}
             onClick={() => buttonClickHandler("password")}
-            disabled={isLoading}>
+            disabled={isLoading || selectedUserPkIds.length === 0}>
             비밀번호 초기화
           </button>
           <button
             type="button"
             className={`cancel-btn ${style.footerBtn}`}
             onClick={() => buttonClickHandler("delete")}
-            disabled={isLoading}>
-            사용자 삭제
+            disabled={isLoading || selectedUserPkIds.length === 0}>
+            사용자 탈퇴
           </button>
         </div>
       </div>
