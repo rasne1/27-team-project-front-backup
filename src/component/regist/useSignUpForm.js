@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { REGEX } from "../../utils/regex.js";
@@ -6,10 +6,12 @@ import {
   emailDuplicateFetch,
   idDuplicateFetch,
   userRegistFetch,
+  emailAuthCodeSendFetch,
+  emailAuthCodeCheckFetch,
 } from "../../https/user/userRegistFetch.js";
 import { loginPageActions } from "../../toolkit/slices/loginPageSlice.js";
 
-const passwordValidator = (password) => {
+export const passwordValidator = (password) => {
   const isSizeValid = REGEX.SIZE.test(password);
   const isNumberValid = REGEX.NUMBER.test(password);
   const isSpecialValid = REGEX.SPECIAL_CHAR.test(password);
@@ -82,8 +84,32 @@ export const useSignUpForm = (role) => {
     }, 700);
   };
 
+  useEffect(() => {
+    formRef.current.email?.nextElementSibling?.setAttribute(
+      "disabled",
+      "disabled",
+    );
+    formRef.current.authenticateCode?.nextElementSibling?.setAttribute(
+      "disabled",
+      "disabled",
+    );
+    formRef.current.authenticateCode?.setAttribute("disabled", "disabled");
+    formRef.current.registButton?.setAttribute("disabled", "disabled");
+  }, []);
+
   const onChangeEmailHandler = () => {
     const emailValue = formRef.current.email?.value || "";
+    formRef.current.email?.nextElementSibling?.setAttribute(
+      "disabled",
+      "disabled",
+    );
+    formRef.current.authenticateCode?.nextElementSibling?.setAttribute(
+      "disabled",
+      "disabled",
+    );
+    formRef.current.authenticateCode?.setAttribute("disabled", "disabled");
+    formRef.current.authenticateCode.value = "";
+    setMessage((prev) => ({ ...prev, authenticateCode: null }));
 
     if (emailTimerRef.current) {
       clearTimeout(emailTimerRef.current);
@@ -103,6 +129,7 @@ export const useSignUpForm = (role) => {
           ...prev,
           email: { error: true, content: "이메일 형식이 아닙니다." },
         }));
+
         return;
       }
 
@@ -116,7 +143,64 @@ export const useSignUpForm = (role) => {
         ...prev,
         email: { error: fetchResult.error, content: fetchResult.message },
       }));
+
+      if (!fetchResult?.error === true) {
+        formRef.current.email?.nextElementSibling?.removeAttribute("disabled");
+      }
     }, 700);
+  };
+
+  const onClickEmailAuthSendHandler = async () => {
+    const emailValue = formRef.current.email?.value || "";
+
+    const fetchResult = await emailAuthCodeSendFetch(emailValue);
+
+    if (fetchResult?.error === true && fetchResult?.content) {
+      alert(fetchResult?.content);
+      return;
+    }
+
+    setMessage((prev) => ({
+      ...prev,
+      email: { error: fetchResult.error, content: fetchResult.message },
+    }));
+
+    formRef.current.authenticateCode?.removeAttribute("disabled");
+    formRef.current.authenticateCode?.nextElementSibling?.removeAttribute(
+      "disabled",
+    );
+  };
+
+  const onClickEmailAuthCheckHandler = async () => {
+    const emailValue = formRef.current.email?.value || "";
+    const authCodeValue = formRef.current.authenticateCode?.value || "";
+
+    const fetchResult = await emailAuthCodeCheckFetch(
+      emailValue,
+      authCodeValue,
+    );
+
+    if (fetchResult?.error === true && fetchResult?.content) {
+      alert(fetchResult?.content);
+      // return;
+    }
+
+    setMessage((prev) => ({
+      ...prev,
+      authenticateCode: {
+        error: fetchResult.error,
+        content: fetchResult.message,
+      },
+    }));
+    formRef.current.authenticateCode?.setAttribute("disabled", "disabled");
+    formRef.current.authenticateCode?.nextElementSibling?.setAttribute(
+      "disabled",
+      "disabled",
+    );
+    formRef.current.email?.nextElementSibling?.setAttribute(
+      "disabled",
+      "disabled",
+    );
   };
 
   const confirmPasswordCheck = (password, confirmPassword) => {
@@ -178,15 +262,28 @@ export const useSignUpForm = (role) => {
     }, 500);
   };
 
-  const onClickAuthenticateCodeHandler = () => {
-    setMessage((prev) => ({
-      ...prev,
-      authenticateCode: {
-        error: false,
-        content: "인증번호 일치",
-      },
-    }));
-  };
+  useEffect(() => {
+    const hasValidError =
+      message.id?.error ||
+      message.email?.error ||
+      message.confirmPassword?.error;
+
+    const hasPasswordError = !message.password
+      ? true
+      : message.password?.error === true
+        ? message.password.error
+        : Object.values(message.password).some((item) => item?.error === true);
+
+    if (
+      !hasValidError &&
+      !hasPasswordError &&
+      message.authenticateCode?.error === false
+    ) {
+      formRef.current.registButton?.removeAttribute("disabled");
+    } else {
+      formRef.current.registButton?.setAttribute("disabled", "disabled");
+    }
+  }, [message, formRef]);
 
   const onClickRegistHandler = async (e) => {
     e.preventDefault();
@@ -209,6 +306,11 @@ export const useSignUpForm = (role) => {
 
     if (hasValidError || hasPasswordError) {
       alert("입력한 정보를 확인해주세요.");
+      return;
+    }
+
+    if (message.authenticateCode?.error !== false) {
+      alert("이메일 인증을 완료해주세요.");
       return;
     }
 
@@ -245,6 +347,7 @@ export const useSignUpForm = (role) => {
     onChangePasswordHandler,
     onChangeConfirmPasswordHandler,
     onClickRegistHandler,
-    onClickAuthenticateCodeHandler,
+    onClickEmailAuthSendHandler,
+    onClickEmailAuthCheckHandler,
   };
 };
