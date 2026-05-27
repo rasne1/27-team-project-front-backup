@@ -3,65 +3,72 @@ import "./css/surveyCancelPage.css";
 import WarningBox from "./WarningBox.jsx";
 import CancelContentLayout from "./CancelContentLayout.jsx";
 
-const surveys = [
-  {
-    id: 1,
-    title: "2026 서비스 만족도 조사",
-    status: "응답 취소",
-  },
-  {
-    id: 2,
-    title: "사내 복지 개선 의견 조사",
-    status: "응답 중",
-  },
-  {
-    id: 3,
-    title: "근무 환경 만족도 조사",
-    status: "응답 완료",
-  },
-  {
-    id: 4,
-    title: "사무실 이전 선호도 조사",
-    status: "응답 취소",
-  },
-];
+const SurveyCancelMain = ({ currentSurvey, onClose, onConfirm }) => {
+  const [checked, setChecked] = useState(false);
 
-const SurveyCancelPage = () => {
-  const [checked, setChecked] = useState(true);
-
-  const currentSurvey = {
-    title: "2026 서비스 만족도 조사",
-    period: "2024-05-20 ~ 2024-06-30",
+  const modalSurvey = {
+    title: currentSurvey.title,
+    period: currentSurvey.period,
     status: "응답 취소",
   };
 
-  const getStatusClassName = (status) => {
-    switch (status) {
-      case "응답 취소":
-        return "canceled";
-      case "응답 중":
-        return "progress";
-      case "응답 완료":
-        return "completed";
-      default:
-        return "";
+  const onConfirmClick = () => {
+    if (!checked) {
+      alert("응답 취소 동의 항목을 체크해주세요.");
+      return;
     }
+
+    onConfirm();
   };
 
   return (
-    <div className="survey-cancel-wrapper">
-      <h2 className="page-title">응답 취소</h2>
-      <WarningBox />
+    <div className="survey-cancel-modal-backdrop" onClick={onClose}>
+      <div
+        className="survey-cancel-modal-panel"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="survey-cancel-modal-header">
+          <h2 className="page-title">응답 취소</h2>
 
-      <CancelContentLayout
-        currentSurvey={currentSurvey}
-        checked={checked}
-        setChecked={setChecked}
-        surveys={surveys}
-        getStatusClassName={getStatusClassName}
-      />
+          <button
+            type="button"
+            className="survey-cancel-modal-close"
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </div>
+
+        <WarningBox />
+
+        <CancelContentLayout
+          currentSurvey={modalSurvey}
+          checked={checked}
+          setChecked={setChecked}
+          surveys={[modalSurvey]}
+        />
+
+        <div className="survey-cancel-modal-button-area">
+          <button
+            type="button"
+            className="cancel-close-button"
+            onClick={onClose}
+          >
+            닫기
+          </button>
+
+          <button
+            type="button"
+            className="cancel-confirm-button"
+            disabled={!checked}
+            onClick={onConfirmClick}
+          >
+            응답 취소
+          </button>
+        </div>
+      </div>
     </div>
   );
 };
 
-export default SurveyCancelPage;
+export default SurveyCancelMain;

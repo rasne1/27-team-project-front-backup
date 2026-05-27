@@ -361,10 +361,20 @@
 .bottom-button-area {
   width: 100%;
   display: flex;
-  justify-content: flex-end;
-  gap: 18px;
-  margin-top: 28px;
-  box-sizing: border-box;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2rem;
+}
+
+.bottom-left-area {
+  display: flex;
+  align-items: center;
+}
+
+.bottom-right-area {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 /*.cancel-btn,*/
