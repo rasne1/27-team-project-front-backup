@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react";
-
 import EnvironmentParent from "./EnvironmentParent.jsx";
 import EnvironmentChild from "./EnvironmentChild.jsx";
 import EnvironmentGrandChild from "./EnvironmentGrandChild.jsx";
-
 import styles from "./css/Environment.module.css";
-
 import {
   fetchParentList,
   fetchChildList,

@@ -21,7 +21,7 @@ const PreviewHeader = ({ surveyDetail }) => {
 
           <tr>
             <th>설문 등록자</th>
-            <td>{surveyDetail?.usrCreateId}</td>
+            <td>{surveyDetail?.svCreatorId}</td>
           </tr>
 
           <tr>
