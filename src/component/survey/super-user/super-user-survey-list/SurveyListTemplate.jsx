@@ -56,7 +56,6 @@ const SurveyListTemplate = ({ envId, envIds }) => {
 
   return (
     <div className="wrapper">
-      <span>임시 이동 버튼</span>
       <nav>
         <NavLink to="/survey-list/demand">수요조사</NavLink>
         <NavLink to="/survey-list/prepost">사전사후</NavLink>

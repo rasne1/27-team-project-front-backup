@@ -5,7 +5,10 @@ import SurveyHeader from "./SurveyHeader.jsx";
 import SurveySection from "./SurveySection.jsx";
 import SurveyFooter from "./SurveyFooter.jsx";
 import StatusModal from "./StatusModal.jsx";
-import { surveyThunks } from "../../../../toolkit/slices/surveySlice.js";
+import {
+  surveyActions,
+  surveyThunks,
+} from "../../../../toolkit/slices/surveySlice.js";
 
 const statusFlow = ["작성중", "진행중", "완료"];
 
@@ -40,10 +43,10 @@ const SurveyPage = () => {
 
   useEffect(() => {
     if (surveyDetail?.svStatus) {
-      (prevData) => ({
+      setSurveyState((prevData) => ({
         ...prevData,
         currentStatus: statusMap[surveyDetail.svStatus] ?? "작성중",
-      });
+      }));
     }
   }, [surveyDetail]);
 
@@ -53,18 +56,34 @@ const SurveyPage = () => {
     setSurveyState((prevData) => ({ ...prevData, isModalOpen: true }));
   };
 
+  const statusNumberMap = {
+    작성중: "1",
+    진행중: "2",
+    완료: "3",
+  };
+
   const onConfirmButtonClickHandler = () => {
+    const newStatusNumber = statusNumberMap[nextStatus];
     if (nextStatus === "진행중") {
       dispatch(surveyThunks.sendSurveyEmail(selectedSurveyId, true));
     }
+
+    dispatch(
+      surveyThunks.updateSurveyStatus(selectedSurveyId, newStatusNumber),
+    );
+
+    dispatch(
+      surveyActions.updateSurveyStatusById({
+        svId: selectedSurveyId,
+        svStatus: statusNumberMap[nextStatus],
+      }),
+    );
 
     setSurveyState((prevData) => ({
       ...prevData,
       currentStatus: nextStatus,
       isModalOpen: false,
     }));
-
-    console.log("상태 변경:", nextStatus);
   };
 
   const onCancelButtonClickHandler = () => {
