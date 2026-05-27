@@ -88,6 +88,10 @@ h2 > span {
   font-size: 1.25rem;
 }
 
+.card > table {
+  flex: 1;
+}
+
 /* 버튼 */
 .addBtn {
   height: 2.125rem;
@@ -121,6 +125,7 @@ tbody > tr:hover {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1.25rem;
+  min-height: 3rem;
 }
 
 /* 수정 삭제 버튼 */
@@ -158,10 +163,11 @@ tbody > tr:hover {
 
 /* 상위 분류 추가*/
 .addForm {
-  display: grid;
-  align-items: end;
+  display: flex;
+  align-items: flex-end;
   gap: 0.875rem;
   width: 100%;
+  min-height: 4.5rem;
 }
 
 .formGroup {
@@ -205,12 +211,6 @@ tbody > tr:hover {
 
 .detailBox p {
   margin: 0.25rem 0;
-}
-
-.emptyMessage {
-  text-align: center;
-  padding: 30px;
-  color: #999;
 }
 
 .buttonWrap {
