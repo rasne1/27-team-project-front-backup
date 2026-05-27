@@ -170,7 +170,6 @@ export const faqThunks = {
   },
   deleteCategory(envId, envParentId) {
     return async (dispatcher) => {
-      console.log("delete request");
       const result = await fetchDeleteCategory(envId, envParentId);
 
       if (!result.success) {

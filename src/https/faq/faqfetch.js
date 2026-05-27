@@ -183,6 +183,9 @@ export const fetchDeleteCategory = async (envId, envParentId) => {
     const response = await fetchWrapper.post(
       `http://localhost:8080/api/admin/faq/delete/category/${envId}?envParentId=${envParentId}`,
     );
+    if (!response.result) {
+      return { error: response.message || "삭제 실패" };
+    }
     return response;
   } catch (e) {
     return { error: "서비스 중지" };
