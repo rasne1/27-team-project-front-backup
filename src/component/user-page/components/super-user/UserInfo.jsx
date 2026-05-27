@@ -84,7 +84,8 @@ const UserInfo = () => {
 
       if (isAdminAccount) {
         alert("관리자 계정이 삭제되었습니다.");
-        navigate("/user-list");
+        navigate("/admin-list");
+
         return;
       }
 

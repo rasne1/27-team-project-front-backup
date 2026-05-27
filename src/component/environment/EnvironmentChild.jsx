@@ -103,47 +103,36 @@ function ENVChild({
       <div className={styles.topHeader}>
         <h2 className={styles.title}>
           <span>{selectedParentName}</span>
-          하위 분류
+          중위 분류
         </h2>
       </div>
 
       <div className={styles.addForm}>
-        <Input
-          id="child-id"
-          label="환경 변수 ID"
-          placeholder="ID"
-          maxLength={6}
-          value={id}
-          onChange={(e) => setId(e.target.value)}
-        />
+        <div className={styles.formGroup}>
+          <label>순서</label>
 
-        <Input
-          id="child-name"
-          label="환경 변수명"
-          placeholder="변수명"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
+          <input
+            type="text"
+            placeholder="순서"
+            maxLength={2}
+            value={order}
+            onChange={(e) => setOrder(e.target.value)}
+          />
+        </div>
 
-        <Input
-          id="child-order"
-          label="순서"
-          placeholder="순서"
-          maxLength={2}
-          value={order}
-          onChange={(e) => setOrder(e.target.value)}
-        />
+        <div className={styles.formGroup}>
+          <label>논리명</label>
 
-        <Input
-          id="child-logic-name"
-          label="논리명"
-          placeholder="논리명"
-          value={logicName}
-          onChange={(e) => setLogicName(e.target.value)}
-        />
+          <input
+            type="text"
+            placeholder="논리명"
+            value={logicName}
+            onChange={(e) => setLogicName(e.target.value)}
+          />
+        </div>
 
         <div className={styles.buttonWrap}>
-          <button className="submit-btn" onClick={handleAdd}>
+          <button className={styles.addBtn} onClick={handleAdd}>
             + 추가
           </button>
         </div>
