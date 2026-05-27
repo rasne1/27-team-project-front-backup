@@ -7,6 +7,7 @@ import { AuthActionLink } from "./layout/AuthActionLink";
 import { AuthLayout } from "./layout/AuthLayout";
 import { useRef } from "react";
 import { Input } from "../template/Input.jsx";
+import { loginInfoActions } from "../../toolkit/slices/loginInfoSlice.js";
 
 export const LoginView = () => {
   const dispatch = useDispatch();
@@ -34,6 +35,7 @@ export const LoginView = () => {
       sessionStorage.setItem("accessToken", data.token);
 
       alert("로그인 성공!");
+      dispatch(loginInfoActions.setToken(data.token));
       dispatch(loginPageActions.closeModal());
     } catch (error) {
       console.error("로그인 실패:", error.message);
