@@ -55,6 +55,7 @@ const UserMyPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [deleteReason, setDeleteReason] = useState("");
   const [isDelete, setIsDelete] = useState(false);
+  const [surveyHistory, setSurveyHistory] = useState([]);
   const [passwordInfo, setPasswordInfo] = useState({
     currentPassword: "",
     newPassword: "",
@@ -80,12 +81,30 @@ const UserMyPage = () => {
         setUsrName(userResult.body.usrName || "");
         setUsrCompanyName(userResult.body.usrCompanyName || "");
         setUsrEmail(userResult.body.usrEmail || "");
+        setSurveyHistory(userResult.body.surveyHistory || []);
       } finally {
         setIsLoading(false);
       }
     };
     loadMyInfo();
   }, []);
+
+  const getSurveyTypeName = (envId) => {
+    const surveyTypeMap = {
+      DEMAND: "demand",
+      PRE: "pre",
+      POST: "post",
+      SATISFACTION: "satisfaction",
+      "070100": "demand",
+      "070200": "pre",
+      "070300": "post",
+      "070400": "satisfaction",
+      "0301": "demand",
+      "0302": "prepost",
+      "0303": "satisfaction",
+    };
+    return surveyTypeMap[envId] || envId || "-";
+  };
 
   if (isLoading) {
     return <div className={styles.wrapper}>불러오는 중...</div>;
@@ -328,19 +347,31 @@ const UserMyPage = () => {
                 <th>순번</th>
                 {/* TODO: [77-2]설문명 누르면 설문 내용과 응답 내용 조회 */}
                 <th>설문명</th>
+                <th>설문 유형</th>
                 <th>설문 기간(시작날짜-종료날짜)</th>
                 {/* TODO: [78-1]설문 기간이 종료되지 않았으면 제출 철회 가능 */}
                 {/* TODO: [78-2]제출 철회한 설문은 재응답 불가 */}
-                <th>제출 철회</th>
+                <th>비고</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-              </tr>
+              {surveyHistory.length === 0 ? (
+                <tr>
+                  <td colSpan={4}>참여한 설문조사가 없습니다.</td>
+                </tr>
+              ) : (
+                surveyHistory.map((survey, index) => (
+                  <tr key={survey.svId}>
+                    <td>{surveyHistory.length - index}</td>
+                    <td>{survey.svTitle}</td>
+                    <td>{getSurveyTypeName(surveyHistory.envId)}</td>
+                    <td>
+                      {surveyHistory.svStartDate} - {surveyHistory.svEndDate}
+                    </td>
+                    <td></td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

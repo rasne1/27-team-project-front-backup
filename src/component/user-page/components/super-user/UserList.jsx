@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { userThunks } from "../../../../toolkit/slices/userSlice";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   userFetchChangePassword,
   userFetchDelete,
@@ -10,8 +10,10 @@ import {
 } from "../../../../https/user/userFetch";
 import { Input } from "../../../template/Input.jsx";
 import { GridTable } from "../../../template/GridTable.jsx";
+import gridTableStyle from "../../../template/css/gridTable.module.css";
 import style from "../../admin/css/adminViewMain.module.css";
 import modalStyle from "../../css/userPage.module.css";
+import { maskName, maskEmail } from "../../../../utils/maskUtils";
 
 const defaultSearchKeyword = {
   usrId: "",
@@ -25,15 +27,19 @@ const defaultSearchKeyword = {
 
 const UserList = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const storeDispatcher = useDispatch();
 
   const users = useSelector((store) => store.user.users);
   const pagination = useSelector((store) => store.user.pagination);
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const initialCurrentPage = Number(searchParams.get("currentPage")) || 1;
+  const initialPageSize = Number(searchParams.get("pageSize")) || 10;
+  const [currentPage, setCurrentPage] = useState(initialCurrentPage);
+  const [pageSize, setPageSize] = useState(initialPageSize);
   const [appliedSearchKeyword, setAppliedSearchKeyword] =
     useState(defaultSearchKeyword);
+
   const [selectedUserPkIds, setSelectedUserPkIds] = useState([]);
   const [showPopup, setShowPopup] = useState();
   const [deleteReason, setDeleteReason] = useState("");
@@ -94,15 +100,27 @@ const UserList = () => {
   const handleSearch = () => {
     setAppliedSearchKeyword(createSearchKeyword());
     setCurrentPage(1);
+    setSearchParams({
+      currentPage: 1,
+      pageSize,
+    });
   };
 
   const handlePageChange = (page) => {
     setCurrentPage(page);
+    setSearchParams({
+      currentPage: page,
+      pageSize,
+    });
   };
 
   const handlePageSizeChange = (size) => {
     setPageSize(size);
     setCurrentPage(1);
+    setSearchParams({
+      currentPage: 1,
+      pageSize: size,
+    });
   };
 
   const onChangeAllCheckedHandler = (checked) => {
@@ -268,39 +286,14 @@ const UserList = () => {
     }
   };
 
-  const maskName = (name) => {
-    if (!name) {
-      return "-";
-    }
-
-    if (name.length === 2) {
-      return name[0] + "*";
-    }
-
-    if (name.length > 2) {
-      return name[0] + "*".repeat(name.length - 2) + name[name.length - 1];
-    }
-
-    return name;
-  };
-
-  const maskEmail = (email) => {
-    if (!email) {
-      return "-";
-    }
-
-    const [localPart, domainPart] = email.split("@");
-
-    if (!domainPart || localPart.length <= 3) {
-      return email;
-    }
-
-    return `${localPart.slice(0, 3)}${"*".repeat(
-      localPart.length - 3,
-    )}@${domainPart}`;
-  };
-
   const userTableColumns = [
+    // <input
+    //   type="checkbox"
+    //   aria-label="전체 선택"
+    //   checked={isAllChecked}
+    //   disabled={activeUserPkIds.length === 0}
+    //   onChange={(event) => onChangeAllCheckedHandler(event.target.checked)}
+    // />,
     "순번",
     "회원 아이디",
     "회사명",
@@ -310,6 +303,34 @@ const UserList = () => {
     "마지막 수정일",
     "마지막 수정자",
   ];
+
+  const gridTableWrapperRef = useRef();
+  const moveToUserDetail = (usrPkId) => {
+    const targetUsrPkId = usrPkId?.trim();
+
+    if (!targetUsrPkId) {
+      return;
+    }
+    navigate(`/user/${targetUsrPkId}`);
+  };
+
+  const gridTableClickHandler = (event) => {
+    const rowElement = event.target.closest(`.${gridTableStyle.bodyRow}`);
+
+    if (!rowElement || !gridTableWrapperRef.current?.contains(rowElement)) {
+      return;
+    }
+
+    const rowElements = Array.from(
+      gridTableWrapperRef.current.querySelectorAll(
+        `.${gridTableStyle.bodyRow}`,
+      ),
+    );
+    const rowIndex = rowElements.indexOf(rowElement);
+    const usrPkId = users[rowIndex]?.usrPkId;
+
+    moveToUserDetail(usrPkId);
+  };
 
   const mappedUserList = users.map((user, index) => {
     const usrPkId = user.usrPkId?.trim() || "";
@@ -324,22 +345,17 @@ const UserList = () => {
     };
 
     return {
+      // checkbox: (
+      //   <input
+      //     type="checkbox"
+      //     value={usrPkId}
+      //     checked={selectedUserPkIds.includes(usrPkId)}
+      //     disabled={!isActiveUser || !usrPkId}
+      //     onChange={() => onChangeUserCheckedHandler(usrPkId)}
+      //   />
+      // ),
       rnum: user.rnum || pagination.startRow + index + 1,
-      userId: (
-        <span
-          role="button"
-          tabIndex={0}
-          onClick={moveToUserDetail}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              moveToUserDetail();
-            }
-          }}
-          style={{ cursor: usrPkId ? "pointer" : "default" }}>
-          {user.usrId || "-"}
-        </span>
-      ),
+      userId: user.usrId || "-",
       companyName: user.usrCompanyName || "-",
       name: maskName(user.usrName),
       email: maskEmail(user.usrEmail),
@@ -404,13 +420,15 @@ const UserList = () => {
         </button>
       </div>
 
-      <GridTable
-        columns={userTableColumns}
-        data={mappedUserList}
-        paginationInfo={pagination}
-        onPageChange={handlePageChange}
-        onPageSizeChange={handlePageSizeChange}
-      />
+      <div ref={gridTableWrapperRef} onClick={gridTableClickHandler}>
+        <GridTable
+          columns={userTableColumns}
+          data={mappedUserList}
+          paginationInfo={pagination}
+          onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
+        />
+      </div>
 
       <div className={style.footer}>
         <div>
