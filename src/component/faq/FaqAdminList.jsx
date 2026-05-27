@@ -13,10 +13,13 @@ export const FaqAdminList = ({
 }) => {
   const dispatcher = useDispatch();
 
-  const { adminFaqList } = useSelector((store) => store.faq);
+  const { adminFaqList, adminAllFaqList, pagination } = useSelector(
+    (store) => store.faq,
+  );
 
   useEffect(() => {
-    dispatcher(faqThunks.refreshAdmin(selectCategory));
+    dispatcher(faqThunks.refreshAdmin(selectCategory, 1, 10));
+    dispatcher(faqThunks.refreshAdminAllList(selectCategory));
   }, [selectCategory]);
 
   const onDeleteHandler = async (id) => {
@@ -45,69 +48,102 @@ export const FaqAdminList = ({
     }
   };
 
-  const filterList = adminFaqList.filter((faq) =>
+  const targetList = keyword.trim() ? adminAllFaqList : adminFaqList;
+
+  const filterList = targetList.filter((faq) =>
     faq.fqQuestion.toLowerCase().includes(keyword.toLowerCase()),
   );
 
+  const pages =
+    pagination.totalPages > 0
+      ? Array.from(
+          {
+            length: pagination.endPage - pagination.startPage + 1,
+          },
+          (_, index) => pagination.startPage + index,
+        )
+      : [];
+
+  console.log(adminFaqList);
+  console.log(keyword);
+
   return (
     <>
-      {filterList.map((faq) => {
-        return (
-          <div className={styles.faqItem} key={faq.fqId}>
-            <div className={styles.faqItemTop}>
-              {faq.fqDisplayYn !== "Y" ? (
+      {filterList.length === 0 ? (
+        <div>질문이 없습니다. 질문을 등록하세요.</div>
+      ) : (
+        filterList.map((faq) => {
+          return (
+            <div className={styles.faqItem} key={faq.fqId}>
+              <div className={styles.faqItemTop}>
+                {faq.fqDisplayYn !== "Y" ? (
+                  <button
+                    className={`${styles.faqActionButton} ${styles.registerButton}`}
+                    onClick={() =>
+                      onRegisterClickHandler(faq.fqId, faq.fqDisplayYn)
+                    }
+                  >
+                    등록
+                  </button>
+                ) : (
+                  <button
+                    className={`${styles.faqActionButton} ${styles.unregisterButton}`}
+                    onClick={() =>
+                      onRegisterClickHandler(faq.fqId, faq.fqDisplayYn)
+                    }
+                  >
+                    등록해제
+                  </button>
+                )}
+
                 <button
-                  className={`${styles.faqActionButton} ${styles.registerButton}`}
-                  onClick={() =>
-                    onRegisterClickHandler(faq.fqId, faq.fqDisplayYn)
-                  }
+                  className={`${styles.faqActionButton} ${styles.editButton}`}
+                  onClick={() => {
+                    setEditFaq(faq);
+
+                    setIsOpen(true);
+                  }}
                 >
-                  등록
+                  수정
                 </button>
-              ) : (
+
                 <button
-                  className={`${styles.faqActionButton} ${styles.unregisterButton}`}
-                  onClick={() =>
-                    onRegisterClickHandler(faq.fqId, faq.fqDisplayYn)
-                  }
+                  className={`${styles.faqActionButton} ${styles.deleteButton}`}
+                  onClick={() => onDeleteHandler(faq.fqId)}
                 >
-                  등록해제
+                  삭제
                 </button>
-              )}
+              </div>
 
-              <button
-                className={`${styles.faqActionButton} ${styles.editButton}`}
-                onClick={() => {
-                  setEditFaq(faq);
+              <div className={styles.faqQuestionBox}>
+                <div className={styles.faqQuestionTitle}>질문</div>
 
-                  setIsOpen(true);
-                }}
-              >
-                수정
-              </button>
+                <div className={styles.faqQuestionText}>{faq.fqQuestion}</div>
+              </div>
 
-              <button
-                className={`${styles.faqActionButton} ${styles.deleteButton}`}
-                onClick={() => onDeleteHandler(faq.fqId)}
-              >
-                삭제
-              </button>
+              <div className={styles.faqAnswerBox}>
+                <div className={styles.faqAnswerTitle}>답변</div>
+
+                <div className={styles.faqAnswerText}>{faq.fqAnswer}</div>
+              </div>
             </div>
-
-            <div className={styles.faqQuestionBox}>
-              <div className={styles.faqQuestionTitle}>질문</div>
-
-              <div className={styles.faqQuestionText}>{faq.fqQuestion}</div>
-            </div>
-
-            <div className={styles.faqAnswerBox}>
-              <div className={styles.faqAnswerTitle}>답변</div>
-
-              <div className={styles.faqAnswerText}>{faq.fqAnswer}</div>
-            </div>
-          </div>
-        );
-      })}
+          );
+        })
+      )}
+      {!keyword.trim() && (
+        <div className={styles.pagination}>
+          {pages.map((page) => (
+            <button
+              key={page}
+              onClick={() =>
+                dispatcher(faqThunks.refreshAdmin(selectCategory, page, 10))
+              }
+            >
+              {page}
+            </button>
+          ))}
+        </div>
+      )}
     </>
   );
 };

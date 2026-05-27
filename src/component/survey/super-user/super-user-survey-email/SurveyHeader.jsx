@@ -1,15 +1,17 @@
-const SurveyHeader = ({ surveyName, currentStatus }) => {
-  // const detailData = useSelector((store) => store.oneList);
+import styles from "./SurveyStatusModal.module.css";
 
+const SurveyHeader = ({ surveyName, currentStatus }) => {
   return (
-    <div className="page-header">
-      <div className="header-left">
-        <span className="header-label">설문명</span>
-        <span className="header-value">{surveyName}</span>
+    <div className={styles.pageHeader}>
+      <div className={styles.headerLeft}>
+        <span className={styles.headerLabel}>설문명</span>
+        <span className={styles.headerValue}>{surveyName}</span>
       </div>
-      <div className="header-right">
-        <span className="header-label">상태</span>
-        <span className={`status-badge status-${currentStatus}`}>
+      <div className={styles.headerRight}>
+        <span className={styles.headerLabel}>상태</span>
+        <span
+          className={`${styles.statusBadge} ${styles[`status-${currentStatus}`]}`}
+        >
           {currentStatus}
         </span>
       </div>

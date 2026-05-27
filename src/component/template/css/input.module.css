@@ -1,33 +1,75 @@
-label {
+.label {
   margin-bottom: 5px;
   font-size: 16px;
-}
-
-.input {
-  width: 100%;
-  height: 36px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  padding: 0 10px;
-  font-size: 18px;
-  margin-bottom: 10px;
 }
 
 .labelarea {
   display: flex;
   align-items: baseline;
+  margin-bottom: 4px;
 }
 
-span {
+.inputarea {
+  display: flex;
+  margin-bottom: 10px;
+}
+
+.input {
+  width: 100%;
+  height: 36px;
+  border: var(--border-base);
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 18px;
+  background-color: #fff;
+}
+
+.inputButton {
+  margin-left: 10px;
+  height: 36px;
+  width: 20%;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.messageSpan {
   display: flex;
   padding-left: 10px;
-  padding-bottom: 4px;
 }
 
 .errormessage {
-  color: #e53e3e;
+  color: var(--color-red);
 }
 
 .successmessage {
-  color: #4caf50;
+  color: var(--color-green);
+}
+
+/* FileInput css */
+.fileGroup {
+  display: flex;
+  width: 100%;
+}
+
+.fileList {
+  width: 100%;
+  display: grid;
+  gap: 4px;
+}
+
+.fileBtn {
+  height: 36px;
+  margin: 0 10px 0 0;
+  flex-shrink: 0;
+}
+
+.fileAdd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.fileCancelBtn {
+  padding: 4px 8px;
 }

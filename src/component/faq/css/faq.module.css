@@ -180,8 +180,6 @@ body {
 
   border-radius: 12px;
 
-  background-color: #fafafa;
-
   border: 1px solid #ececec;
 }
 
@@ -228,12 +226,20 @@ body {
   gap: 16px;
 }
 
+.faqQuestionText {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
 .faqUserQuestion {
   display: flex;
 
   align-items: center;
 
-  justify-content: space-between;
+  flex: 1;
+
+  text-align: center;
 
   padding: 20px;
 
@@ -270,6 +276,8 @@ body {
 
 .faqUserAnswer {
   display: flex;
+
+  align-items: flex-start;
 
   gap: 12px;
 

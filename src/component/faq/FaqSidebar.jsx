@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import styles from "../faq/css/Faq.module.css";
@@ -8,19 +8,21 @@ import { faqThunks } from "../../toolkit/slices/faqSlice";
 export const FaqSidebar = ({
   selectCategory,
   setSelectCategory,
+  setKeyword,
   isAdmin,
   openModal,
 }) => {
+  const [envParentId] = useState("040000");
   const dispatcher = useDispatch();
 
   const { categoryList } = useSelector((store) => store.faq);
 
   useEffect(() => {
-    dispatcher(faqThunks.categoryList());
+    dispatcher(faqThunks.categoryList(envParentId));
   }, []);
 
   const onDeleteCategory = () => {
-    dispatcher(faqThunks.deleteCategory(selectCategory));
+    dispatcher(faqThunks.deleteCategory(selectCategory, envParentId));
   };
 
   return (
@@ -45,7 +47,10 @@ export const FaqSidebar = ({
           className={`${styles.faqCategory} ${
             selectCategory === category.envId ? styles.active : ""
           }`}
-          onClick={() => setSelectCategory(category.envId)}
+          onClick={() => {
+            setKeyword("");
+            setSelectCategory(category.envId);
+          }}
         >
           {category.envName}
         </div>

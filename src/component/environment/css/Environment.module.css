@@ -1,26 +1,26 @@
 * {
   box-sizing: border-box;
-  font-family: sans-serif;
 }
 
 body {
   margin: 0;
   background-color: #f5f7fb;
-  font-size: 14px;
+  font-family: sans-serif;
+  font-size: 0.875rem;
 }
 
 input {
-  height: 34px;
-  border: 1px solid #d1d5db;
-  border-radius: 4px;
-  padding: 0 10px;
-  font-size: 12px;
+  height: 2.125rem;
+  border: 0.0625rem solid #d1d5db;
+  border-radius: 0.25rem;
+  padding: 0 0.625rem;
+  font-size: 0.75rem;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 20px;
+  margin-top: 1.25rem;
 }
 
 thead {
@@ -28,101 +28,70 @@ thead {
 }
 
 th {
-  height: 50px;
-  font-size: 14px;
-  border-bottom: 1px solid #e5e7eb;
+  height: 3.125rem;
+  font-size: 0.875rem;
+  border-bottom: 0.0625rem solid #e5e7eb;
 }
 
 td {
-  height: 72px;
+  height: 4.5rem;
   text-align: center;
-  border-bottom: 1px solid #edf1f5;
-  font-size: 14px;
+  border-bottom: 0.0625rem solid #edf1f5;
+  font-size: 0.875rem;
 }
 
 h2 > span {
   color: #2563eb;
-  margin-left: 8px;
+  margin-left: 0.5rem;
 }
 
 .wrapper {
-  padding: 20px;
+  padding: 1.25rem 2rem;
+
+  max-width: 120rem;
+  margin: 0 auto;
 }
 
-.titleArea {
-  margin-bottom: 20px;
-}
-
-.titleArea > h1 {
-  margin: 0;
-  font-size: 28px;
-  color: #222;
-}
-
-.titleArea > p {
-  margin-top: 8px;
-  color: #777;
-  font-size: 14px;
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
 }
 
 /* 전체 레이아웃 */
 .contentArea {
   display: flex;
-  gap: 20px;
-  align-items: stretch;
-  flex-wrap: nowrap;
-  width: fit-content;
-  margin: 0 auto;
-}
-
-/* 왼쪽 패널 */
-.leftPanel {
-  width: 420px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-/* 오른쪽 패널 */
-.rightPanel {
-  width: 800px;
-  flex-shrink: 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
+  gap: 1.25rem;
 }
 
 /* 카드 */
 .card {
-  background-color: white;
-  border-radius: 10px;
-  border: 1px solid #e5e7eb;
-  padding: 20px;
-  margin-bottom: 20px;
-}
-
-.leftPanel > .card {
   flex: 1;
-  padding-bottom: 0;
+  min-width: 0;
+  background-color: white;
+  border-radius: 0.625rem;
+  border: 0.0625rem solid #e5e7eb;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
 }
 
 .card > h2 {
   margin-top: 0;
-  margin-bottom: 20px;
-  font-size: 20px;
+  margin-bottom: 1.25rem;
+  font-size: 1.25rem;
 }
 
 /* 버튼 */
 .blueBtn {
-  height: 34px;
-  min-width: 72px;
+  height: 2.125rem;
+  min-width: 4.5rem;
   border: none;
   background-color: #2563eb;
   color: white;
-  border-radius: 4px;
-  padding: 0 16px;
+  border-radius: 0.25rem;
+  padding: 0 1rem;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -136,7 +105,7 @@ tbody > tr:hover {
 /* 선택 row */
 .activeRow {
   background-color: #eef4ff;
-  border-left: 3px solid #2563eb;
+  border-left: 0.1875rem solid #2563eb;
 }
 
 /* 상단 헤더 */
@@ -144,59 +113,47 @@ tbody > tr:hover {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-}
-
-/* 검색 */
-.searchBox {
-  display: flex;
-  flex-shrink: 0;
-}
-
-.searchBox > input {
-  width: 220px;
-  border-radius: 6px 0 0 6px;
-}
-
-.searchBox > button {
-  width: 45px;
-  border: 1px solid #d1d5db;
-  border-left: none;
-  background-color: white;
-  border-radius: 0 6px 6px 0;
-  cursor: pointer;
+  margin-bottom: 1.25rem;
 }
 
 /* 수정 삭제 버튼 */
 .iconGroup {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
-.iconBtn {
-  border: 1px solid #dbe2ea;
-  background-color: white;
-  width: 34px;
-  height: 34px;
-  border-radius: 6px;
+.textBtn {
+  border: none;
+  background: none;
   cursor: pointer;
+  color: #2563eb;
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
-.iconDelete {
-  color: red;
+.textBtn:hover {
+  text-decoration: underline;
 }
 
-/* 하위 분류 추가 */
-.addCard {
-  padding-bottom: 30px;
+.textDeleteBtn {
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: #dc2626;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.textDeleteBtn:hover {
+  text-decoration: underline;
 }
 
 /* 상위 분류 추가*/
 .addForm {
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
+  display: grid;
+  align-items: end;
+  gap: 0.875rem;
   width: 100%;
 }
 
@@ -207,9 +164,15 @@ tbody > tr:hover {
 
 .formGroup > label {
   display: block;
-  margin-bottom: 8px;
-  font-size: 14px;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
   font-weight: bold;
+}
+
+.editForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
 }
 
 .addForm .formGroup:last-child {
@@ -223,16 +186,27 @@ tbody > tr:hover {
 /* 상세 정보 */
 .detailRow td {
   background-color: #f8fafc;
-  padding: 20px;
+  padding: 1.25rem;
 }
 
 .detailBox {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.625rem;
   align-items: center;
 }
 
 .detailBox p {
-  margin: 4px 0;
+  margin: 0.25rem 0;
+}
+
+.emptyMessage {
+  text-align: center;
+  padding: 30px;
+  color: #999;
+}
+
+.buttonWrap {
+  display: flex;
+  align-items: flex-end;
 }

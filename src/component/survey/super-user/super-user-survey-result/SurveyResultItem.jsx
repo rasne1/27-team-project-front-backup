@@ -1,22 +1,28 @@
 import BarChart from "./BarChart.jsx";
 import InputAnswerList from "./InputAnswerList.jsx";
+import styles from "./SurveyResult.module.css";
 
-const SurveyResultItem = ({ question, questionNumber, totalRespondents }) => {
-  const { type, text, answers } = question;
+const envTypeMap = {
+  "050100": "척도형",
+  "050300": "선택형",
+};
+
+const SurveyResultItem = ({ question, totalRespondents }) => {
+  const { type, qstContent, envId, options, answers } = question;
 
   return (
-    <div className="result-item">
-      <p className="result-item-title">
-        Q{questionNumber}({type}) {text}
+    <div className={styles.resultItem}>
+      <p className={styles.resultItemTitle}>
+        {type === "stat"
+          ? `(${envTypeMap[envId] ?? envId}) ${qstContent}`
+          : `(입력형) ${qstContent}`}
       </p>
 
-      {(type === "척도형" || type === "선택형") && (
-        <BarChart answers={answers} totalRespondents={totalRespondents} />
+      {type === "stat" && options?.length > 0 && (
+        <BarChart answers={options} totalRespondents={totalRespondents} />
       )}
 
-      {type === "입력형" && (
-        <InputAnswerList answers={answers} />
-      )}
+      {type === "text" && <InputAnswerList answers={answers ?? []} />}
     </div>
   );
 };

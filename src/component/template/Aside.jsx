@@ -3,6 +3,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { uiActions } from "../../toolkit/slices/uiSlice.js";
 import { useState } from "react";
 import { generatePath } from "../../utils/routerUtils.jsx";
+import { Link } from "react-router-dom";
+import underarrowImg from "./image/underarrow.png";
+import rightarrowImg from "./image/rightarrow.png";
 
 export const Aside = () => {
   const asideToggle = useSelector((state) => state.ui.asideToggle);
@@ -41,41 +44,37 @@ export const Aside = () => {
       const mainPath = `/${generatePath(main.name)}`;
       return (
         <div key={main.id} className="menu-group">
-          {/*<Link*/}
-          {/*  to={hasSub ? "#" : mainPath}*/}
-          {/*  onClick={(e) =>*/}
-          {/*    hasSub ? toggleSubMenu(e, main.id) : onCloseHandler()*/}
-          {/*  }*/}
-          {/*  className={hasSub ? "has-sub" : "no-sub"}*/}
-          {/*>*/}
-          {/*  {hasSub ? (*/}
-          {/*    isOpen ? (*/}
-          {/*      <img className="arrow-img" src={underarrowImg} alt="v" />*/}
-          {/*    ) : (*/}
-          {/*      <img className="arrow-img" src={rightarrowImg} alt=">" />*/}
-          {/*    )*/}
-          {/*  ) : (*/}
-          {/*    <div className="arrow-spacer" />*/}
-          {/*  )}{" "}*/}
-          {/*  <span>{main.name}</span>*/}
-          {/*</Link>*/}
+          <Link
+            to={hasSub ? "#" : mainPath}
+            onClick={(e) =>
+              hasSub ? toggleSubMenu(e, main.id) : onCloseHandler()
+            }
+            className={hasSub ? "has-sub" : "no-sub"}
+          >
+            {hasSub ? (
+              isOpen ? (
+                <img className="arrow-img" src={underarrowImg} alt="v" />
+              ) : (
+                <img className="arrow-img" src={rightarrowImg} alt=">" />
+              )
+            ) : (
+              <div className="arrow-spacer" />
+            )}{" "}
+            <span>{main.name}</span>
+          </Link>
 
           {hasSub && isOpen && (
             <div className="sub-menu-list">
-              {/*{subMenus.map((sub) => (*/}
-              {/*  <Link*/}
-              {/*    key={sub.id}*/}
-              {/*    to={`${mainPath}/${generatePath(sub.name)}`}*/}
-              {/*    className="sub-item"*/}
-              {/*    onClick={onCloseHandler}*/}
-              {/*  >*/}
-              {/*    {sub.name}*/}
-              {/*  </Link>*/}
-              {/*))}*/}
-              {/* TODO aside submenu 여기 아래에 서브메뉴 등록*/}
-              {/*<Link to="">*/}
-              {/*  <div></div>*/}
-              {/*</Link>*/}
+              {subMenus.map((sub) => (
+                <Link
+                  key={sub.id}
+                  to={`${mainPath}/${generatePath(sub.name)}`}
+                  className="sub-item"
+                  onClick={onCloseHandler}
+                >
+                  {sub.name}
+                </Link>
+              ))}
             </div>
           )}
         </div>

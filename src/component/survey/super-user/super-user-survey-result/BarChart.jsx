@@ -7,10 +7,11 @@ import {
   LinearScale,
   Tooltip,
 } from "chart.js";
+import styles from "./SurveyResult.module.css";
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 
-const BarChart = ({ answers, totalRespondents }) => {
+const BarChart = ({ answers }) => {
   const canvasRef = useRef(null);
   const chartRef = useRef(null);
 
@@ -19,23 +20,29 @@ const BarChart = ({ answers, totalRespondents }) => {
       chartRef.current.destroy();
     }
 
+    const totalForQuestion = answers.reduce((sum, a) => sum + a.count, 0);
+
     const labels = answers.map((a) => {
-      const percent = Math.round((a.count / totalRespondents) * 100);
+      const percent =
+        totalForQuestion > 0
+          ? Math.round((a.count / totalForQuestion) * 100)
+          : 0;
       return [a.label, `${a.count}명(${percent}%)`];
     });
 
     const counts = answers.map((a) => a.count);
 
-    const context = canvasRef.current.getContext("2d");
+    const ctx = canvasRef.current.getContext("2d");
 
-    chartRef.current = new Chart(context, {
+    chartRef.current = new Chart(ctx, {
       type: "bar",
       data: {
         labels,
         datasets: [
           {
             data: counts,
-            backgroundColor: "#4a90e2",
+
+            backgroundColor: "#3b82f6",
             borderRadius: 3,
             barThickness: 50,
           },
@@ -47,11 +54,12 @@ const BarChart = ({ answers, totalRespondents }) => {
           legend: { display: false },
           tooltip: {
             callbacks: {
-              label: (context) => {
-                const percent = Math.round(
-                  (context.parsed.y / totalRespondents) * 100,
-                );
-                return `${context.parsed.y}명 (${percent}%)`;
+              label: (ctx) => {
+                const percent =
+                  totalForQuestion > 0
+                    ? Math.round((ctx.parsed.y / totalForQuestion) * 100)
+                    : 0;
+                return `${ctx.parsed.y}명 (${percent}%)`;
               },
             },
           },
@@ -63,8 +71,8 @@ const BarChart = ({ answers, totalRespondents }) => {
           },
           y: {
             beginAtZero: true,
-            ticks: { stepSize: 10 },
-            grid: { color: "#eee" },
+            ticks: { stepSize: 1 },
+            grid: { color: "#e5e7eb" },
           },
         },
       },
@@ -75,10 +83,10 @@ const BarChart = ({ answers, totalRespondents }) => {
         chartRef.current.destroy();
       }
     };
-  }, [answers, totalRespondents]);
+  }, [answers]);
 
   return (
-    <div className="chart-wrapper">
+    <div className={styles.chartWrapper}>
       <canvas ref={canvasRef} />
     </div>
   );

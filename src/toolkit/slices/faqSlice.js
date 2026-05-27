@@ -5,6 +5,7 @@ import {
   fetchCategoryList,
   fetchDeleteCategory,
   fetchDeleteFaq,
+  fetchFaqAdminAllList,
   fetchFaqAdminList,
   fetchFaqByCategoryId,
   fetchFindAllList,
@@ -20,20 +21,36 @@ export const faqSlice = createSlice({
     categoryList: [],
     faqList: [],
     adminFaqList: [],
+    adminAllFaqList: [],
     allFaqList: [],
     error: null,
     qnaList: [],
+    pagination: {
+      currentPage: 1,
+      pageSize: 10,
+      totalCount: 0,
+      totalPages: 0,
+      startRow: 0,
+      hasPrevPage: false,
+      hasNextPage: false,
+    },
   },
 
   reducers: {
     refresh: (store, action) => {
-      store.faqList = action.payload;
+      store.faqList = action.payload.list;
+      store.pagination = action.payload.pagination;
     },
     refreshQna: (store, action) => {
-      store.qnaList = action.payload;
+      store.qnaList = action.payload.list;
+      store.pagination = action.payload.pagination;
     },
     refreshAdmin: (store, action) => {
-      store.adminFaqList = action.payload;
+      store.adminFaqList = action.payload.list;
+      store.pagination = action.payload.pagination;
+    },
+    refreshAdminAllList: (store, action) => {
+      store.adminAllFaqList = action.payload;
     },
     refreshAllList: (store, action) => {
       store.allFaqList = action.payload;
@@ -50,18 +67,24 @@ export const faqSlice = createSlice({
 export const faqActions = faqSlice.actions;
 
 export const faqThunks = {
-  refresh(envId) {
+  refresh(envId, currentPage, pageSize) {
     return async (dispatcher) => {
-      const list = await fetchFaqByCategoryId(envId);
-
+      const list = await fetchFaqByCategoryId(envId, currentPage, pageSize);
       dispatcher(faqActions.refresh(list));
     };
   },
 
-  refreshAdmin(envId) {
+  refreshAdmin(envId, currentPage, pageSize) {
     return async (dispatcher) => {
-      const list = await fetchFaqAdminList(envId);
+      const list = await fetchFaqAdminList(envId, currentPage, pageSize);
       dispatcher(faqActions.refreshAdmin(list));
+    };
+  },
+  refreshAdminAllList(envId) {
+    return async (dispatcher) => {
+      const list = await fetchFaqAdminAllList(envId);
+
+      dispatcher(faqActions.refreshAdminAllList(list));
     };
   },
 
@@ -75,8 +98,8 @@ export const faqThunks = {
   registerFaq(faqId, envId) {
     return async (dispatcher) => {
       await fetchRegisterFaq(faqId);
-      dispatcher(faqThunks.refreshAdmin(envId));
-      dispatcher(faqThunks.refresh(envId));
+      dispatcher(faqThunks.refreshAdmin(envId, 1, 10));
+      dispatcher(faqThunks.refresh(envId, 1, 10));
     };
   },
   addFaq(envId, fqQuestion, fqAnswer) {
@@ -86,8 +109,8 @@ export const faqThunks = {
       if (result.error) {
         dispatcher(faqActions.error(result.error));
       } else {
-        dispatcher(faqThunks.refresh(envId));
-        dispatcher(faqThunks.refreshAdmin(envId));
+        dispatcher(faqThunks.refresh(envId, 1, 10));
+        dispatcher(faqThunks.refreshAdmin(envId, 1, 10));
       }
     };
   },
@@ -99,8 +122,8 @@ export const faqThunks = {
       if (result.error) {
         dispatcher(faqActions.error(result.error));
       } else {
-        dispatcher(faqThunks.refresh(envId));
-        dispatcher(faqThunks.refreshAdmin(envId));
+        dispatcher(faqThunks.refresh(envId, 1, 10));
+        dispatcher(faqThunks.refreshAdmin(envId, 1, 10));
       }
     };
   },
@@ -108,21 +131,31 @@ export const faqThunks = {
   deleteFaq(fqId, envId) {
     return async (dispatcher) => {
       await fetchDeleteFaq(fqId);
-      dispatcher(faqThunks.refreshAdmin(envId));
-      dispatcher(faqThunks.refresh(envId));
+      dispatcher(faqThunks.refreshAdmin(envId, 1, 10));
+      dispatcher(faqThunks.refresh(envId, 1, 10));
     };
   },
 
-  questionsList() {
+  questionsList(searchOption, currentPage, pageSize) {
     return async (dispatcher) => {
-      const qnaList = await fetchQuestionsList();
+      const qnaList = await fetchQuestionsList({
+        ...searchOption,
+        currentPage,
+        pageSize,
+      });
+
+      if (qnaList.error) {
+        dispatcher(faqActions.error(qnaList.error));
+        return;
+      }
       dispatcher(faqActions.refreshQna(qnaList));
     };
   },
 
-  categoryList() {
+  categoryList(envParentId) {
     return async (dispatcher) => {
-      const categoryList = await fetchCategoryList();
+      const categoryList = await fetchCategoryList(envParentId);
+      console.log(categoryList);
       dispatcher(faqActions.viewCategoryList(categoryList));
     };
   },
@@ -132,19 +165,19 @@ export const faqThunks = {
       if (result.error) {
         dispatcher(faqActions.error(result.error));
       } else {
-        dispatcher(faqThunks.categoryList());
+        dispatcher(faqThunks.categoryList(category.envParentId));
       }
     };
   },
-  deleteCategory(envId) {
+  deleteCategory(envId, envParentId) {
     return async (dispatcher) => {
-      const result = await fetchDeleteCategory(envId);
+      const result = await fetchDeleteCategory(envId, envParentId);
 
       if (!result.success) {
-        alert(result.message);
+        alert("최소 한개의 분야는 있어야 합니다.");
         return;
       }
-      dispatcher(faqThunks.categoryList());
+      dispatcher(faqThunks.categoryList(envParentId));
     };
   },
 };

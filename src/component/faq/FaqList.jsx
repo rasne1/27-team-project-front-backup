@@ -4,14 +4,14 @@ import { useDispatch, useSelector } from "react-redux";
 import styles from "../faq/css/Faq.module.css";
 import { faqThunks } from "../../toolkit/slices/faqSlice";
 
-export const FaqList = ({ keyword }) => {
+export const FaqList = ({ keyword, selectCategory }) => {
   const [openId, setOpenId] = useState(null);
 
   const toggleFaq = (id) => {
     setOpenId((prev) => (prev === id ? null : id));
   };
 
-  const { faqList, allFaqList } = useSelector((store) => store.faq);
+  const { faqList, allFaqList, pagination } = useSelector((store) => store.faq);
 
   const dispatcher = useDispatch();
   useEffect(() => {
@@ -24,36 +24,62 @@ export const FaqList = ({ keyword }) => {
     faq.fqQuestion.toLowerCase().includes(keyword.toLowerCase()),
   );
 
+  const pages =
+    pagination.totalPages > 0
+      ? Array.from(
+          {
+            length: pagination.endPage - pagination.startPage + 1,
+          },
+          (_, index) => pagination.startPage + index,
+        )
+      : [];
+
   return (
     <div className={styles.faqUserList}>
-      {filterList.map((faq) => {
-        const isOpen = openId === faq.fqId;
+      {filterList.length === 0 ? (
+        <div>질문이 없습니다. 관리자에게 문의하세요.</div>
+      ) : (
+        filterList.map((faq) => {
+          const isOpen = openId === faq.fqId;
 
-        return (
-          <div className={styles.faqUserItem} key={faq.fqId}>
-            <div
-              className={`${styles.faqUserQuestion} ${
-                isOpen ? styles.open : ""
-              }`}
-              onClick={() => toggleFaq(faq.fqId)}
-            >
-              <span className={styles.faqQMark}>Q.</span>
+          return (
+            <div className={styles.faqUserItem} key={faq.fqId}>
+              <div
+                className={`${styles.faqUserQuestion} ${
+                  isOpen ? styles.open : ""
+                }`}
+                onClick={() => toggleFaq(faq.fqId)}
+              >
+                <span className={styles.faqQMark}>Q.</span>
 
-              <span className={styles.faqQuestionText}>{faq.fqQuestion}</span>
-
-              <span className={styles.faqToggleIcon}>{isOpen ? "−" : "+"}</span>
-            </div>
-
-            {isOpen && (
-              <div className={styles.faqUserAnswer}>
-                <div className={styles.faqAMark}>A.</div>
-
-                <div className={styles.faqAnswerText}>{faq.fqAnswer}</div>
+                <span className={styles.faqQuestionText}>{faq.fqQuestion}</span>
               </div>
-            )}
-          </div>
-        );
-      })}
+
+              {isOpen && (
+                <div className={styles.faqUserAnswer}>
+                  <div className={styles.faqAMark}>A.</div>
+
+                  <div className={styles.faqAnswerText}>{faq.fqAnswer}</div>
+                </div>
+              )}
+            </div>
+          );
+        })
+      )}
+      {!keyword.trim() && (
+        <div className={styles.pagination}>
+          {pages.map((page) => (
+            <button
+              key={page}
+              onClick={() =>
+                dispatcher(faqThunks.refresh(selectCategory, page, 10))
+              }
+            >
+              {page}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

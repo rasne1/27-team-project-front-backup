@@ -1,0 +1,157 @@
+import { useState, useEffect, useRef, useCallback } from "react";
+import { Input } from "../../template/Input.jsx";
+import style from "./css/adminViewMain.module.css";
+import { GridTable } from "../../template/GridTable.jsx";
+import { adminSearchFetch } from "../../../https/user/adminFetch.js";
+
+export const AdminViewMain = () => {
+  const [adminList, setAdminList] = useState([]);
+  const [paginationInfo, setPaginationInfo] = useState();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const usrIdRef = useRef();
+  const usrNameRef = useRef();
+  const usrEmailRef = useRef();
+  const usrCompanyNameRef = useRef();
+  const startDateRef = useRef();
+  const endDateRef = useRef();
+
+  const fetchAdminData = useCallback(
+    async (page = currentPage, size = pageSize) => {
+      const searchRequestBody = {
+        currentPage: page,
+        pageSize: size,
+        usrId: usrIdRef.current?.value || "",
+        usrName: usrNameRef.current?.value || "",
+        usrEmail: usrEmailRef.current?.value || "",
+        usrCompanyName: usrCompanyNameRef.current?.value || "",
+        startDate: startDateRef.current?.value || "",
+        endDate: endDateRef.current?.value || "",
+      };
+
+      const fetchResult = await adminSearchFetch(searchRequestBody);
+      if (fetchResult.message) {
+        alert(fetchResult.message);
+        return;
+      }
+      setAdminList(fetchResult.result || []);
+      setPaginationInfo(fetchResult.pagination || null);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    fetchAdminData(currentPage, pageSize);
+  }, [currentPage, pageSize, fetchAdminData]);
+
+  const handleSearch = () => {
+    setCurrentPage(1);
+    fetchAdminData(1, pageSize);
+  };
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+  };
+
+  const handlePageSizeChange = (size) => {
+    setPageSize(size);
+    setCurrentPage(1);
+  };
+
+  const mappedAdminList = adminList.map((admin) => ({
+    rnum: admin.rnum,
+    userId: admin.admId,
+    name: admin.admName,
+    email: admin.admEmail,
+    createName: admin.admCreateName || "-",
+    modifyName: admin.admModifyName || "-",
+    registDate: admin.admRegistDate ? admin.admRegistDate.split(" ")[0] : "-",
+    modifyDate: admin.admModifyDate ? admin.admModifyDate.split(" ")[0] : "-",
+  }));
+
+  return (
+    <div className={style.layout}>
+      <h2>관리자 조회</h2>
+      <div className={style.searchArea}>
+        <div>
+          <Input
+            label="아이디"
+            id="adminId"
+            placeholder="관리자 아이디를 입력하세요."
+            ref={usrIdRef}
+          />
+          <Input
+            label="이름"
+            id="adminName"
+            placeholder="관리자 이름을 입력하세요."
+            ref={usrNameRef}
+          />
+        </div>
+        <div>
+          <Input
+            label="이메일"
+            id="adminEmail"
+            placeholder="관리자 이메일을 입력하세요."
+            ref={usrEmailRef}
+          />
+          <Input
+            label="등록일 (시작)"
+            id="registStartDate"
+            type="date"
+            ref={startDateRef}
+          />
+        </div>
+        <div>
+          <Input
+            label="회사명"
+            id="companyName"
+            placeholder="회사명을 입력하세요."
+            ref={usrCompanyNameRef}
+          />
+          <Input
+            label="등록일 (종료)"
+            id="registEndDate"
+            type="date"
+            ref={endDateRef}
+          />
+        </div>
+        <button className={`ok-btn ${style.okBtn}`} onClick={handleSearch}>
+          검색
+        </button>
+      </div>
+
+      <GridTable
+        columns={[
+          "순번",
+          "회원 아이디",
+          "회원 명",
+          "회원 이메일",
+          "등록자",
+          "마지막 수정자",
+          "등록일",
+          "마지막 수정일",
+        ]}
+        data={mappedAdminList}
+        paginationInfo={paginationInfo}
+        onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
+      />
+      <div className={style.footer}>
+        <div>
+          <button className={`submit-btn ${style.footerBtn}`}>
+            Excel 다운로드
+          </button>
+        </div>
+        <div className={style.rightBtnArea}>
+          <button className={`cancel-btn ${style.footerBtn}`}>
+            비밀번호 초기화
+          </button>
+          <button className={`cancel-btn ${style.footerBtn}`}>
+            사용자 삭제
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

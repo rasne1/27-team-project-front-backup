@@ -377,7 +377,7 @@
   gap: 0.75rem;
 }
 
-.cancel-btn,
+/*.cancel-btn,*/
 .save-btn {
   width: 190px;
   height: 52px;
@@ -387,11 +387,11 @@
   cursor: pointer;
 }
 
-.cancel-btn {
-  background-color: #fff;
-  border: 1px solid #cfd4dc;
-  color: #111827;
-}
+/*.cancel-btn {*/
+/*  background-color: #fff;*/
+/*  border: 1px solid #cfd4dc;*/
+/*  color: #111827;*/
+/*}*/
 
 .save-btn {
   background-color: #006fe6;

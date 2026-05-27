@@ -1,0 +1,25 @@
+.paginationLayout {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  box-sizing: border-box;
+  font-size: 14px;
+  position: relative;
+}
+
+.paginationBtnArea {
+  display: flex;
+  gap: 4px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.pageSizeSelect {
+  margin-left: auto;
+  padding: 6px 12px;
+}
+
+button {
+  padding: 4px 8px;
+}

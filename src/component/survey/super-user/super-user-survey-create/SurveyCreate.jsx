@@ -84,7 +84,7 @@ const SurveyCreate = () => {
         return "070100";
 
       case "prepost":
-        return "070100";
+        return "070200";
 
       default:
         return "";
@@ -520,7 +520,7 @@ const SurveyCreate = () => {
 
         questions: section.questions.map((question, questionIndex) => ({
           qstOrder: questionIndex + 1,
-          qstRequire: "Y",
+          qstRequired: "Y",
           qstContent: question.content,
           qstType: question.type,
 

@@ -1,15 +1,21 @@
-import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { faqThunks } from "../../toolkit/slices/faqSlice";
 
-export const InquiryTable = () => {
-  const dispatcher = useDispatch();
-  useEffect(() => {
-    dispatcher(faqThunks.questionsList());
-  }, []);
+export const InquiryTable = ({ currentPage, setCurrentPage, searchOption }) => {
+  const { qnaList, pagination } = useSelector((store) => store.faq);
 
-  const { qnaList } = useSelector((store) => store.faq);
+  const dispatcher = useDispatch();
+
+  const pages =
+    pagination.totalPages > 0
+      ? Array.from(
+          {
+            length: pagination.endPage - pagination.startPage + 1,
+          },
+          (_, index) => pagination.startPage + index,
+        )
+      : [];
 
   return (
     <>
@@ -47,7 +53,7 @@ export const InquiryTable = () => {
 
               <td>{inquiry.qnaCompany}</td>
 
-              <td>{inquiry.usrId}</td>
+              <td>{inquiry.qnaName}</td>
 
               <td>{inquiry.qnaCreateDate}</td>
 
@@ -55,13 +61,27 @@ export const InquiryTable = () => {
 
               <td className="inquiry-title">
                 <Link to={`/admin/inquiry/${inquiry.qnaId}`}>
-                  {inquiry.qnaName}
+                  {inquiry.qnaTitle}
                 </Link>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      <div className="pagination">
+        {pages.map((page) => (
+          <button
+            key={page}
+            onClick={() => {
+              setCurrentPage(page);
+
+              dispatcher(faqThunks.questionsList(searchOption, page, 10));
+            }}
+          >
+            {page}
+          </button>
+        ))}
+      </div>
     </>
   );
 };

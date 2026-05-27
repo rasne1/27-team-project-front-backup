@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import "./Participant.css";
+// 기존의 import "./Participant.css"; 대신 모듈 방식으로 변경합니다.
+import styles from "./Participant.module.css";
 import ParticipantPagination from "./ParticipantPagination.jsx";
 import ParticipantHeader from "./ParticipantHeader.jsx";
 import ParticipantList from "./ParticipantList.jsx";
-import { surveyThunks } from "../../../../toolkit/slices/surveySlice.js";
+import {
+  surveyActions,
+  surveyThunks,
+} from "../../../../toolkit/slices/surveySlice.js";
+import { useParams } from "react-router-dom";
 
 const defaultSearch = {
   participation: "전체",
@@ -14,17 +19,18 @@ const defaultSearch = {
 
 const ParticipantMain = () => {
   const dispatch = useDispatch();
+  const { svId } = useParams();
   const { surveyDetail, participants, loading, error } = useSelector(
     (state) => state.survey,
   );
+
   useEffect(() => {
-    const testId = "SV-20260514-000001";
-    dispatch(surveyThunks.getSurveyDetail(testId));
-    dispatch(surveyThunks.getParticipantList());
-  }, []);
-  useEffect(() => {
-    console.log("participants:", participants);
-  }, [participants]);
+    if (svId) {
+      dispatch(surveyActions.selectSurvey(svId));
+      dispatch(surveyThunks.getSurveyDetail(svId));
+      dispatch(surveyThunks.getParticipantList());
+    }
+  }, [svId, dispatch]);
 
   const [{ search, appliedSearch, pageSize, currentPage, sort }, setListState] =
     useState({
@@ -114,7 +120,6 @@ const ParticipantMain = () => {
     if (sort.field === "company") {
       compare = a.company.localeCompare(b.company, "ko");
     }
-
     if (sort.field === "member") {
       compare = a.member.localeCompare(b.member, "ko");
     }
@@ -140,7 +145,7 @@ const ParticipantMain = () => {
   if (error) return <div>에러: {error}</div>;
 
   return (
-    <div className="participant-page">
+    <div className={styles.participantPage}>
       <h2>참여 회원 목록</h2>
       <p>설문명 : {surveyDetail?.svTitle ?? "설문명"}</p>
 

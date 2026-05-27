@@ -1,7 +1,9 @@
 import { createSlice } from "@reduxjs/toolkit";
 import {
   fetchAddQuestion,
+  fetchEnvList,
   fetchOneQuestion,
+  fetchUserInfo,
 } from "../../https/question/questionFetch";
 
 export const questionSlice = createSlice({
@@ -9,6 +11,8 @@ export const questionSlice = createSlice({
   initialState: {
     questionList: [],
     questionDetail: null,
+    questionUserInfo: null,
+    envList: [],
   },
   reducers: {
     setQuestionList(state, action) {
@@ -17,20 +21,29 @@ export const questionSlice = createSlice({
     setQuestionDetail(state, action) {
       state.questionDetail = action.payload;
     },
+    setQuestionUserInfo(state, action) {
+      state.questionUserInfo = action.payload;
+    },
+    setEnvList(state, action) {
+      state.envList = action.payload;
+    },
   },
 });
 
 export const questionAction = questionSlice.actions;
 
 export const questionThunk = {
-  write(subject, content, envName, files) {
+  write(title, content, envId, qnaName, qnaCompanyName, usrPkId, files) {
     return async (dispatcher) => {
       const questionAddData = await fetchAddQuestion(
         // TODO: jwt 기능 생길 시 사용
         // sessionStorage.getItem("jwt")
-        subject,
+        title,
         content,
-        envName,
+        envId,
+        qnaName,
+        qnaCompanyName,
+        usrPkId,
         files,
       );
       if (questionAddData.error) {
@@ -50,6 +63,30 @@ export const questionThunk = {
         dispatcher(null);
       } else {
         dispatcher(questionAction.setQuestionDetail(questionDetailData));
+      }
+    };
+  },
+  userInfo() {
+    return async (dispatcher) => {
+      const questionUserInfoData = await fetchUserInfo();
+
+      if (questionUserInfoData.error) {
+        //TODO: 에러 처리
+        dispatcher(null);
+      } else {
+        dispatcher(questionAction.setQuestionUserInfo(questionUserInfoData));
+      }
+    };
+  },
+  envList() {
+    return async (dispatcher) => {
+      const envListData = await fetchEnvList();
+
+      if (envListData.error) {
+        //TODO: 에러 처리
+        dispatcher(null);
+      } else {
+        dispatcher(questionAction.setEnvList(envListData));
       }
     };
   },

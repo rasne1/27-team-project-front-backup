@@ -12,7 +12,7 @@ export const surveyFetch = async (searchKeyword) => {
       }
     });
 
-    const queryString = new URLSearchParams(searchKeyword).toString();
+    const queryString = params.toString();
     const surveyList = await fetchWrapper.get(
       `http://localhost:8080/api/surveys?${queryString}`,
     );
@@ -38,6 +38,7 @@ export const fetchSurveyDetail = async (surveyId) => {
   const response = await fetchWrapper.get(
     `http://localhost:8080/api/surveys/${surveyId}`,
   );
+
   return response;
 };
 
@@ -45,12 +46,67 @@ export const fetchParticipantList = async () => {
   const response = await fetchWrapper.get(
     "http://localhost:8080/api/participant",
   );
-  return response.result.result;
+  return response?.result?.result ?? [];
 };
 
 export const fetchSendSurveyEmail = async (svId, sendToAll) => {
-  const data = await fetchWrapper.post(
+  const response = await fetchWrapper.post(
     `http://localhost:8080/api/surveys/${svId}/send-email?sendToAll=${sendToAll}`,
   );
-  return data;
+  return response;
+};
+
+export const fetchSurveyQuestions = async (svId) => {
+  const response = await fetchWrapper.get(
+    `http://localhost:8080/api/surveys/${svId}/detail`,
+  );
+  return response?.result ?? [];
+};
+export const fetchSurveyStat = async (svId) => {
+  const response = await fetchWrapper.get(
+    `http://localhost:8080/api/surveys/${svId}/stat`,
+  );
+  return response?.result ?? [];
+};
+export const fetchSurveyTextAnswer = async (svId) => {
+  const response = await fetchWrapper.get(
+    `http://localhost:8080/api/surveys/${svId}/text-answer`,
+  );
+  return response?.result ?? [];
+};
+
+// Preview 통계 조회
+export const fetchSurveyPreviewStat = async (svId) => {
+  try {
+    return await fetchWrapper.get(
+      `http://localhost:8080/api/survey-preview/${svId}/stat`,
+    );
+  } catch (e) {
+    console.error(e);
+    return { result: [], error: "Preview 통계 조회 실패" };
+  }
+};
+
+// Preview 입력형 응답 조회
+export const fetchSurveyPreviewTextAnswer = async (svId) => {
+  try {
+    return await fetchWrapper.get(
+      `http://localhost:8080/api/survey-preview/${svId}/text-answer`,
+    );
+  } catch (e) {
+    console.error(e);
+    return { result: [], error: "Preview 입력형 응답 조회 실패" };
+  }
+};
+
+// Preview 참여율 조회
+export const fetchSurveyPreviewParticipation = async (svId) => {
+  try {
+    return await fetchWrapper.get(
+      `http://localhost:8080/api/survey-preview/${svId}/participation`,
+    );
+  } catch (e) {
+    console.error(e);
+    return { result: {}, error: "Preview 참여율 조회 실패" };
+  }
 };

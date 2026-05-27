@@ -24,16 +24,8 @@ export const FoundPasswordView = () => {
         <div className={styles.foundPassword}>이메일을 확인해주세요.</div>
       </div>
 
-      <div className={styles.findLinks}>
-        <AuthActionLink
-          text="비밀번호 찾기"
-          onClick={() => handleChangeView("FIND_PW")}
-        />
-      </div>
-
       <AuthActionLink
         isFullText
-        text="로그인 하러갈래?"
         linkText="로그인 하러 가기"
         onClick={() => handleChangeView("LOGIN")}
       />

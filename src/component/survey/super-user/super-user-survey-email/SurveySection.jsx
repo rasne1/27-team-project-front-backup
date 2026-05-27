@@ -1,26 +1,44 @@
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { surveyActions } from "../../../../toolkit/slices/surveySlice.js";
+import styles from "./SurveyStatusModal.module.css";
+
+const envTypeMap = {
+  "050100": "척도형",
+  "050200": "입력형",
+  "050300": "선택형",
+};
 
 const SurveySection = ({ surveyDetail, currentStatus }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { surveyQuestions } = useSelector((state) => state.survey);
 
   const isEditable = currentStatus === "작성중";
 
   const onEditButtonClickHandler = () => {
-    dispatch(surveyActions.selectSurvey(surveyDetail?.surveyId));
-    navigate("/survey/survey-create");
+    dispatch(surveyActions.selectSurvey(surveyDetail?.svId));
+    navigate("/create");
   };
 
+  const groupedByPart = (surveyQuestions ?? []).reduce((acc, row) => {
+    const part = row.ptTitle;
+    const qst = row.qstContent;
+    const envId = row.envId;
+    if (!acc[part]) acc[part] = {};
+    if (!acc[part][qst]) acc[part][qst] = { envId, options: [] };
+    if (row.optContent) acc[part][qst].options.push(row.optContent);
+    return acc;
+  }, {});
+
   return (
-    <div className="survey-section">
-      <div className="section-header">
-        <span className="section-title">설문 문항</span>
-        <div className="section-btns">
+    <div className={styles.surveySection}>
+      <div className={styles.sectionHeader}>
+        <span className={styles.sectionTitle}>설문 문항</span>
+        <div className={styles.sectionBtns}>
           {isEditable && (
             <button
-              className="btn btn-outline"
+              className={`${styles.customBtn} ${styles.btnOutline}`}
               onClick={onEditButtonClickHandler}
             >
               수정
@@ -29,49 +47,54 @@ const SurveySection = ({ surveyDetail, currentStatus }) => {
         </div>
       </div>
 
-      {surveyDetail?.fields?.length > 0 ? (
-        <div className="field-result-list">
-          {surveyDetail.fields.map((field, fieldIdx) => (
-            <div key={field.fieldId ?? fieldIdx} className="field-result-item">
-              <p className="field-result-name">
-                {fieldIdx + 1}. {field.name}
-              </p>
-              {field.questions?.map((question, qIdx) => (
-                <div
-                  key={question.questionId ?? qIdx}
-                  className="question-result-item"
-                >
-                  <p className="question-result-text">
-                    {qIdx + 1}. {question.text}
-                    <span className="question-result-type">
-                      [{question.type}]
-                    </span>
-                  </p>
-                  {question.type === "척도형" && (
-                    <div className="scale-result-row">
-                      {question.scaleLabels?.map((label, i) => (
-                        <span key={i} className="scale-result-label">
-                          {i + 1}. {label}
-                        </span>
-                      ))}
+      {Object.keys(groupedByPart).length > 0 ? (
+        <div className={styles.fieldResultList}>
+          {Object.entries(groupedByPart).map(
+            ([ptTitle, questions], fieldIdx) => (
+              <div key={fieldIdx} className={styles.fieldResultItem}>
+                <p className={styles.fieldResultName}>분야: {ptTitle}</p>
+                {Object.entries(questions).map(
+                  ([qstContent, { envId, options }], qIdx) => (
+                    <div key={qIdx} className={styles.questionResultItem}>
+                      <p className={styles.questionResultText}>
+                        질문 {qIdx + 1}. [{envTypeMap[envId] ?? envId}]{" "}
+                        {qstContent}
+                      </p>
+
+                      {envId === "050100" && options.length > 0 && (
+                        <div className={styles.scaleResultRow}>
+                          {options.map((opt, i) => (
+                            <span key={i} className={styles.scaleResultLabel}>
+                              {i + 1}. {opt}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {envId === "050200" && (
+                        <div className={styles.inputResultBox}>
+                          사용자 자유 입력
+                        </div>
+                      )}
+
+                      {envId === "050300" && options.length > 0 && (
+                        <div className={styles.optionsResultCol}>
+                          {options.map((opt, i) => (
+                            <span key={i} className={styles.optionResultItem}>
+                              - {opt}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  )}
-                  {question.type === "선택형" && (
-                    <div className="options-result-col">
-                      {question.options?.map((opt, i) => (
-                        <span key={i} className="option-result-item">
-                          ☐ {opt}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          ))}
+                  ),
+                )}
+              </div>
+            ),
+          )}
         </div>
       ) : (
-        <div className="section-empty">등록된 설문 문항이 없습니다.</div>
+        <div className={styles.sectionEmpty}>등록된 설문 문항이 없습니다.</div>
       )}
     </div>
   );
