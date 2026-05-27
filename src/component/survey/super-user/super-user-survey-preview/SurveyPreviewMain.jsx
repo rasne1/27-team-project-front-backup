@@ -11,6 +11,8 @@ const SurveyPreviewMain = () => {
   const dispatch = useDispatch();
   const { svId } = useParams();
 
+  console.log("svId =", svId);
+
   const {
     surveyDetail,
     surveyQuestions,

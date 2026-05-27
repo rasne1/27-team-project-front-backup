@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import styles from "./css/Environment.module.css";
 import { createEnvironment } from "../../https/environment/environmentFetch.js";
-import "../template/css/input.module.css";
-import { Input } from "../template/Input";
 
 function ENVParent({
   parentList,
@@ -102,47 +100,60 @@ function ENVParent({
 
   return (
     <div className={styles.card}>
-      <h2>상위 분류</h2>
-
+      <div className={styles.topHeader}>
+        <h2>상위 분류</h2>
+      </div>
       <div className={styles.addForm}>
-        <Input
-          id="parent-id"
-          label="환경 변수 ID"
-          placeholder="ID"
-          maxLength={6}
-          value={id}
-          onChange={(e) => setId(e.target.value)}
-        />
+        <div className={styles.formGroup}>
+          <label>환경 변수 ID</label>
 
-        <Input
-          id="parent-name"
-          label="환경 변수명"
-          placeholder="변수명"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
+          <input
+            type="text"
+            placeholder="ID"
+            maxLength={6}
+            value={id}
+            onChange={(e) => setId(e.target.value)}
+          />
+        </div>
 
-        <Input
-          id="parent-order"
-          label="순서"
-          placeholder="순서"
-          maxLength={2}
-          value={order}
-          onChange={(e) => setOrder(e.target.value)}
-        />
+        <div className={styles.formGroup}>
+          <label>환경 변수명</label>
 
-        <Input
-          id="parent-logic-name"
-          label="논리명"
-          placeholder="논리명"
-          value={logicName}
-          onChange={(e) => setLogicName(e.target.value)}
-        />
+          <input
+            type="text"
+            placeholder="변수명"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
+
+        <div className={styles.formGroup}>
+          <label>순서</label>
+
+          <input
+            type="text"
+            placeholder="순서"
+            maxLength={2}
+            value={order}
+            onChange={(e) => setOrder(e.target.value)}
+          />
+        </div>
+
+        <div className={styles.formGroup}>
+          <label>논리명</label>
+
+          <input
+            type="text"
+            placeholder="논리명"
+            value={logicName}
+            onChange={(e) => setLogicName(e.target.value)}
+          />
+        </div>
 
         <div className={styles.buttonWrap}>
           <label>&nbsp;</label>
 
-          <button className="submit-btn" onClick={handleAdd}>
+          <button className={styles.addBtn} onClick={handleAdd}>
             + 추가
           </button>
         </div>

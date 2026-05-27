@@ -30,19 +30,20 @@ thead {
 th {
   height: 3.125rem;
   font-size: 0.875rem;
-  border-bottom: 0.0625rem solid #e5e7eb;
+  border: 0.0625rem solid #e5e7eb;
 }
 
 td {
-  height: 4.5rem;
+  height: 3.1rem;
   text-align: center;
-  border-bottom: 0.0625rem solid #edf1f5;
   font-size: 0.875rem;
+  border: 0.0625rem solid #e5e7eb;
 }
 
 h2 > span {
-  color: #2563eb;
-  margin-left: 0.5rem;
+  color: #4a6cf7;
+  margin-left: 0.3rem;
+  margin-bottom: 0.3rem;
 }
 
 .wrapper {
@@ -56,6 +57,12 @@ h2 > span {
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
+}
+
+.emptyMessage {
+  text-align: center;
+  padding: 1.875rem;
+  color: #999;
 }
 
 /* 전체 레이아웃 */
@@ -77,16 +84,16 @@ h2 > span {
 
 .card > h2 {
   margin-top: 0;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.7rem;
   font-size: 1.25rem;
 }
 
 /* 버튼 */
-.blueBtn {
+.addBtn {
   height: 2.125rem;
   min-width: 4.5rem;
   border: none;
-  background-color: #2563eb;
+  background-color: #22c55e;
   color: white;
   border-radius: 0.25rem;
   padding: 0 1rem;
@@ -105,7 +112,7 @@ tbody > tr:hover {
 /* 선택 row */
 .activeRow {
   background-color: #eef4ff;
-  border-left: 0.1875rem solid #2563eb;
+  border-left: 0.1875rem solid #4a6cf7;
 }
 
 /* 상단 헤더 */
@@ -127,7 +134,7 @@ tbody > tr:hover {
   border: none;
   background: none;
   cursor: pointer;
-  color: #2563eb;
+  color: #4a6cf7;
   font-size: 0.8125rem;
   font-weight: 600;
 }
@@ -151,8 +158,8 @@ tbody > tr:hover {
 
 /* 상위 분류 추가*/
 .addForm {
-  display: grid;
-  align-items: end;
+  display: flex;
+  align-items: flex-end;
   gap: 0.875rem;
   width: 100%;
 }
@@ -198,12 +205,6 @@ tbody > tr:hover {
 
 .detailBox p {
   margin: 0.25rem 0;
-}
-
-.emptyMessage {
-  text-align: center;
-  padding: 30px;
-  color: #999;
 }
 
 .buttonWrap {

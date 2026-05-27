@@ -34,7 +34,7 @@ const TableArea = () => {
     dispatch(surveyActions.selectSurvey(svId));
     navigate(`/survey-preview/${svId}`);
   };
-
+console.log("첫번째 svId", surveys?.[0]?.svId);
   return (
     <div className="table-area">
       <table>
