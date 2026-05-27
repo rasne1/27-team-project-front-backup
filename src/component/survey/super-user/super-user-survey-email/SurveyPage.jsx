@@ -64,7 +64,7 @@ const SurveyPage = () => {
       isModalOpen: false,
     }));
 
-    console.log("상태 변경:", nextStatus);
+    // console.log("상태 변경:", nextStatus);
   };
 
   const onCancelButtonClickHandler = () => {

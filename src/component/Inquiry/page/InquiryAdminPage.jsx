@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "../../Inquiry/css/inquiry.css";
+import styles from "../../Inquiry/css/inquiry.module.css";
 import { InquirySearch } from "../InquirySearch";
 import { InquiryTable } from "../InquiryTable";
 
@@ -13,7 +13,7 @@ const InquiryAdminPage = () => {
     qnaName: "",
   });
   return (
-    <div className="inquiry-admin-page">
+    <div className={styles.inquiryAdminPage}>
       <InquirySearch
         envParentId={envParentId}
         searchOption={searchOption}

@@ -57,3 +57,41 @@ export const emailDuplicateFetch = async (email) => {
     };
   }
 };
+
+export const emailAuthCodeSendFetch = async (email) => {
+  try {
+    const fetchResult = await fetch(
+      `http://localhost:8080/api/email/auth/${email}`,
+      {
+        method: "POST",
+      },
+    );
+    return await fetchResult.json();
+  } catch {
+    return {
+      error: true,
+      content: "서버가 원활하지 않습니다. 잠시 후 다시 시도해주세요.",
+    };
+  }
+};
+
+export const emailAuthCodeCheckFetch = async (email, authCode) => {
+  try {
+    const fetchResult = await fetch(
+      `http://localhost:8080/api/email/auth/check`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, authCode }),
+      },
+    );
+    return await fetchResult.json();
+  } catch {
+    return {
+      error: true,
+      content: "서버가 원활하지 않습니다. 잠시 후 다시 시도해주세요.",
+    };
+  }
+};
