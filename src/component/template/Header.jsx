@@ -19,6 +19,7 @@ import { useEffect } from "react";
 import { loginInfoActions } from "../../toolkit/slices/loginInfoSlice.js";
 import { jwtDecode } from "jwt-decode";
 import { fetchWrapper } from "../login/utils/fetchWrapper.js";
+import { menuEnvironmentFetch } from "../../https/environment/environmentFetch.js";
 
 export const Header = () => {
   //   const user = useSelector((state) => state.user.users);
@@ -28,6 +29,14 @@ export const Header = () => {
   const menuList = useSelector((state) => state.ui.menu);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const menuEnvironment = async () => {
+      const fetchResult = await menuEnvironmentFetch("010000");
+      dispatch(uiActions.setMenu(fetchResult.result));
+    };
+    menuEnvironment();
+  }, []);
 
   useEffect(() => {
     const savedToken = sessionStorage.getItem("accessToken");
@@ -87,10 +96,10 @@ export const Header = () => {
   };
 
   const rootItem = menuList.find(
-    (item) => item.parentId === null || item.parentId === "",
+    (item) => item.envParentId === null || item.envParentId === "",
   );
   const topMenu = rootItem
-    ? menuList.filter((item) => item.parentId === rootItem.id)
+    ? menuList.filter((item) => item.envParentId === rootItem.envId)
     : [];
 
   // TODO 환경변수로 관리하도록 리펙토링
@@ -102,11 +111,10 @@ export const Header = () => {
             <img className="logo-img" src={logoImg} alt="logo 이미지" />
           </Link>
           {topMenu.map((menu) => (
-            <Link key={menu.id} to={`/${generatePath(menu.name)}`}>
-              <div>{menu.name}</div>
+            <Link key={menu.envId} to={`/${generatePath(menu.envLogicName)}`}>
+              <div>{menu.envName}</div>
             </Link>
           ))}
-          {/* TODO Header 여기 아래에 메뉴 등록 */}
         </div>
         <div className="user-info">
           {!token ? (

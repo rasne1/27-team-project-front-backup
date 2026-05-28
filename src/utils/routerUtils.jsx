@@ -19,27 +19,27 @@ export const componentConvert = (value) => {
 };
 
 export const generatePath = (value) => {
-  return value.toLowerCase().replace(/\s+/g, "-");
+  return value;
 };
 
 export const generateRoute = (menuList) => {
   const rootItem = menuList.find(
-    (item) => item.parentId === null || item.parentId === "",
+    (item) => item.envParentId === null || item.envParentId === "",
   );
   if (!rootItem) {
     return [];
   }
   const buildRoutes = (parentId) => {
     return menuList
-      .filter((item) => item.parentId === parentId)
+      .filter((item) => item.envParentId === parentId)
       .map((menu) => {
-        const childRoutes = buildRoutes(menu.id);
+        const childRoutes = buildRoutes(menu.envId);
 
-        const path = generatePath(menu.name);
+        const path = generatePath(menu.envLogicName);
 
         const routeObject = {
           path: path,
-          element: componentConvert(menu.name),
+          element: componentConvert(menu.envLogicName),
         };
 
         if (childRoutes.length > 0) {
@@ -49,5 +49,5 @@ export const generateRoute = (menuList) => {
         return routeObject;
       });
   };
-  return buildRoutes(rootItem.id);
+  return buildRoutes(rootItem.envId);
 };
