@@ -113,14 +113,12 @@ export const Header = () => {
             <>
               <span
                 className="cursor-pointer"
-                onClick={onClickAdminLoginHandler}
-              >
+                onClick={onClickAdminLoginHandler}>
                 관리자 로그인
               </span>
               <span
                 className="cursor-pointer"
-                onClick={onClickUserLoginHandler}
-              >
+                onClick={onClickUserLoginHandler}>
                 로그인
               </span>
               <Link to="/sign-up">
