@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import styles from "../faq/css/Faq.module.css";
 
 import { faqThunks } from "../../toolkit/slices/faqSlice";
+import { FaqConfirmModal } from "./FaqConfirmModal";
 
 export const FaqSidebar = ({
   selectCategory,
@@ -13,6 +14,7 @@ export const FaqSidebar = ({
   openModal,
 }) => {
   const [envParentId] = useState("040000");
+  const [modalInfo, setModalInfo] = useState(null);
   const dispatcher = useDispatch();
 
   const { categoryList } = useSelector((store) => store.faq);
@@ -22,9 +24,25 @@ export const FaqSidebar = ({
   }, []);
 
   const onDeleteCategory = () => {
-    if (confirm("삭제하시겠습니까?")) {
-      dispatcher(faqThunks.deleteCategory(selectCategory, envParentId));
-    }
+    setModalInfo({
+      title: "분야삭제",
+      content: "삭제하시겠습니까?",
+      onOkHandler: async () => {
+        const result = await dispatcher(
+          faqThunks.deleteCategory(selectCategory, envParentId),
+        );
+        if (!result.success) {
+          setModalInfo({
+            title: "삭제 오류",
+            content: result.error,
+            type: "error",
+          });
+
+          return;
+        }
+        setModalInfo(null);
+      },
+    });
   };
 
   return (
@@ -57,6 +75,15 @@ export const FaqSidebar = ({
           {category.envName}
         </div>
       ))}
+      {modalInfo && (
+        <FaqConfirmModal
+          title={modalInfo.title}
+          content={modalInfo.content}
+          type={modalInfo.type}
+          onOkHandler={modalInfo.onOkHandler}
+          onCancelHandler={() => setModalInfo(false)}
+        />
+      )}
     </div>
   );
 };

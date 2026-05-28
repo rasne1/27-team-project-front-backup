@@ -172,11 +172,17 @@ export const faqThunks = {
     return async (dispatcher) => {
       const result = await fetchDeleteCategory(envId, envParentId);
 
-      if (!result.success) {
-        alert(result.message);
-        return;
+      if (result.error) {
+        return {
+          success: false,
+          error: result.error,
+        };
       }
+
       dispatcher(faqThunks.categoryList(envParentId));
+      return {
+        success: true,
+      };
     };
   },
 };
