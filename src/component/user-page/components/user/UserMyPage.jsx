@@ -319,7 +319,12 @@ const UserMyPage = () => {
 
           {/* TODO: [74-2, 75-2]이메일 수정은 이메일 인증(인증번호) 필요{EmailChange.jsx} */}
           {/* TODO: [74-2, 75-1]이메일 수정하면 로그아웃 -> 로그인 때 이메일 인증 완료했는지 확인 */}
-          <button type="button" className="ok-btn">
+          <button
+            type="button"
+            className="ok-btn"
+            onClick={() => {
+              buttonClickHandler("email");
+            }}>
             이메일 변경
           </button>
         </div>
@@ -482,6 +487,68 @@ const UserMyPage = () => {
         </div>
       )}
       {showPopup === "password" && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalBox}>
+            <div>
+              <h2>비밀번호 변경</h2>
+            </div>
+            <div className={styles.searchArea}>
+              <MessageInput
+                id="currentPassword"
+                label="현재 비밀번호"
+                name="currentPassword"
+                type="password"
+                value={passwordInfo.currentPassword}
+                onChange={passwordInputChangeHandler}
+                placeholder="현재 비밀번호를 입력하세요."
+                disabled={isPasswordChanging}
+              />
+              <MessageInput
+                id="newPassword"
+                label="새 비밀번호"
+                name="newPassword"
+                type="password"
+                value={passwordInfo.newPassword}
+                onChange={passwordInputChangeHandler}
+                message={passwordMessage.newPassword}
+                placeholder="새 비밀번호를 입력하세요."
+                disabled={isPasswordChanging}
+              />
+              <MessageInput
+                id="newPasswordConfirm"
+                label="새 비밀번호 확인"
+                name="newPasswordConfirm"
+                type="password"
+                value={passwordInfo.newPasswordConfirm}
+                onChange={passwordInputChangeHandler}
+                message={passwordMessage.newPasswordConfirm}
+                placeholder="새 비밀번호를 다시 입력하세요."
+                disabled={isPasswordChanging}
+              />
+              <div className={styles.resultCount}>
+                비밀번호 변경 후 다시 로그인해야 합니다.
+              </div>
+            </div>
+            <div className={styles.buttonArea}>
+              <button
+                type="button"
+                className="cancel-btn"
+                onClick={closeButtonClickHandler}
+                disabled={isPasswordChanging}>
+                취소
+              </button>
+              <button
+                type="button"
+                className="submit-btn"
+                onClick={passwordChangeButtonClickHandler}
+                disabled={isPasswordChanging}>
+                변경
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {showPopup === "email" && (
         <div className={styles.modalOverlay}>
           <div className={styles.modalBox}>
             <div>
