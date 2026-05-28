@@ -6,6 +6,7 @@ import { useDispatch } from "react-redux";
 import { AuthLayout } from "./layout/AuthLayout";
 import { useRef } from "react";
 import { Input } from "../template/Input.jsx";
+import { loginInfoActions } from "../../toolkit/slices/loginInfoSlice.js";
 
 export const AdminLoginView = () => {
   const dispatch = useDispatch();
@@ -25,9 +26,10 @@ export const AdminLoginView = () => {
       sessionStorage.setItem("accessToken", data.token);
 
       alert("로그인 성공!");
+      dispatch(loginInfoActions.setToken(data.token));
       dispatch(loginPageActions.closeModal());
     } catch (error) {
-      console(error.message);
+      console.log(error.message);
     }
   };
 

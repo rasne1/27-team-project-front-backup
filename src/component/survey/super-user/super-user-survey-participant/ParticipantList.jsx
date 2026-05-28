@@ -1,4 +1,4 @@
-import styles from "./Participant.module.css"; // CSS Module 임포트
+import styles from "./Participant.module.css";
 
 const ParticipantList = ({ data, startIndex, sort, onSortButtonClick }) => {
   const getSortIcon = (field) => {

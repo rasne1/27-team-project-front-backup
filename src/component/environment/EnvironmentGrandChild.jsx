@@ -108,6 +108,29 @@ function ENVGrandChild({
       </div>
       <div className={styles.addForm}>
         <div className={styles.formGroup}>
+          <label>환경 변수 ID</label>
+
+          <input
+            type="text"
+            placeholder="ID"
+            maxLength={6}
+            value={id}
+            onChange={(e) => setId(e.target.value)}
+          />
+        </div>
+
+        <div className={styles.formGroup}>
+          <label>환경 변수명</label>
+
+          <input
+            type="text"
+            placeholder="변수명"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
+
+        <div className={styles.formGroup}>
           <label>순서</label>
 
           <input
@@ -130,7 +153,9 @@ function ENVGrandChild({
           />
         </div>
 
-        <div className={styles.buttonWrap}>
+        <div className={styles.formGroup}>
+          <label>&nbsp;</label>
+
           <button className={styles.addBtn} onClick={handleAdd}>
             + 추가
           </button>

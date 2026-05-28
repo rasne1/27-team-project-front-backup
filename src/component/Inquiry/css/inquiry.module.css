@@ -30,7 +30,9 @@
 }
 
 .inquirySearchBox input {
-  width: 220px;
+  margin-top: 10px;
+  width: 200px;
+  font-size: 14px;
 }
 
 .inquirySearchBox button {
@@ -52,6 +54,7 @@
   border-collapse: collapse;
 
   background-color: white;
+  table-layout: fixed;
 }
 
 .inquiryTable thead {
@@ -68,6 +71,8 @@
   font-weight: 600;
 
   text-align: center;
+
+  min-width: 100px;
 }
 
 .inquiryTable td {
@@ -77,10 +82,14 @@
 
   text-align: center;
   font-size: 14px;
+  min-width: 100px;
 }
 
-.inquiryTable tbody tr:hover {
-  background-color: #fafafa;
+.inquiryTitle {
+  width: 10%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .waitRow {
