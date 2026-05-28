@@ -1,12 +1,17 @@
 import styles from "../../../css/userPage.module.css";
-import { Input } from "../../../../template/Input";
+import inputStyle from "../../../../template/css/input.module.css";
+import { MessageInput } from "../../../../template/MessageInput";
 
 const EmailChange = ({
   currentEmail = "",
+  formRef,
+  message,
   value = "",
-  onChange = () => {},
-  onClose = () => window.close(),
-  onChangeButtonClick = () => {},
+  onChangeEmail,
+  onClose,
+  onChangeButtonClick,
+  onClickEmailAuthSend,
+  onClickEmailAuthCheck,
 }) => {
   return (
     <div className={styles.infoChangeContent}>
@@ -22,14 +27,35 @@ const EmailChange = ({
       </div>
 
       <div className={styles.infoChangeField}>
-        <Input
+        <MessageInput
           id="change-email"
           label="새로운 이메일"
           type="email"
+          ref={(el) => (formRef.current.email = el)}
           value={value}
-          onChange={onChange}
-          placeholder="변경할 이메일을 입력하세요."
-        />
+          onChange={onChangeEmail}
+          message={message.email}
+          placeholder="변경할 이메일을 입력하세요.">
+          <button
+            type="button"
+            className={inputStyle.inputButton}
+            onClick={onClickEmailAuthSend}>
+            코드 요청
+          </button>
+        </MessageInput>
+
+        <MessageInput
+          id="authentication-code"
+          label="인증번호"
+          ref={(el) => (formRef.current.authenticateCode = el)}
+          message={message.authenticateCode}>
+          <button
+            type="button"
+            className={inputStyle.inputButton}
+            onClick={onClickEmailAuthCheck}>
+            인증
+          </button>
+        </MessageInput>
       </div>
 
       <div className={styles.infoChangeActions}>
