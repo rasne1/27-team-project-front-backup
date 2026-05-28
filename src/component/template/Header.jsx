@@ -121,14 +121,12 @@ export const Header = () => {
             <>
               <span
                 className="cursor-pointer"
-                onClick={onClickAdminLoginHandler}
-              >
+                onClick={onClickAdminLoginHandler}>
                 관리자 로그인
               </span>
               <span
                 className="cursor-pointer"
-                onClick={onClickUserLoginHandler}
-              >
+                onClick={onClickUserLoginHandler}>
                 로그인
               </span>
               <Link to="/sign-up">
@@ -137,6 +135,7 @@ export const Header = () => {
             </>
           ) : (
             <>
+              {/* TODO: 관리자 계정일 때 프로필 사진 누를 때 마이페이지 링크 막기 */}
               <Link to="/my-page">
                 <img
                   className="user-img"

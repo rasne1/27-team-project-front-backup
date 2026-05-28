@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { MessageInput } from "../../../template/MessageInput.jsx";
 import InfoChange from "./component/InfoChange";
 import {
@@ -6,10 +6,16 @@ import {
   userFetchUpdateMyPassword,
   userFetchUpdateMyInfo,
   userFetchWithdrawMyInfo,
+  userFetchUpdateMyEmail,
 } from "../../../../https/user/userFetch";
+import {
+  emailDuplicateFetch,
+  emailAuthCodeSendFetch,
+} from "../../../../https/user/userRegistFetch";
 import { useNavigate } from "react-router-dom";
 import styles from "../../css/userPage.module.css";
 import { REGEX } from "../../../../utils/regex";
+import EmailChange from "./component/EmailChange";
 
 const passwordValidator = (password) => {
   const isSizeValid = REGEX.SIZE.test(password);
@@ -46,6 +52,9 @@ const confirmPasswordCheck = (password, confirmPassword) => {
 
 const UserMyPage = () => {
   const navigate = useNavigate();
+  const emailFormRef = useRef({});
+  const emailTimerRef = useRef();
+
   const [showPopup, setShowPopup] = useState();
   const [usrId, setUsrId] = useState();
   const [usrName, setUsrName] = useState("");
@@ -67,6 +76,10 @@ const UserMyPage = () => {
     newPasswordConfirm: null,
   });
   const [isPasswordChanging, setIsPasswordChanging] = useState(false);
+  const [emailMessage, setEmailMessage] = useState({
+    email: null,
+    authenticateCode: null,
+  });
   useEffect(() => {
     const loadMyInfo = async () => {
       setIsLoading(true);
@@ -107,6 +120,22 @@ const UserMyPage = () => {
     };
     return surveyTypeMap[envId] || envId || "-";
   };
+
+  useEffect(() => {
+    if (showPopup !== "email") {
+      return;
+    }
+
+    emailFormRef.current.email?.nextElementSibling?.setAttribute(
+      "disabled",
+      "disabled",
+    );
+    emailFormRef.current.authenticateCode?.nextElementSibling?.setAttribute(
+      "disabled",
+      "disabled",
+    );
+    emailFormRef.current.authenticateCode?.setAttribute("disabled", "disabled");
+  }, [showPopup]);
 
   if (isLoading) {
     return <div className={styles.wrapper}>불러오는 중...</div>;
@@ -159,6 +188,140 @@ const UserMyPage = () => {
 
     setUsrName(updateResult.body.user?.usrName || "");
     setUsrCompanyName(updateResult.body.user?.usrCompanyName || "");
+    closeButtonClickHandler();
+  };
+
+  const onChangeEmailHandler = () => {
+    const emailValue = emailFormRef.current.email?.value || "";
+    setChangeValue(emailValue);
+
+    emailFormRef.current.email?.nextElementSibling?.setAttribute(
+      "disabled",
+      "disabled",
+    );
+    emailFormRef.current.authenticateCode?.nextElementSibling?.setAttribute(
+      "disabled",
+      "disabled",
+    );
+    emailFormRef.current.authenticateCode?.setAttribute("disabled", "disabled");
+
+    if (emailFormRef.current.authenticateCode) {
+      emailFormRef.current.authenticateCode.value = "";
+    }
+
+    setEmailMessage((prev) => ({ ...prev, authenticateCode: null }));
+
+    if (emailTimerRef.current) {
+      clearTimeout(emailTimerRef.current);
+    }
+
+    if (emailMessage.email !== null) {
+      setEmailMessage((prev) => ({ ...prev, email: null }));
+    }
+
+    if (emailValue === "") {
+      return;
+    }
+
+    emailTimerRef.current = setTimeout(async () => {
+      if (!REGEX.EMAIL.test(emailValue)) {
+        setEmailMessage((prev) => ({
+          ...prev,
+          email: { error: true, content: "이메일 형식이 아닙니다." },
+        }));
+        return;
+      }
+
+      if (emailValue === usrEmail) {
+        setEmailMessage((prev) => ({
+          ...prev,
+          email: { error: true, content: "현재 이메일과 동일합니다." },
+        }));
+        return;
+      }
+
+      const fetchResult = await emailDuplicateFetch(emailValue);
+
+      setEmailMessage((prev) => ({
+        ...prev,
+        email: { error: fetchResult.error, content: fetchResult.message },
+      }));
+
+      if (fetchResult?.error !== true) {
+        emailFormRef.current.email?.nextElementSibling?.removeAttribute(
+          "disabled",
+        );
+      }
+    }, 700);
+  };
+
+  const onClickEmailAuthSendHandler = async () => {
+    const emailValue = emailFormRef.current.email?.value || "";
+
+    const fetchResult = await emailAuthCodeSendFetch(emailValue);
+
+    setEmailMessage((prev) => ({
+      ...prev,
+      email: { error: fetchResult.error, content: fetchResult.message },
+    }));
+
+    if (fetchResult?.error === true) {
+      return;
+    }
+
+    emailFormRef.current.authenticateCode?.removeAttribute("disabled");
+    emailFormRef.current.authenticateCode?.nextElementSibling?.removeAttribute(
+      "disabled",
+    );
+  };
+
+  const onClickEmailAuthCheckHandler = async () => {
+    const authCodeValue = emailFormRef.current.authenticateCode?.value || "";
+
+    if (!authCodeValue.trim()) {
+      setEmailMessage((prev) => ({
+        ...prev,
+        authenticateCode: {
+          error: true,
+          content: "인증번호를 입력하세요.",
+        },
+      }));
+      return;
+    }
+
+    setEmailMessage((prev) => ({
+      ...prev,
+      authenticateCode: {
+        error: false,
+        content: "인증번호를 입력했습니다.",
+      },
+    }));
+  };
+
+  const emailChangeButtonClickHandler = async () => {
+    const nextEmail = emailFormRef.current.email?.value || "";
+    const authCode = emailFormRef.current.authenticateCode?.value || "";
+
+    if (
+      emailMessage.email?.error ||
+      emailMessage.authenticateCode?.error !== false
+    ) {
+      alert("이메일 인증을 완료해주세요.");
+      return;
+    }
+
+    const updateResult = await userFetchUpdateMyEmail({
+      usrEmail: nextEmail,
+      authCode,
+    });
+
+    if (updateResult.errors || !updateResult.body) {
+      alert(updateResult.errors || "이메일을 변경하지 못했습니다.");
+      return;
+    }
+
+    sessionStorage.setItem("accessToken", updateResult.body.token);
+    setUsrEmail(updateResult.body.user?.usrEmail || "");
     closeButtonClickHandler();
   };
 
@@ -319,7 +482,12 @@ const UserMyPage = () => {
 
           {/* TODO: [74-2, 75-2]이메일 수정은 이메일 인증(인증번호) 필요{EmailChange.jsx} */}
           {/* TODO: [74-2, 75-1]이메일 수정하면 로그아웃 -> 로그인 때 이메일 인증 완료했는지 확인 */}
-          <button type="button" className="ok-btn">
+          <button
+            type="button"
+            className="ok-btn"
+            onClick={() => {
+              buttonClickHandler("email");
+            }}>
             이메일 변경
           </button>
         </div>
@@ -359,7 +527,7 @@ const UserMyPage = () => {
             <tbody>
               {surveyHistory.length === 0 ? (
                 <tr>
-                  <td colSpan={4}>참여한 설문조사가 없습니다.</td>
+                  <td colSpan={5}>참여한 설문조사가 없습니다.</td>
                 </tr>
               ) : (
                 surveyHistory.map((survey, index) => (
@@ -487,7 +655,7 @@ const UserMyPage = () => {
             <div>
               <h2>비밀번호 변경</h2>
             </div>
-            <div className={styles.searchArea}>
+            <div className={styles.infoChangeField}>
               <MessageInput
                 id="currentPassword"
                 label="현재 비밀번호"
@@ -540,6 +708,26 @@ const UserMyPage = () => {
                 변경
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {showPopup === "email" && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalBox}>
+            <div>
+              <h2>이메일 변경</h2>
+            </div>
+            <EmailChange
+              currentEmail={usrEmail}
+              formRef={emailFormRef}
+              message={emailMessage}
+              value={changeValue}
+              onChangeEmail={onChangeEmailHandler}
+              onClose={closeButtonClickHandler}
+              onChangeButtonClick={emailChangeButtonClickHandler}
+              onClickEmailAuthSend={onClickEmailAuthSendHandler}
+              onClickEmailAuthCheck={onClickEmailAuthCheckHandler}
+            />
           </div>
         </div>
       )}

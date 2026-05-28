@@ -84,6 +84,22 @@ export const userFetchWithdrawMyInfo = async (usrDelReason) => {
   }
 };
 
+export const userFetchUpdateMyEmail = async (emailInfo) => {
+  try {
+    const result = await fetchWrapper.patch(
+      "http://localhost:8080/api/user/my-page/email",
+      emailInfo,
+    );
+
+    return { body: result };
+  } catch (e) {
+    return {
+      errors: "이메일을 변경하지 못했습니다.",
+      body: null,
+    };
+  }
+};
+
 export const userFetchUpdateMyPassword = async (passwordInfo) => {
   try {
     const result = await fetchWrapper.patch(
