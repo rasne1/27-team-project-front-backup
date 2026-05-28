@@ -129,11 +129,12 @@
 }
 
 .survey-table-area th {
-  height: 2.75rem;
-  font-size: 0.8125rem;
+  height: 1.5rem;
+  font-size: 1rem;
   font-weight: 600;
   text-align: center;
   border-bottom: 0.0625rem solid #d7d7d7;
+  padding-bottom: 0.625rem;
 }
 
 .survey-table-area td {
@@ -295,4 +296,13 @@
 
 .search-icon:hover {
   opacity: 0.7;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 1.25rem;
+  width: 100%;
 }

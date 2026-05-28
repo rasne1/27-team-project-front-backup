@@ -4,6 +4,7 @@ import ContentArea from "./ContentArea";
 import "./css/surveyListModule.css";
 import { fetchWrapper } from "../../../login/utils/fetchWrapper";
 import SurveyCancelMain from "../client-response-cancel/SurveyCancelMain.jsx";
+import Pagination from "./Pagination.jsx";
 
 const SurveyListMain = () => {
   const navigate = useNavigate();
@@ -247,42 +248,7 @@ const SurveyListMain = () => {
             onSurveyActionClick={onSurveyActionClick}
           />
 
-          <div className="pagination">
-            {pagination.hasPrevPage && (
-              <button
-                type="button"
-                onClick={() => onPageClick(pagination.currentPage - 1)}
-              >
-                이전
-              </button>
-            )}
-
-            {pagination.startPage > 0 &&
-              Array.from(
-                {
-                  length: pagination.endPage - pagination.startPage + 1,
-                },
-                (_, index) => pagination.startPage + index,
-              ).map((page) => (
-                <button
-                  key={page}
-                  type="button"
-                  className={pagination.currentPage === page ? "active" : ""}
-                  onClick={() => onPageClick(page)}
-                >
-                  {page}
-                </button>
-              ))}
-
-            {pagination.hasNextPage && (
-              <button
-                type="button"
-                onClick={() => onPageClick(pagination.currentPage + 1)}
-              >
-                다음
-              </button>
-            )}
-          </div>
+          <Pagination pagination={pagination} onPageClick={onPageClick} />
         </>
       )}
 
