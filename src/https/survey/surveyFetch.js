@@ -16,7 +16,6 @@ export const surveyFetch = async (searchKeyword) => {
     const surveyList = await fetchWrapper.get(
       `http://localhost:8080/api/surveys?${queryString}`,
     );
-
     return {
       body: {
         surveys: surveyList.result?.result ?? [],
@@ -42,9 +41,9 @@ export const fetchSurveyDetail = async (surveyId) => {
   return response;
 };
 
-export const fetchParticipantList = async () => {
+export const fetchParticipantList = async (svId) => {
   const response = await fetchWrapper.get(
-    "http://localhost:8080/api/participant",
+    `http://localhost:8080/api/surveys/${svId}/participant`,
   );
   return response?.result?.result ?? [];
 };
@@ -109,4 +108,12 @@ export const fetchSurveyPreviewParticipation = async (svId) => {
     console.error(e);
     return { result: {}, error: "Preview 참여율 조회 실패" };
   }
+};
+// status 상태 변경
+export const fetchUpdateSurveyStatus = async (svId, svStatus) => {
+  const response = await fetchWrapper.patch(
+    `http://localhost:8080/api/surveys/${svId}/status`,
+    { svStatus },
+  );
+  return response;
 };

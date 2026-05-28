@@ -13,15 +13,44 @@ import menuImg from "./image/menu.png";
 import cancelImg from "./image/cancle.png";
 import { useDispatch, useSelector } from "react-redux";
 import { uiActions } from "../../toolkit/slices/uiSlice.js";
-import { generatePath, Link } from "react-router-dom";
+import { generatePath, Link, useNavigate } from "react-router-dom";
 import { loginPageActions } from "../../toolkit/slices/loginPageSlice.js";
+import { useEffect } from "react";
+import { loginInfoActions } from "../../toolkit/slices/loginInfoSlice.js";
+import { jwtDecode } from "jwt-decode";
+import { fetchWrapper } from "../login/utils/fetchWrapper.js";
 
 export const Header = () => {
   //   const user = useSelector((state) => state.user.users);
-  const token = useSelector((state) => state.user.token);
+  const token = useSelector((state) => state.loginInfo.token);
+  const user = useSelector((state) => state.loginInfo.user);
   const asideToggle = useSelector((state) => state.ui.asideToggle);
   const menuList = useSelector((state) => state.ui.menu);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const savedToken = sessionStorage.getItem("accessToken");
+    if (savedToken && !token) {
+      dispatch(loginInfoActions.setToken(savedToken));
+    }
+
+    if (token && !user) {
+      const fetchCurrentUserInfo = async () => {
+        try {
+          const userType = jwtDecode(token).userType.toLowerCase();
+          const currentIp = window.location.hostname;
+          const response = await fetchWrapper.get(
+            `http://${currentIp}:8080/api/${userType}/loginInfo`,
+          );
+          dispatch(loginInfoActions.setUserInfo(response));
+        } catch (error) {
+          console.error("정보 로드 실패:", error.message);
+        }
+      };
+      fetchCurrentUserInfo();
+    }
+  }, [token, user, dispatch]);
 
   const onClickMenuHandler = () => {
     dispatch(uiActions.changeAsideToggle());
@@ -49,6 +78,12 @@ export const Header = () => {
   const onClickUserLoginHandler = (e) => {
     e.preventDefault();
     dispatch(loginPageActions.openModal("LOGIN"));
+  };
+
+  const onClickUserLogoutHandler = () => {
+    sessionStorage.removeItem("accessToken");
+    dispatch(loginInfoActions.clearLoginInfo());
+    navigate("/");
   };
 
   const rootItem = menuList.find(
@@ -94,19 +129,25 @@ export const Header = () => {
             </>
           ) : (
             <>
-              <a
-                href="https://www.flaticon.com/kr/free-icons/"
-                title="로그인 아이콘"
-              >
-                <img className="user-img" src={userImg} alt="user 이미지" />
-              </a>
+              <Link to="/my-page">
+                <img
+                  className="user-img"
+                  src={
+                    user && user.filePath
+                      ? `http://${window.location.hostname}:8080/api/file/display?filePath=${encodeURIComponent(user.filePath)}&fileExt=${user.fileExtension}`
+                      : userImg
+                  }
+                  alt="user 이미지"
+                />
+              </Link>
               <div>
-                <div>박재현 님</div>
-                <div>kt ds</div>
+                <div>{user?.name ? `${user.name}` : "로딩 중..."} 님</div>
+                <div>{user?.companyName || ""}</div>
               </div>
-              <a href="#">
+              <a href="">
                 <img
                   className="logout-img"
+                  onClick={onClickUserLogoutHandler}
                   src={logoutImg}
                   alt="logout 이미지"
                 />

@@ -10,6 +10,7 @@ import {
   fetchSurveyPreviewStat,
   fetchSurveyPreviewTextAnswer,
   fetchSurveyPreviewParticipation,
+  fetchUpdateSurveyStatus,
   //   fetchSurveyCompareStat,
   //   fetchSurveyCompareRanking,
 } from "../../https/survey/surveyFetch";
@@ -72,6 +73,17 @@ export const surveySlice = createSlice({
     setSurveyPreviewParticipation: (state, action) => {
       state.surveyPreviewParticipation = action.payload;
     },
+    updateSurveyStatusById: (state, action) => {
+      const { svId, svStatus } = action.payload;
+      state.surveys = state.surveys.map((survey) =>
+        survey.svId === svId ? { ...survey, svStatus } : survey,
+      );
+    },
+    updateSurveyDetailStatus: (state, action) => {
+      if (state.surveyDetail) {
+        state.surveyDetail.svStatus = action.payload;
+      }
+    },
     // setSelectedSurveyId: (state, action) => {
     //   state.selectedSurveyId = action.payload;
     // },
@@ -84,9 +96,9 @@ export const surveySlice = createSlice({
 export const surveyActions = surveySlice.actions;
 
 export const surveyThunks = {
-  getParticipantList() {
+  getParticipantList(svId) {
     return async (dispatcher) => {
-      const participantList = await fetchParticipantList();
+      const participantList = await fetchParticipantList(svId);
       dispatcher(surveyActions.setParticipants(participantList));
 
       if (participantList.errors) {
@@ -171,6 +183,15 @@ export const surveyThunks = {
           response.result ?? response,
         ),
       );
+    };
+  },
+  updateSurveyStatus(svId, svStatus) {
+    return async (dispatcher) => {
+      const result = await fetchUpdateSurveyStatus(svId, svStatus);
+      if (result?.result) {
+        dispatcher(surveyActions.updateSurveyDetailStatus(svStatus));
+        dispatcher(surveyActions.updateSurveyStatusById({ svId, svStatus }));
+      }
     };
   },
 
