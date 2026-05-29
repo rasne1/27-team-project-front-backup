@@ -13,7 +13,7 @@ import menuImg from "./image/menu.png";
 import cancelImg from "./image/cancle.png";
 import { useDispatch, useSelector } from "react-redux";
 import { uiActions } from "../../toolkit/slices/uiSlice.js";
-import { generatePath, Link, useNavigate } from "react-router-dom";
+import { generatePath, Link, useNavigate, useLocation } from "react-router-dom";
 import { loginPageActions } from "../../toolkit/slices/loginPageSlice.js";
 import { useEffect } from "react";
 import { loginInfoActions } from "../../toolkit/slices/loginInfoSlice.js";
@@ -23,6 +23,7 @@ import { menuEnvironmentFetch } from "../../https/environment/environmentFetch.j
 
 export const Header = () => {
   //   const user = useSelector((state) => state.user.users);
+  const location = useLocation();
   const token = useSelector((state) => state.loginInfo.token);
   const user = useSelector((state) => state.loginInfo.user);
   const asideToggle = useSelector((state) => state.ui.asideToggle);
@@ -60,6 +61,24 @@ export const Header = () => {
       fetchCurrentUserInfo();
     }
   }, [token, user, dispatch]);
+
+  useEffect(() => {
+    if (!token) {
+      return;
+    }
+
+    const tokenPayload = jwtDecode(token);
+    const shouldForcePasswordChange =
+      tokenPayload.userType === "USER" && tokenPayload.isPasswordReset === "Y";
+
+    if (
+      shouldForcePasswordChange &&
+      (location.pathname !== "/my-page" ||
+        location.search !== "?forcePassword=Y")
+    ) {
+      navigate("/my-page?forcePassword=Y", { replace: true });
+    }
+  }, [token, location.pathname, location.search, navigate]);
 
   const onClickMenuHandler = () => {
     dispatch(uiActions.changeAsideToggle());
