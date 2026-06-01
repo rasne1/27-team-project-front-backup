@@ -36,7 +36,7 @@ export const fetchFindAllList = async () => {
       `http://${window.location.hostname}:8080/api/faq/user/list`,
     );
   } catch (e) {
-    return { error: "서비스 중지" };
+    return { error: "서비스 중지", list: [], pagination: {} };
   }
 };
 
