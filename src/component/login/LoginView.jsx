@@ -7,9 +7,12 @@ import { AuthActionLink } from "./layout/AuthActionLink";
 import { AuthLayout } from "./layout/AuthLayout";
 import { useRef } from "react";
 import { Input } from "../template/Input.jsx";
+import { loginInfoActions } from "../../toolkit/slices/loginInfoSlice.js";
+import { useNavigate } from "react-router-dom";
 
 export const LoginView = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const handleClose = () => {
     dispatch(loginPageActions.closeModal());
@@ -32,8 +35,17 @@ export const LoginView = () => {
         loginData,
       );
       sessionStorage.setItem("accessToken", data.token);
+      dispatch(loginInfoActions.setToken(data.token));
+      dispatch(loginPageActions.closeModal());
+
+      if (data.isPasswordReset === "Y") {
+        alert("비밀번호 변경이 필요합니다.");
+        navigate("/my-page?forcePassword=Y", { replace: true });
+        return;
+      }
 
       alert("로그인 성공!");
+      dispatch(loginInfoActions.setToken(data.token));
       dispatch(loginPageActions.closeModal());
     } catch (error) {
       console.error("로그인 실패:", error.message);

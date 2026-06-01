@@ -84,6 +84,8 @@ export const FaqWrite = ({
 
     answerRef.current.value = "";
 
+    await dispatcher(faqThunks.faqAdminList(envId));
+
     setEditFaq(null);
 
     setSelectCategory(envId);

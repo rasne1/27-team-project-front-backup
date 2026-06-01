@@ -6,6 +6,7 @@ export const Pagination = ({
   pageSize,
   onPageChange,
   onPageSizeChange,
+  totalCountLabel = "관리자",
 }) => {
   const pageBlockSize = 5;
   const totalPages = Math.ceil(totalCount / pageSize) || 1;
@@ -22,7 +23,7 @@ export const Pagination = ({
   return (
     <div className={style.paginationLayout}>
       <span className={style.totalCount}>
-        총 {totalCount}명의 관리자가 조회되었습니다.
+        총 {totalCount}명의 {totalCountLabel}가 조회되었습니다.
       </span>
 
       <div className={style.paginationBtnArea}>
@@ -32,8 +33,7 @@ export const Pagination = ({
 
         <button
           onClick={() => onPageChange(startPage - 1)}
-          disabled={startPage === 1}
-        >
+          disabled={startPage === 1}>
           &lt;
         </button>
 
@@ -41,23 +41,20 @@ export const Pagination = ({
           <button
             key={page}
             onClick={() => onPageChange(page)}
-            style={{ fontWeight: currentPage === page ? "bold" : "normal" }}
-          >
+            style={{ fontWeight: currentPage === page ? "bold" : "normal" }}>
             {page}
           </button>
         ))}
 
         <button
           onClick={() => onPageChange(endPage + 1)}
-          disabled={endPage === totalPages}
-        >
+          disabled={endPage === totalPages}>
           &gt;
         </button>
 
         <button
           onClick={() => onPageChange(totalPages)}
-          disabled={currentPage === totalPages}
-        >
+          disabled={currentPage === totalPages}>
           &gt;&gt;
         </button>
       </div>
@@ -65,8 +62,7 @@ export const Pagination = ({
       <select
         value={pageSize}
         onChange={(e) => onPageSizeChange(Number(e.target.value))}
-        className={style.pageSizeSelect}
-      >
+        className={style.pageSizeSelect}>
         <option value={10}>10명씩 보기</option>
         <option value={20}>20명씩 보기</option>
         <option value={50}>50명씩 보기</option>

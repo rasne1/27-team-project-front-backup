@@ -1,7 +1,15 @@
 import { Fragment } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { surveyActions } from "../../../../toolkit/slices/surveySlice.js";
+import {
+  surveyActions,
+  surveyThunks,
+} from "../../../../toolkit/slices/surveySlice.js";
+import styles from "./css/superUserSurvey.module.css";
+
+const statusLabelMap = { 1: "작성중", 2: "진행중", 3: "완료" };
+const nextStatusMap = { 1: "2", 2: "3" };
+const nextLabelMap = { 1: "진행중으로 변경", 2: "완료로 변경" };
 
 const TableArea = () => {
   const dispatch = useDispatch();
@@ -9,10 +17,15 @@ const TableArea = () => {
   const surveys = useSelector((store) => store.survey.surveys) ?? [];
   const pagination = useSelector((store) => store.survey.pagination);
 
-  const showStatus = (status) => {
-    if (status === "1") return "작성중";
-    if (status === "2") return "진행중";
-    if (status === "3") return "완료";
+  const showStatus = (status) => statusLabelMap[status] ?? "-";
+
+  const onStatusChangeButtonClickHandler = (svId, currentStatus) => {
+    const nextStatus = nextStatusMap[currentStatus];
+    if (!nextStatus) return;
+    const nextLabel = statusLabelMap[nextStatus];
+    const ok = window.confirm(`"${nextLabel}"으로 변경하시겠습니까?`);
+    if (!ok) return;
+    dispatch(surveyThunks.updateSurveyStatus(svId, nextStatus));
   };
 
   const onSurveyTitleClickHandler = (svId) => {
@@ -80,34 +93,59 @@ const TableArea = () => {
                   <td rowSpan={2}>{pagination.startRow + index + 1}</td>
                   <td
                     rowSpan={2}
-                    className="td-link"
+                    className={styles.tdLink}
                     onClick={() => onSurveyTitleClickHandler(survey.svId)}
                   >
                     {survey.svTitle}
                   </td>
-                  <td rowSpan={2}>-</td>
+                  <td rowSpan={2}>{survey.cntQstId ?? 0}</td>
                   <td rowSpan={2}>{survey.svExpectedCompletionTime ?? "-"}</td>
                   <td rowSpan={2}>{showStatus(survey.svStatus)}</td>
                   <td colSpan={2}>{survey.svTrgtCount}</td>
                   <td colSpan={2}>
                     {survey.svStartDate} ~ {survey.svEndDate}
                   </td>
-                  <td rowSpan={2}>-</td>
+                  <td rowSpan={2}>
+                    {nextStatusMap[survey.svStatus] ? (
+                      <button
+                        className={styles.btnStatus}
+                        onClick={() =>
+                          onStatusChangeButtonClickHandler(
+                            survey.svId,
+                            survey.svStatus,
+                          )
+                        }
+                      >
+                        {nextLabelMap[survey.svStatus]}
+                      </button>
+                    ) : (
+                      "-"
+                    )}
+                  </td>
                   <td rowSpan={2}>-</td>
                   <td
                     rowSpan={2}
-                    className="td-link"
-                    onClick={() => onPreviewClickHandler(survey.svId)}
+                    className={survey.svStatus === "3" ? styles.tdLink : ""}
+                    onClick={
+                      survey.svStatus === "3"
+                        ? () => onPreviewClickHandler(survey.svId)
+                        : undefined
+                    }
                   >
-                    미리보기
+                    {survey.svStatus === "3" ? "미리보기" : "-"}
                   </td>
                   <td
                     rowSpan={2}
-                    className="td-link"
-                    onClick={() => onAnswerClickHandler(survey.svId)}
+                    className={survey.svStatus === "3" ? styles.tdLink : ""}
+                    onClick={
+                      survey.svStatus === "3"
+                        ? () => onAnswerClickHandler(survey.svId)
+                        : undefined
+                    }
                   >
-                    답변보기
+                    {survey.svStatus === "3" ? "답변보기" : "-"}
                   </td>
+
                   <td rowSpan={2}>{survey.svCrdtDate ?? "-"}</td>
                   <td rowSpan={2}>{survey.svCreatorId ?? "-"}</td>
                   <td rowSpan={2}>{survey.svMdfyDate ?? "-"}</td>
@@ -116,10 +154,10 @@ const TableArea = () => {
                 <tr>
                   <td>{survey.svTrgtCount}</td>
                   <td
-                    className="td-link"
+                    className={styles.tdLink}
                     onClick={() => onParticipantClickHandler(survey.svId)}
                   >
-                    -
+                    {survey.cntSbmtId ?? 0}
                   </td>
                   <td>{survey.svStartDate}</td>
                   <td>{survey.svEndDate}</td>

@@ -7,13 +7,16 @@ export const fetchAddAnswer = async (qnaId, content, ansFiles) => {
   }
 
   try {
-    const fetchResult = await fetch("http://localhost:8080/api/answer/write", {
-      method: "POST",
-      headers: {
-        Authorization: sessionStorage.getItem("accessToken") || "",
+    const fetchResult = await fetch(
+      `http://${window.location.hostname}:8080/api/answer/write`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: sessionStorage.getItem("accessToken") || "",
+        },
+        body: formData,
       },
-      body: formData,
-    });
+    );
 
     const answerAddResult = await fetchResult.json();
     return answerAddResult;

@@ -28,26 +28,27 @@ export const Aside = () => {
 
   const asideMenuAdder = () => {
     const rootEnvId = menuEnv.find(
-      (item) => item.parentId === "" || item.parentId === null,
+      (item) => item.envParentId === "" || item.envParentId === null,
     );
     if (!rootEnvId) {
       return null;
     }
 
-    const mainMenus = menuEnv.filter((item) => item.parentId === rootEnvId.id);
+    const mainMenus = menuEnv.filter(
+      (item) => item.envParentId === rootEnvId.envId,
+    );
 
     return mainMenus.map((main) => {
-      const subMenus = menuEnv.filter((sub) => sub.parentId === main.id);
+      const subMenus = menuEnv.filter((sub) => sub.envParentId === main.envId);
       const hasSub = subMenus.length > 0;
-      const isOpen = openMenus[main.id];
+      const isOpen = openMenus[main.envId];
 
-      const mainPath = `/${generatePath(main.name)}`;
       return (
-        <div key={main.id} className="menu-group">
+        <div key={main.envId} className="menu-group">
           <Link
-            to={hasSub ? "#" : mainPath}
+            to={hasSub ? "#" : ""}
             onClick={(e) =>
-              hasSub ? toggleSubMenu(e, main.id) : onCloseHandler()
+              hasSub ? toggleSubMenu(e, main.envId) : onCloseHandler()
             }
             className={hasSub ? "has-sub" : "no-sub"}
           >
@@ -60,19 +61,19 @@ export const Aside = () => {
             ) : (
               <div className="arrow-spacer" />
             )}{" "}
-            <span>{main.name}</span>
+            <span>{main.envName}</span>
           </Link>
 
           {hasSub && isOpen && (
             <div className="sub-menu-list">
               {subMenus.map((sub) => (
                 <Link
-                  key={sub.id}
-                  to={`${mainPath}/${generatePath(sub.name)}`}
+                  key={sub.envId}
+                  to={`/${generatePath(sub.envLogicName)}`}
                   className="sub-item"
                   onClick={onCloseHandler}
                 >
-                  {sub.name}
+                  {sub.envName}
                 </Link>
               ))}
             </div>

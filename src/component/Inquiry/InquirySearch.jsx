@@ -26,7 +26,13 @@ export const InquirySearch = ({
   };
 
   return (
-    <div className={styles.inquirySearchBox}>
+    <form
+      className={styles.inquirySearchBox}
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSearchClickHandler();
+      }}
+    >
       <select
         value={searchOption.envId}
         onChange={(e) =>
@@ -69,9 +75,9 @@ export const InquirySearch = ({
         placeholder="문의 등록자 입력"
       />
 
-      <button className="ok-btn" onClick={onSearchClickHandler}>
+      <button className="ok-btn" type="submit">
         검색
       </button>
-    </div>
+    </form>
   );
 };

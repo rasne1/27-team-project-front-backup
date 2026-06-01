@@ -1,10 +1,12 @@
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import styles from "../Inquiry/css/inquiry.module.css";
-import { faqThunks } from "../../toolkit/slices/faqSlice";
+import { faqActions, faqThunks } from "../../toolkit/slices/faqSlice";
+import { maskName } from "../../utils/maskUtils";
+import { FaqConfirmModal } from "../faq/FaqConfirmModal";
 
 export const InquiryTable = ({ currentPage, setCurrentPage, searchOption }) => {
-  const { qnaList, pagination } = useSelector((store) => store.faq);
+  const { qnaList, pagination, error } = useSelector((store) => store.faq);
 
   const dispatcher = useDispatch();
 
@@ -20,6 +22,15 @@ export const InquiryTable = ({ currentPage, setCurrentPage, searchOption }) => {
 
   return (
     <>
+      {error && (
+        <FaqConfirmModal
+          title="오류"
+          content={error}
+          type="error"
+          onOkHandler={() => dispatcher(faqActions.error(null))}
+          onCancelHandler={() => dispatcher(faqActions.error(null))}
+        />
+      )}
       <table className={styles.inquiryTable}>
         <thead>
           <tr>
@@ -35,43 +46,57 @@ export const InquiryTable = ({ currentPage, setCurrentPage, searchOption }) => {
             <th>문의 제목</th>
           </tr>
         </thead>
-
-        <tbody>
-          {qnaList.map((inquiry, number) => (
-            <tr
-              key={inquiry.qnaId}
-              className={
-                inquiry.qnaState === "N" && inquiry.calculatedDate > 3
-                  ? styles.waitRow
-                  : ""
-              }
-            >
-              <td>{number + 1}</td>
-
-              <td>{inquiry.qnaEnvName}</td>
-
-              <td>{inquiry.qnaState === "N" ? "답변 대기" : "답변 완료"}</td>
-
-              <td>{inquiry.qnaUpdateDate}</td>
-
-              <td>{inquiry.calculatedDate}일</td>
-
-              <td>{inquiry.qnaCompany}</td>
-
-              <td>{inquiry.qnaName}</td>
-
-              <td>{inquiry.qnaCreateDate}</td>
-
-              <td>{inquiry.qnaManagerName}</td>
-
-              <td>
-                <Link to={`/answer/api/question/${inquiry.qnaId}`}>
-                  {inquiry.qnaTitle}
-                </Link>
-              </td>
+        {qnaList.length === 0 ? (
+          <tbody>
+            <tr>
+              <td colSpan={10}>검색 결과가 없습니다.</td>
             </tr>
-          ))}
-        </tbody>
+          </tbody>
+        ) : (
+          <tbody>
+            {qnaList.map((inquiry, number) => (
+              <tr
+                key={inquiry.qnaId}
+                className={
+                  inquiry.qnaState === "N" && inquiry.calculatedDate > 3
+                    ? styles.waitRow
+                    : ""
+                }
+              >
+                <td>{number + 1}</td>
+
+                <td>{inquiry.qnaEnvName}</td>
+
+                <td>{inquiry.qnaState === "N" ? "답변 대기" : "답변 완료"}</td>
+
+                <td>{inquiry.qnaUpdateDateStr}</td>
+
+                <td>{inquiry.calculatedDate}일</td>
+
+                <td>{inquiry.qnaCompany}</td>
+
+                <td>{maskName(inquiry.qnaName)}</td>
+
+                <td>{inquiry.qnaCreateDateStr}</td>
+
+                <td>{inquiry.qnaManagerName}</td>
+
+                <td className={styles.inquiryTitle}>
+                  <Link
+                    to={`/answer/api/question/${inquiry.qnaId}`}
+                    className={
+                      inquiry.qnaState === "N" && inquiry.calculatedDate > 3
+                        ? styles.waitRow
+                        : ""
+                    }
+                  >
+                    {inquiry.qnaTitle}
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        )}
       </table>
       <div className="pagination">
         {pages.map((page) => (

@@ -4,7 +4,7 @@ export const userFetch = async (searchKeyword) => {
   try {
     const queryString = new URLSearchParams(searchKeyword).toString();
     const userList = await fetchWrapper.get(
-      `http://localhost:8080/api/user/list?${queryString}`,
+      `http://${window.location.hostname}:8080/api/user/list?${queryString}`,
     );
 
     return { body: userList };
@@ -23,8 +23,8 @@ export const userFetchInfo = async (usrPkId, accountType = "USER") => {
   try {
     const url =
       accountType === "ADMIN"
-        ? `http://localhost:8080/api/admin/${usrPkId}`
-        : `http://localhost:8080/api/user/${usrPkId}`;
+        ? `http://${window.location.hostname}:8080/api/admin/${usrPkId}`
+        : `http://${window.location.hostname}:8080/api/user/${usrPkId}`;
 
     const userList = await fetchWrapper.get(url);
 
@@ -40,7 +40,7 @@ export const userFetchInfo = async (usrPkId, accountType = "USER") => {
 export const userFetchMyInfo = async () => {
   try {
     const userInfo = await fetchWrapper.get(
-      "http://localhost:8080/api/user/my-page",
+      `http://${window.location.hostname}:8080/api/user/my-page`,
     );
 
     return { body: userInfo };
@@ -55,7 +55,7 @@ export const userFetchMyInfo = async () => {
 export const userFetchUpdateMyInfo = async (myInfo) => {
   try {
     const userInfo = await fetchWrapper.patch(
-      "http://localhost:8080/api/user/my-page",
+      `http://${window.location.hostname}:8080/api/user/my-page`,
       myInfo,
     );
 
@@ -71,7 +71,7 @@ export const userFetchUpdateMyInfo = async (myInfo) => {
 export const userFetchWithdrawMyInfo = async (usrDelReason) => {
   try {
     const result = await fetchWrapper.patch(
-      "http://localhost:8080/api/user/my-page/delete",
+      `http://${window.location.hostname}:8080/api/user/my-page/delete`,
       { usrDelReason },
     );
 
@@ -84,10 +84,26 @@ export const userFetchWithdrawMyInfo = async (usrDelReason) => {
   }
 };
 
+export const userFetchUpdateMyEmail = async (emailInfo) => {
+  try {
+    const result = await fetchWrapper.patch(
+      "http://localhost:8080/api/user/my-page/email",
+      emailInfo,
+    );
+
+    return { body: result };
+  } catch (e) {
+    return {
+      errors: "이메일을 변경하지 못했습니다.",
+      body: null,
+    };
+  }
+};
+
 export const userFetchUpdateMyPassword = async (passwordInfo) => {
   try {
     const result = await fetchWrapper.patch(
-      "http://localhost:8080/api/user/my-page/password",
+      `http://${window.location.hostname}:8080/api/user/my-page/password`,
       passwordInfo,
     );
 
@@ -109,10 +125,10 @@ export const userFetchDelete = async (
     const result =
       accountType === "ADMIN"
         ? await fetchWrapper.delete(
-            `http://localhost:8080/api/admin/${usrPkId}`,
+            `http://${window.location.hostname}:8080/api/admin/${usrPkId}`,
           )
         : await fetchWrapper.patch(
-            `http://localhost:8080/api/user/${usrPkId}/delete`,
+            `http://${window.location.hostname}:8080/api/user/${usrPkId}/delete`,
             { usrDelReason },
           );
 
@@ -134,10 +150,10 @@ export const userFetchChangePassword = async (
     const result =
       accountType === "ADMIN"
         ? await fetchWrapper.patch(
-            `http://localhost:8080/api/admin/${usrPkId}/password`,
+            `http://${window.location.hostname}:8080/api/admin/${usrPkId}/password`,
           )
         : await fetchWrapper.patch(
-            `http://localhost:8080/api/user/${usrPkId}/password`,
+            `http://${window.location.hostname}:8080/api/user/${usrPkId}/password`,
             { pchReason },
           );
 
@@ -154,7 +170,7 @@ export const userFetchExcelDownload = async (searchKeyword) => {
   try {
     const queryString = new URLSearchParams(searchKeyword).toString();
     await fetchWrapper.get(
-      `http://localhost:8080/api/user/excel/download?${queryString}`,
+      `http://${window.location.hostname}:8080/api/user/excel/download?${queryString}`,
     );
 
     return { body: true };

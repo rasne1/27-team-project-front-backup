@@ -19,11 +19,9 @@ const PreviewSection = ({
 
   return (
     <section className={styles.previewSectionArea}>
-      <div className={styles.previewSectionTitle}>
-        {`수요 설문 분야 ${sectionIndex + 1} 조사 결과`}
-      </div>
-
-      <div className={styles.previewSectionSubTitle}>{section.title}</div>
+      <div
+        className={styles.previewSectionTitle}
+      >{`${section.title} 조사 결과`}</div>
 
       <SurveyPreviewFieldAndResult1
         sectionStat={sectionStat}

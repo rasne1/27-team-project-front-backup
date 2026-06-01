@@ -1,14 +1,24 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Input } from "../../template/Input.jsx";
-import style from "./css/adminViewMain.module.css";
+import style from "./css/AdminList.module.css";
 import { GridTable } from "../../template/GridTable.jsx";
 import { adminSearchFetch } from "../../../https/user/adminFetch.js";
+import { useNavigate } from "react-router-dom";
+import { usePaginationSearchParams } from "../hook/usePaginationSearchParams.js";
 
-export const AdminViewMain = () => {
+export const AdminList = () => {
+  const navigate = useNavigate();
+  const {
+    currentPage,
+    pageSize,
+    resetPage,
+    handlePageChange,
+    handlePageSizeChange,
+  } = usePaginationSearchParams();
+
   const [adminList, setAdminList] = useState([]);
   const [paginationInfo, setPaginationInfo] = useState();
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [isLoading, setIsLoading] = useState(false);
 
   const usrIdRef = useRef();
   const usrNameRef = useRef();
@@ -17,19 +27,21 @@ export const AdminViewMain = () => {
   const startDateRef = useRef();
   const endDateRef = useRef();
 
-  const fetchAdminData = useCallback(
-    async (page = currentPage, size = pageSize) => {
-      const searchRequestBody = {
-        currentPage: page,
-        pageSize: size,
-        usrId: usrIdRef.current?.value || "",
-        usrName: usrNameRef.current?.value || "",
-        usrEmail: usrEmailRef.current?.value || "",
-        usrCompanyName: usrCompanyNameRef.current?.value || "",
-        startDate: startDateRef.current?.value || "",
-        endDate: endDateRef.current?.value || "",
-      };
+  const fetchAdminData = useCallback(async (page, size) => {
+    const searchRequestBody = {
+      currentPage: page,
+      pageSize: size,
+      usrId: usrIdRef.current?.value || "",
+      usrName: usrNameRef.current?.value || "",
+      usrEmail: usrEmailRef.current?.value || "",
+      usrCompanyName: usrCompanyNameRef.current?.value || "",
+      startDate: startDateRef.current?.value || "",
+      endDate: endDateRef.current?.value || "",
+    };
 
+    setIsLoading(true);
+
+    try {
       const fetchResult = await adminSearchFetch(searchRequestBody);
       if (fetchResult.message) {
         alert(fetchResult.message);
@@ -37,26 +49,32 @@ export const AdminViewMain = () => {
       }
       setAdminList(fetchResult.result || []);
       setPaginationInfo(fetchResult.pagination || null);
-    },
-    [],
-  );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     fetchAdminData(currentPage, pageSize);
   }, [currentPage, pageSize, fetchAdminData]);
 
   const handleSearch = () => {
-    setCurrentPage(1);
+    if (isLoading) {
+      return;
+    }
+
+    resetPage();
     fetchAdminData(1, pageSize);
   };
 
-  const handlePageChange = (page) => {
-    setCurrentPage(page);
-  };
+  const moveToAdminDetail = (admPkId) => {
+    const targetAdmPkId = admPkId?.trim();
 
-  const handlePageSizeChange = (size) => {
-    setPageSize(size);
-    setCurrentPage(1);
+    if (!targetAdmPkId) {
+      return;
+    }
+
+    navigate(`/admin/${targetAdmPkId}`);
   };
 
   const mappedAdminList = adminList.map((admin) => ({
@@ -80,12 +98,14 @@ export const AdminViewMain = () => {
             id="adminId"
             placeholder="관리자 아이디를 입력하세요."
             ref={usrIdRef}
+            onEnter={handleSearch}
           />
           <Input
             label="이름"
             id="adminName"
             placeholder="관리자 이름을 입력하세요."
             ref={usrNameRef}
+            onEnter={handleSearch}
           />
         </div>
         <div>
@@ -94,6 +114,7 @@ export const AdminViewMain = () => {
             id="adminEmail"
             placeholder="관리자 이메일을 입력하세요."
             ref={usrEmailRef}
+            onEnter={handleSearch}
           />
           <Input
             label="등록일 (시작)"
@@ -108,6 +129,7 @@ export const AdminViewMain = () => {
             id="companyName"
             placeholder="회사명을 입력하세요."
             ref={usrCompanyNameRef}
+            onEnter={handleSearch}
           />
           <Input
             label="등록일 (종료)"
@@ -116,27 +138,37 @@ export const AdminViewMain = () => {
             ref={endDateRef}
           />
         </div>
-        <button className={`ok-btn ${style.okBtn}`} onClick={handleSearch}>
+        <button
+          type="button"
+          className={`ok-btn ${style.okBtn}`}
+          onClick={handleSearch}
+          disabled={isLoading}>
           검색
         </button>
       </div>
 
-      <GridTable
-        columns={[
-          "순번",
-          "회원 아이디",
-          "회원 명",
-          "회원 이메일",
-          "등록자",
-          "마지막 수정자",
-          "등록일",
-          "마지막 수정일",
-        ]}
-        data={mappedAdminList}
-        paginationInfo={paginationInfo}
-        onPageChange={handlePageChange}
-        onPageSizeChange={handlePageSizeChange}
-      />
+      <div className={style.tableScrollArea}>
+        <GridTable
+          columns={[
+            "순번",
+            "회원 아이디",
+            "회원 명",
+            "회원 이메일",
+            "등록자",
+            "마지막 수정자",
+            "등록일",
+            "마지막 수정일",
+          ]}
+          data={mappedAdminList}
+          paginationInfo={paginationInfo}
+          totalCountLabel="관리자"
+          onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
+          onRowClick={(_, rowIndex) =>
+            moveToAdminDetail(adminList[rowIndex]?.admPkId)
+          }
+        />
+      </div>
       <div className={style.footer}>
         <div>
           <button className={`submit-btn ${style.footerBtn}`}>

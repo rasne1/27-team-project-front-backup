@@ -18,7 +18,8 @@ const SurveySection = ({ surveyDetail, currentStatus }) => {
 
   const onEditButtonClickHandler = () => {
     dispatch(surveyActions.selectSurvey(surveyDetail?.svId));
-    navigate("/create");
+    // todo: 관련 설문 분야에 따른 페이지로 이동해야함 + 작성 내용 그대로 남아있어야함
+    navigate("/create/satisfaction");
   };
 
   const groupedByPart = (surveyQuestions ?? []).reduce((acc, row) => {

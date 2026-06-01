@@ -4,7 +4,7 @@ import { fetchWrapper } from "../../component/login/utils/fetchWrapper";
 export const fetchParentList = async () => {
   try {
     return await fetchWrapper.get(
-      "http://localhost:8080/api/environment/parent",
+      `http://${window.location.hostname}:8080/api/environment/parent`,
     );
   } catch (e) {
     console.error(e);
@@ -16,7 +16,7 @@ export const fetchParentList = async () => {
 export const fetchChildList = async (envParentId) => {
   try {
     return await fetchWrapper.get(
-      `http://localhost:8080/api/environment/list/${envParentId}`,
+      `http://${window.location.hostname}:8080/api/environment/list/${envParentId}`,
     );
   } catch (e) {
     console.error(e);
@@ -28,7 +28,7 @@ export const fetchChildList = async (envParentId) => {
 export const createEnvironment = async (environmentData) => {
   try {
     return await fetchWrapper.post(
-      "http://localhost:8080/api/environment",
+      `http://${window.location.hostname}:8080/api/environment`,
       environmentData,
     );
   } catch (e) {
@@ -41,11 +41,25 @@ export const createEnvironment = async (environmentData) => {
 export const updateEnvironment = async (envId, environmentData) => {
   try {
     return await fetchWrapper.patch(
-      `http://localhost:8080/api/environment/${envId}`,
+      `http://${window.location.hostname}:8080/api/environment/${envId}`,
       environmentData,
     );
   } catch (e) {
     console.error(e);
     return { result: false, error: "환경 변수 수정 실패" };
+  }
+};
+
+// 재현
+export const menuEnvironmentFetch = async (rootEnvId) => {
+  try {
+    const fetchResult = await fetch(
+      `http://${window.location.hostname}:8080/api/environment/tree/${rootEnvId}`,
+    );
+    return await fetchResult.json();
+  } catch {
+    return {
+      message: "환경 변수 목록을 불러오지 못했습니다.",
+    };
   }
 };
