@@ -93,7 +93,7 @@ export const SignUpForm = ({ formProps }) => {
       <div className={sign.buttonRow}>
         <button onClick={onClickMainHandler}>메인으로</button>
         <button
-          className="ok-btn"
+          className={`ok-btn ${sign.okBtn}`}
           onClick={onClickRegistHandler}
           ref={(el) => (formRef.current.registButton = el)}
         >

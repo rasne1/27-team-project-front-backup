@@ -24,7 +24,7 @@ export const fetchAddQuestion = async (
     }
 
     const fetchResult = await fetch(
-      "http://localhost:8080/api/question/write",
+      `http://${window.location.hostname}:8080/api/question/write`,
       {
         method: "POST",
         headers: {
@@ -49,7 +49,7 @@ export const fetchAddQuestion = async (
 export const fetchUserInfo = async () => {
   try {
     const fetchResult = await fetchWrapper.get(
-      `http://localhost:8080/api/user/userInfo`,
+      `http://${window.location.hostname}:8080/api/user/userInfo`,
     );
 
     return fetchResult;
@@ -64,7 +64,7 @@ export const fetchUserInfo = async () => {
 export const fetchEnvList = async () => {
   try {
     const fetchResult = await fetchWrapper.get(
-      `http://localhost:8080/api/enviroment/envList`,
+      `http://${window.location.hostname}:8080/api/environment/envList`,
     );
 
     return fetchResult;
@@ -80,7 +80,7 @@ export const fetchEnvList = async () => {
 export const fetchOneQuestion = async (qnaId) => {
   try {
     const fetchResult = await fetchWrapper.get(
-      "http://localhost:8080/api/question/questionDetail?qnaId=" + qnaId,
+      `http://${window.location.hostname}:8080/api/question/questionDetail?qnaId=${qnaId}`,
     );
 
     return fetchResult;

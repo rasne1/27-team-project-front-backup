@@ -165,6 +165,10 @@ export const useSignUpForm = (role) => {
       email: { error: fetchResult.error, content: fetchResult.message },
     }));
 
+    formRef.current.email?.nextElementSibling?.setAttribute(
+      "disabled",
+      "disabled",
+    );
     formRef.current.authenticateCode?.removeAttribute("disabled");
     formRef.current.authenticateCode?.nextElementSibling?.removeAttribute(
       "disabled",
@@ -182,7 +186,7 @@ export const useSignUpForm = (role) => {
 
     if (fetchResult?.error === true && fetchResult?.content) {
       alert(fetchResult?.content);
-      // return;
+      return;
     }
 
     setMessage((prev) => ({
@@ -192,15 +196,20 @@ export const useSignUpForm = (role) => {
         content: fetchResult.message,
       },
     }));
-    formRef.current.authenticateCode?.setAttribute("disabled", "disabled");
-    formRef.current.authenticateCode?.nextElementSibling?.setAttribute(
-      "disabled",
-      "disabled",
-    );
+
     formRef.current.email?.nextElementSibling?.setAttribute(
       "disabled",
       "disabled",
     );
+
+    if (fetchResult?.error === false) {
+      alert("이메일 인증이 완료되었습니다.");
+      formRef.current.authenticateCode?.setAttribute("disabled", "disabled");
+      formRef.current.authenticateCode?.nextElementSibling?.setAttribute(
+        "disabled",
+        "disabled",
+      );
+    }
   };
 
   const confirmPasswordCheck = (password, confirmPassword) => {
