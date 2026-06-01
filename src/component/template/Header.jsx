@@ -71,7 +71,7 @@ export const Header = () => {
       }
     } catch (error) {
       alert("IP 검증을 할 수 없습니다.", error.message);
-      dispatch(loginPageActions.openModal("NOT_FOUND_USER"));
+      dispatch(loginPageActions.closeModal());
     }
   };
 
