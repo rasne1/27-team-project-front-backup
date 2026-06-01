@@ -3,7 +3,7 @@ import { fetchWrapper } from "../../component/login/utils/fetchWrapper";
 export const fetchFaqByCategoryId = async (envId, currentPage, pageSize) => {
   try {
     return await fetchWrapper.get(
-      `http://localhost:8080/api/faq/${envId}?currentPage=${currentPage}&pageSize=${pageSize}`,
+      `http://${window.location.hostname}:8080/api/faq/${envId}?currentPage=${currentPage}&pageSize=${pageSize}`,
     );
   } catch (e) {
     return { error: "서비스 중지", list: [], pagination: {} };
@@ -13,7 +13,7 @@ export const fetchFaqByCategoryId = async (envId, currentPage, pageSize) => {
 export const fetchFaqAdminList = async (envId, currentPage, pageSize) => {
   try {
     return await fetchWrapper.get(
-      `http://localhost:8080/api/admin/faq/${envId}?currentPage=${currentPage}&pageSize=${pageSize}`,
+      `http://${window.location.hostname}:8080/api/admin/faq/${envId}?currentPage=${currentPage}&pageSize=${pageSize}`,
     );
   } catch (e) {
     return { error: "서비스 중지", list: [], pagination: {} };
@@ -23,7 +23,7 @@ export const fetchFaqAdminList = async (envId, currentPage, pageSize) => {
 export const fetchFaqAdminAllList = async (envId) => {
   try {
     return await fetchWrapper.get(
-      `http://localhost:8080/api/admin/faq/all/${envId}`,
+      `http://${window.location.hostname}:8080/api/admin/faq/all/${envId}`,
     );
   } catch (e) {
     return { error: "서비스 중지", list: [], pagination: {} };
@@ -32,7 +32,9 @@ export const fetchFaqAdminAllList = async (envId) => {
 
 export const fetchFindAllList = async () => {
   try {
-    return await fetchWrapper.get(`http://localhost:8080/api/faq/user/list`);
+    return await fetchWrapper.get(
+      `http://${window.location.hostname}:8080/api/faq/user/list`,
+    );
   } catch (e) {
     return { error: "서비스 중지" };
   }
@@ -41,7 +43,7 @@ export const fetchFindAllList = async () => {
 export const fetchRegisterFaq = async (faqId) => {
   try {
     const response = await fetchWrapper.post(
-      `http://localhost:8080/api/admin/faq/display/${faqId}`,
+      `http://${window.location.hostname}:8080/api/admin/faq/display/${faqId}`,
     );
     if (!response.result) {
       return { error: response.message || "삭제 실패" };
@@ -62,7 +64,7 @@ export const fetchUpdateFaq = async (fqId, envId, fqQuestion, fqAnswer) => {
   formData.append("envId", envId);
   try {
     const faqResponse = await fetch(
-      `http://localhost:8080/api/admin/faq/update/${fqId}`,
+      `http://${window.location.hostname}:8080/api/admin/faq/update/${fqId}`,
       {
         method: "POST",
         headers: {
@@ -89,7 +91,7 @@ export const fetchAddFaq = async (envId, fqQuestion, fqAnswer) => {
   formData.append("envId", envId);
   try {
     const faqResponse = await fetch(
-      `http://localhost:8080/api/admin/faq/write`,
+      `http://${window.location.hostname}:8080/api/admin/faq/write`,
       {
         method: "POST",
         headers: {
@@ -111,7 +113,7 @@ export const fetchAddFaq = async (envId, fqQuestion, fqAnswer) => {
 export const fetchDeleteFaq = async (fqId, envId) => {
   try {
     const response = await fetchWrapper.post(
-      `http://localhost:8080/api/admin/faq/delete/${fqId}?envId=${envId}`,
+      `http://${window.location.hostname}:8080/api/admin/faq/delete/${fqId}?envId=${envId}`,
     );
     if (!response.result) {
       return { error: response.message || "삭제 실패" };
@@ -146,7 +148,7 @@ export const fetchQuestionsList = async (searchOption = {}) => {
   }
   try {
     return await fetchWrapper.get(
-      `http://localhost:8080/api/question/admin/questions?${search.toString()}`,
+      `http://${window.location.hostname}:8080/api/question/admin/questions?${search.toString()}`,
     );
   } catch (e) {
     return { error: "서비스 중지" };
@@ -156,7 +158,7 @@ export const fetchQuestionsList = async (searchOption = {}) => {
 export const fetchCategoryList = async (envParentId) => {
   try {
     return await fetchWrapper.get(
-      `http://localhost:8080/api/faq/categoryList?envParentId=${envParentId}`,
+      `http://${window.location.hostname}:8080/api/faq/categoryList?envParentId=${envParentId}`,
     );
   } catch (e) {
     return { error: "서비스 중지", list: [] };
@@ -166,7 +168,7 @@ export const fetchCategoryList = async (envParentId) => {
 export const fetchAddCategory = async (category) => {
   try {
     const response = await fetchWrapper.post(
-      `http://localhost:8080/api/admin/faq/write/category`,
+      `http://${window.location.hostname}:8080/api/admin/faq/write/category`,
       category,
     );
     if (!response.result) {
@@ -181,7 +183,7 @@ export const fetchAddCategory = async (category) => {
 export const fetchDeleteCategory = async (envId, envParentId) => {
   try {
     const response = await fetchWrapper.post(
-      `http://localhost:8080/api/admin/faq/delete/category/${envId}?envParentId=${envParentId}`,
+      `http://${window.location.hostname}:8080/api/admin/faq/delete/category/${envId}?envParentId=${envParentId}`,
     );
     if (!response.success) {
       return { error: response.message || "삭제 실패" };

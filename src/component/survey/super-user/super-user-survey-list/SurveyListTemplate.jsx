@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { surveyThunks } from "../../../../toolkit/slices/surveySlice";
 import { useDispatch, useSelector } from "react-redux";
-import { NavLink } from "react-router-dom";
+import { NavLink, Navigate } from "react-router-dom";
 
 import TopArea from "./TopArea";
 import TableArea from "./TableArea";
 import Pagination from "./SurveyPagination";
+import { jwtDecode } from "jwt-decode";
 
 const defaultSearchKeyword = {
   searchKeyword: "",
@@ -16,12 +17,29 @@ const defaultSearchKeyword = {
 
 const SurveyListTemplate = ({ envId, envIds }) => {
   const dispatch = useDispatch();
+  const token =
+    useSelector((store) => store.loginInfo.token) ||
+    sessionStorage.getItem("accessToken");
   const pagination = useSelector((store) => store.survey.pagination);
   const [searchKeyword, setSearchKeyword] = useState(defaultSearchKeyword);
+
+  const allowedRoles = ["020100", "020200"];
+  let canAccess = false;
+
+  try {
+    const payload = token ? jwtDecode(token) : null;
+    canAccess = payload?.roles?.some((role) => allowedRoles.includes(role));
+  } catch {
+    canAccess = false;
+  }
 
   const envCondition = envIds ? { envIds } : { envId };
 
   useEffect(() => {
+    if (!canAccess) {
+      return;
+    }
+
     dispatch(
       surveyThunks.refresh({
         ...envCondition,
@@ -29,7 +47,11 @@ const SurveyListTemplate = ({ envId, envIds }) => {
         pageSize: 10,
       }),
     );
-  }, [dispatch, envId, envIds]);
+  }, [dispatch, envId, envIds, canAccess]);
+
+  if (!canAccess) {
+    return <Navigate to="/" replace />;
+  }
 
   const onSearchHandler = (searchKeyword) => {
     setSearchKeyword(searchKeyword);

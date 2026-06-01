@@ -179,12 +179,24 @@
   font-size: 0.8125rem;
   color: #222;
 }
-.td-link {
+.tdLink {
   cursor: pointer;
-  color: #4a6cf7;
-  text-decoration: underline;
+  text-decoration: none;
 }
 
-.td-link:hover {
-  color: #2a4cc7;
+.tdLink:hover {
+  color: #f00;
+  text-decoration: underline;
+}
+.btnStatus {
+  border: 1px solid #4a6cf7;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btnStatus:hover {
+  opacity: 0.85;
 }

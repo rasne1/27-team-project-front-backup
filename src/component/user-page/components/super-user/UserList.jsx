@@ -10,7 +10,6 @@ import {
 } from "../../../../https/user/userFetch";
 import { Input } from "../../../template/Input.jsx";
 import { GridTable } from "../../../template/GridTable.jsx";
-import gridTableStyle from "../../../template/css/gridTable.module.css";
 import style from "../../admin/css/AdminList.module.css";
 import modalStyle from "../../css/userPage.module.css";
 import { maskName, maskEmail } from "../../../../utils/maskUtils";
@@ -87,7 +86,6 @@ const UserList = () => {
 
   const fetchUserData = useCallback(
     async (searchKeyword, page, size) => {
-      setSelectedUserPkIds([]);
       await storeDispatcher(
         userThunks.refresh({
           ...searchKeyword,
@@ -108,8 +106,19 @@ const UserList = () => {
       return;
     }
 
+    setSelectedUserPkIds([]);
     setAppliedSearchKeyword(createSearchKeyword());
     resetPage();
+  };
+
+  const handleUserPageChange = (page) => {
+    setSelectedUserPkIds([]);
+    handlePageChange(page);
+  };
+
+  const handleUserPageSizeChange = (size) => {
+    setSelectedUserPkIds([]);
+    handlePageSizeChange(size);
   };
 
   const onChangeAllCheckedHandler = (checked) => {
@@ -286,7 +295,6 @@ const UserList = () => {
     "마지막 수정자",
   ];
 
-  const gridTableWrapperRef = useRef();
   const moveToUserDetail = (usrPkId) => {
     const targetUsrPkId = usrPkId?.trim();
 
@@ -296,46 +304,16 @@ const UserList = () => {
     navigate(`/user/${targetUsrPkId}`);
   };
 
-  const gridTableClickHandler = (event) => {
-    const rowElement = event.target.closest(`.${gridTableStyle.bodyRow}`);
-
-    if (!rowElement || !gridTableWrapperRef.current?.contains(rowElement)) {
-      return;
-    }
-
-    const rowElements = Array.from(
-      gridTableWrapperRef.current.querySelectorAll(
-        `.${gridTableStyle.bodyRow}`,
-      ),
-    );
-    const rowIndex = rowElements.indexOf(rowElement);
-    const usrPkId = users[rowIndex]?.usrPkId;
-
-    moveToUserDetail(usrPkId);
-  };
-
-  const mappedUserList = users.map((user, index) => {
-    const usrPkId = user.usrPkId?.trim() || "";
-
-    const moveToUserDetail = () => {
-      if (!usrPkId) {
-        return;
-      }
-
-      navigate(`/user/${usrPkId}`);
-    };
-
-    return {
-      rnum: user.rnum || pagination.startRow + index + 1,
-      userId: user.usrId || "-",
-      companyName: user.usrCompanyName || "-",
-      name: maskName(user.usrName),
-      email: maskEmail(user.usrEmail),
-      registDate: user.usrRegistDate ? user.usrRegistDate.split(" ")[0] : "-",
-      modifyDate: user.usrModifyDate ? user.usrModifyDate.split(" ")[0] : "-",
-      modifyName: maskName(user.usrModifyName || user.usrModifyId) || "-",
-    };
-  });
+  const mappedUserList = users.map((user, index) => ({
+    rnum: user.rnum || pagination.startRow + index + 1,
+    userId: user.usrId || "-",
+    companyName: user.usrCompanyName || "-",
+    name: maskName(user.usrName),
+    email: maskEmail(user.usrEmail),
+    registDate: user.usrRegistDate ? user.usrRegistDate.split(" ")[0] : "-",
+    modifyDate: user.usrModifyDate ? user.usrModifyDate.split(" ")[0] : "-",
+    modifyName: maskName(user.usrModifyName || user.usrModifyId) || "-",
+  }));
 
   return (
     <div className={style.layout}>
@@ -414,8 +392,8 @@ const UserList = () => {
           data={mappedUserList}
           paginationInfo={pagination}
           totalCountLabel="사용자"
-          onPageChange={handlePageChange}
-          onPageSizeChange={handlePageSizeChange}
+          onPageChange={handleUserPageChange}
+          onPageSizeChange={handleUserPageSizeChange}
           onRowClick={(_, rowIndex) =>
             moveToUserDetail(users[rowIndex]?.usrPkId)
           }

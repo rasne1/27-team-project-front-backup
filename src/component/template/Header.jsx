@@ -13,21 +13,31 @@ import menuImg from "./image/menu.png";
 import cancelImg from "./image/cancle.png";
 import { useDispatch, useSelector } from "react-redux";
 import { uiActions } from "../../toolkit/slices/uiSlice.js";
-import { generatePath, Link, useNavigate } from "react-router-dom";
+import { generatePath, Link, useNavigate, useLocation } from "react-router-dom";
 import { loginPageActions } from "../../toolkit/slices/loginPageSlice.js";
 import { useEffect } from "react";
 import { loginInfoActions } from "../../toolkit/slices/loginInfoSlice.js";
 import { jwtDecode } from "jwt-decode";
 import { fetchWrapper } from "../login/utils/fetchWrapper.js";
+import { menuEnvironmentFetch } from "../../https/environment/environmentFetch.js";
 
 export const Header = () => {
   //   const user = useSelector((state) => state.user.users);
+  const location = useLocation();
   const token = useSelector((state) => state.loginInfo.token);
   const user = useSelector((state) => state.loginInfo.user);
   const asideToggle = useSelector((state) => state.ui.asideToggle);
   const menuList = useSelector((state) => state.ui.menu);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const menuEnvironment = async () => {
+      const fetchResult = await menuEnvironmentFetch("010000");
+      dispatch(uiActions.setMenu(fetchResult.result));
+    };
+    menuEnvironment();
+  }, []);
 
   useEffect(() => {
     const savedToken = sessionStorage.getItem("accessToken");
@@ -52,6 +62,24 @@ export const Header = () => {
     }
   }, [token, user, dispatch]);
 
+  useEffect(() => {
+    if (!token) {
+      return;
+    }
+
+    const tokenPayload = jwtDecode(token);
+    const shouldForcePasswordChange =
+      tokenPayload.userType === "USER" && tokenPayload.isPasswordReset === "Y";
+
+    if (
+      shouldForcePasswordChange &&
+      (location.pathname !== "/my-page" ||
+        location.search !== "?forcePassword=Y")
+    ) {
+      navigate("/my-page?forcePassword=Y", { replace: true });
+    }
+  }, [token, location.pathname, location.search, navigate]);
+
   const onClickMenuHandler = () => {
     dispatch(uiActions.changeAsideToggle());
   };
@@ -71,7 +99,7 @@ export const Header = () => {
       }
     } catch (error) {
       alert("IP 검증을 할 수 없습니다.", error.message);
-      dispatch(loginPageActions.openModal("NOT_FOUND_USER"));
+      dispatch(loginPageActions.closeModal());
     }
   };
 
@@ -87,10 +115,10 @@ export const Header = () => {
   };
 
   const rootItem = menuList.find(
-    (item) => item.parentId === null || item.parentId === "",
+    (item) => item.envParentId === null || item.envParentId === "",
   );
   const topMenu = rootItem
-    ? menuList.filter((item) => item.parentId === rootItem.id)
+    ? menuList.filter((item) => item.envParentId === rootItem.envId)
     : [];
 
   // TODO 환경변수로 관리하도록 리펙토링
@@ -102,25 +130,22 @@ export const Header = () => {
             <img className="logo-img" src={logoImg} alt="logo 이미지" />
           </Link>
           {topMenu.map((menu) => (
-            <Link key={menu.id} to={`/${generatePath(menu.name)}`}>
-              <div>{menu.name}</div>
+            <Link key={menu.envId} to={`/${generatePath(menu.envLogicName)}`}>
+              <div>{menu.envName}</div>
             </Link>
           ))}
-          {/* TODO Header 여기 아래에 메뉴 등록 */}
         </div>
         <div className="user-info">
           {!token ? (
             <>
               <span
                 className="cursor-pointer"
-                onClick={onClickAdminLoginHandler}
-              >
+                onClick={onClickAdminLoginHandler}>
                 관리자 로그인
               </span>
               <span
                 className="cursor-pointer"
-                onClick={onClickUserLoginHandler}
-              >
+                onClick={onClickUserLoginHandler}>
                 로그인
               </span>
               <Link to="/sign-up">
@@ -129,6 +154,7 @@ export const Header = () => {
             </>
           ) : (
             <>
+              {/* TODO: 관리자 계정일 때 프로필 사진 누를 때 마이페이지 링크 막기 */}
               <Link to="/my-page">
                 <img
                   className="user-img"

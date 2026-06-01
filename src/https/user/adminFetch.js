@@ -1,12 +1,16 @@
 export const adminSearchFetch = async (searchRequestBody) => {
   try {
-    const fetchResult = await fetch("http://localhost:8080/api/admin/view", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+    const fetchResult = await fetch(
+      "http://${window.location.hostname}:8080/api/admin/view",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `${sessionStorage.getItem("accessToken")}`,
+        },
+        body: JSON.stringify(searchRequestBody),
       },
-      body: JSON.stringify(searchRequestBody),
-    });
+    );
     return await fetchResult.json();
   } catch {
     return {
