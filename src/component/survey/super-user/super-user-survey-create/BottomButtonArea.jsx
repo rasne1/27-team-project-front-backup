@@ -12,7 +12,7 @@ const BottomButtonArea = ({ onSaveSurvey, onAddSection }) => {
       </div>
 
       <div className="bottom-right-area">
-        <button type="button" className="cancel-btn">
+        <button type="button" className="cancel-button">
           취소
         </button>
 
