@@ -28,18 +28,8 @@ export const FaqSidebar = ({
       title: "분야삭제",
       content: "삭제하시겠습니까?",
       onOkHandler: async () => {
-        const result = await dispatcher(
-          faqThunks.deleteCategory(selectCategory, envParentId),
-        );
-        if (!result.success) {
-          setModalInfo({
-            title: "삭제 오류",
-            content: result.error,
-            type: "error",
-          });
+        await dispatcher(faqThunks.deleteCategory(selectCategory, envParentId));
 
-          return;
-        }
         setModalInfo(null);
       },
     });

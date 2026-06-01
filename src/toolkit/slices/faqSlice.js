@@ -69,8 +69,12 @@ export const faqActions = faqSlice.actions;
 export const faqThunks = {
   refresh(envId, currentPage, pageSize) {
     return async (dispatcher) => {
-      const list = await fetchFaqByCategoryId(envId, currentPage, pageSize);
-      dispatcher(faqActions.refresh(list));
+      const result = await fetchFaqByCategoryId(envId, currentPage, pageSize);
+      if (result.error) {
+        dispatcher(faqActions.error(result.error));
+        return;
+      }
+      dispatcher(faqActions.refresh(result));
     };
   },
 
@@ -98,14 +102,22 @@ export const faqThunks = {
 
   refreshAllList() {
     return async (dispatcher) => {
-      const list = await fetchFindAllList();
-      dispatcher(faqActions.refreshAllList(list));
+      const result = await fetchFindAllList();
+      if (result.error) {
+        dispatcher(faqActions.error(result.error));
+        return;
+      }
+      dispatcher(faqActions.refreshAllList(result));
     };
   },
 
   registerFaq(faqId, envId) {
     return async (dispatcher) => {
-      await fetchRegisterFaq(faqId);
+      const result = await fetchRegisterFaq(faqId);
+      if (result.error) {
+        dispatcher(faqActions.error(result.error));
+        return;
+      }
       dispatcher(faqThunks.refreshAdmin(envId, 1, 10));
       dispatcher(faqThunks.refresh(envId, 1, 10));
     };
@@ -139,7 +151,11 @@ export const faqThunks = {
 
   deleteFaq(fqId, envId) {
     return async (dispatcher) => {
-      await fetchDeleteFaq(fqId);
+      const result = await fetchDeleteFaq(fqId);
+      if (result.error) {
+        dispatcher(faqActions.error(result.error));
+        return;
+      }
       dispatcher(faqThunks.refreshAdmin(envId, 1, 10));
       dispatcher(faqThunks.refresh(envId, 1, 10));
     };
@@ -186,16 +202,11 @@ export const faqThunks = {
       const result = await fetchDeleteCategory(envId, envParentId);
 
       if (result.error) {
-        return {
-          success: false,
-          error: result.error,
-        };
+        dispatcher(faqActions.error(result.error));
+        return;
       }
 
       dispatcher(faqThunks.categoryList(envParentId));
-      return {
-        success: true,
-      };
     };
   },
 };
