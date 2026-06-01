@@ -20,6 +20,7 @@ import { loginInfoActions } from "../../toolkit/slices/loginInfoSlice.js";
 import { jwtDecode } from "jwt-decode";
 import { fetchWrapper } from "../login/utils/fetchWrapper.js";
 import { menuEnvironmentFetch } from "../../https/environment/environmentFetch.js";
+import { BreadcrumbItems } from "./Breadcrumb.jsx";
 
 export const Header = () => {
   //   const user = useSelector((state) => state.user.users);
@@ -140,12 +141,14 @@ export const Header = () => {
             <>
               <span
                 className="cursor-pointer"
-                onClick={onClickAdminLoginHandler}>
+                onClick={onClickAdminLoginHandler}
+              >
                 관리자 로그인
               </span>
               <span
                 className="cursor-pointer"
-                onClick={onClickUserLoginHandler}>
+                onClick={onClickUserLoginHandler}
+              >
                 로그인
               </span>
               <Link to="/sign-up">
@@ -190,7 +193,7 @@ export const Header = () => {
           </div>
         </div>
       </header>
-      {/*<BreadcrumbItems/>*/}
+      <BreadcrumbItems />
     </>
   );
 };
