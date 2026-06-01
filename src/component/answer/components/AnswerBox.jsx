@@ -56,7 +56,7 @@ export default function AnswerBox({ detailData, answerList }) {
                   <li key={file.fileId}>
                     <a
                       className="file-download-link"
-                      href={`http://localhost:8080/api/file/download/${file.fileGroupId}/${file.fileId}`}
+                      href={`http://${window.location.hostname}:8080/api/file/download/${file.fileGroupId}/${file.fileId}`}
                     >
                       {file.fileName}{" "}
                       <span className="file-size-text">

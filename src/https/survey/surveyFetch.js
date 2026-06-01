@@ -14,7 +14,7 @@ export const surveyFetch = async (searchKeyword) => {
 
     const queryString = params.toString();
     const surveyList = await fetchWrapper.get(
-      `http://localhost:8080/api/surveys?${queryString}`,
+      `http://${window.location.hostname}:8080/api/surveys?${queryString}`,
     );
     return {
       body: {
@@ -35,7 +35,7 @@ export const surveyFetch = async (searchKeyword) => {
 
 export const fetchSurveyDetail = async (surveyId) => {
   const response = await fetchWrapper.get(
-    `http://localhost:8080/api/surveys/${surveyId}`,
+    `http://${window.location.hostname}:8080/api/surveys/${surveyId}`,
   );
 
   return response;
@@ -43,33 +43,33 @@ export const fetchSurveyDetail = async (surveyId) => {
 
 export const fetchParticipantList = async (svId) => {
   const response = await fetchWrapper.get(
-    `http://localhost:8080/api/surveys/${svId}/participant`,
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/participant`,
   );
   return response?.result?.result ?? [];
 };
 
 export const fetchSendSurveyEmail = async (svId, sendToAll) => {
   const response = await fetchWrapper.post(
-    `http://localhost:8080/api/surveys/${svId}/send-email?sendToAll=${sendToAll}`,
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/send-email?sendToAll=${sendToAll}`,
   );
   return response;
 };
 
 export const fetchSurveyQuestions = async (svId) => {
   const response = await fetchWrapper.get(
-    `http://localhost:8080/api/surveys/${svId}/detail`,
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/detail`,
   );
   return response?.result ?? [];
 };
 export const fetchSurveyStat = async (svId) => {
   const response = await fetchWrapper.get(
-    `http://localhost:8080/api/surveys/${svId}/stat`,
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/stat`,
   );
   return response?.result ?? [];
 };
 export const fetchSurveyTextAnswer = async (svId) => {
   const response = await fetchWrapper.get(
-    `http://localhost:8080/api/surveys/${svId}/text-answer`,
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/text-answer`,
   );
   return response?.result ?? [];
 };
@@ -78,7 +78,7 @@ export const fetchSurveyTextAnswer = async (svId) => {
 export const fetchSurveyPreviewStat = async (svId) => {
   try {
     return await fetchWrapper.get(
-      `http://localhost:8080/api/survey-preview/${svId}/stat`,
+      `http://${window.location.hostname}:8080/api/survey-preview/${svId}/stat`,
     );
   } catch (e) {
     console.error(e);
@@ -90,7 +90,7 @@ export const fetchSurveyPreviewStat = async (svId) => {
 export const fetchSurveyPreviewTextAnswer = async (svId) => {
   try {
     return await fetchWrapper.get(
-      `http://localhost:8080/api/survey-preview/${svId}/text-answer`,
+      `http://${window.location.hostname}:8080/api/survey-preview/${svId}/text-answer`,
     );
   } catch (e) {
     console.error(e);
@@ -102,7 +102,7 @@ export const fetchSurveyPreviewTextAnswer = async (svId) => {
 export const fetchSurveyPreviewParticipation = async (svId) => {
   try {
     return await fetchWrapper.get(
-      `http://localhost:8080/api/survey-preview/${svId}/participation`,
+      `http://${window.location.hostname}:8080/api/survey-preview/${svId}/participation`,
     );
   } catch (e) {
     console.error(e);
@@ -112,7 +112,7 @@ export const fetchSurveyPreviewParticipation = async (svId) => {
 // status 상태 변경
 export const fetchUpdateSurveyStatus = async (svId, svStatus) => {
   const response = await fetchWrapper.patch(
-    `http://localhost:8080/api/surveys/${svId}/status`,
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/status`,
     { svStatus },
   );
   return response;
