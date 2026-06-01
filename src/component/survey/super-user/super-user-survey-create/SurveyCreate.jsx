@@ -27,6 +27,8 @@ const QUESTION_TYPE_ENV_ID = {
   선택형: "050300",
 };
 
+
+
 const getQuestionTypeEnvId = (questionType) => {
   return QUESTION_TYPE_ENV_ID[questionType] || "";
 };
