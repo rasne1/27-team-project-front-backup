@@ -37,6 +37,13 @@ export const userFetchInfo = async (usrPkId, accountType = "USER") => {
   }
 };
 
+export const userFetchCheckMyPagePassword = async (usrPassword) => {
+  return await fetchWrapper.post(
+    `http://${window.location.hostname}:8080/api/user/my-page/password/check`,
+    { usrPassword },
+  );
+};
+
 export const userFetchMyInfo = async () => {
   try {
     const userInfo = await fetchWrapper.get(
