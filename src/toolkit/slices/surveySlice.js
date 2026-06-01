@@ -28,6 +28,7 @@ export const surveySlice = createSlice({
       endPage: 1,
       hasPrevPage: false,
       hasNextPage: false,
+      copySurveyId: null,
     },
     selectedSurveyId: null,
     participants: [],
@@ -83,6 +84,9 @@ export const surveySlice = createSlice({
       if (state.surveyDetail) {
         state.surveyDetail.svStatus = action.payload;
       }
+    },
+    setCopySurveyId: (state, action) => {
+      state.copySurveyId = action.payload;
     },
     // setSelectedSurveyId: (state, action) => {
     //   state.selectedSurveyId = action.payload;
