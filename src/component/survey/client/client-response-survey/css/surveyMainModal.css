@@ -201,7 +201,7 @@
 
 .button-area {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
   gap: 34px;
 }
 
@@ -225,10 +225,16 @@
   color: #fff;
 }
 
-.submit-btn {
+.submit-button {
   background-color: #fff;
   border: 1px solid #006fe6;
   color: #006fe6;
+}
+
+.save-button {
+  background-color: #fff;
+  border: 1px solid #22c55e;
+  color: #4caf50;
 }
 
 .btn:disabled {
