@@ -1,13 +1,4 @@
 const CancelContentLayout = ({ currentSurvey, checked, setChecked }) => {
-  const onCancelClick = () => {
-    if (!checked) {
-      alert("주의 문구에 동의해야 응답을 취소할 수 있습니다.");
-      return;
-    }
-
-    alert("응답이 취소되었습니다.");
-  };
-
   return (
     <div className="content-layout">
       <div className="survey-info-card">

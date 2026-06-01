@@ -25,8 +25,17 @@ const ButtonArea = ({
         다음
       </button>
 
-      <button type="button" className="btn submit-btn" onClick={onSubmitClick}>
-        마지막 제출
+      <span></span>
+      <button type="button" className="btn save-button" onClick={onSubmitClick}>
+        임시 저장
+      </button>
+
+      <button
+        type="button"
+        className="btn submit-button"
+        onClick={onSubmitClick}
+      >
+        최종 제출
       </button>
     </div>
   );

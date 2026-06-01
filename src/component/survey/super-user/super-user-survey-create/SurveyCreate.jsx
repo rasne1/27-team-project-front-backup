@@ -118,6 +118,33 @@ const SurveyCreate = () => {
     }));
   };
 
+  const onDeleteOption = (sectionId, questionId, optionIndex) => {
+    setSurveyData((prevData) => ({
+      ...prevData,
+      sections: prevData.sections.map((section) => {
+        if (section.id !== sectionId) {
+          return section;
+        }
+
+        return {
+          ...section,
+          questions: section.questions.map((question) => {
+            if (question.id !== questionId) {
+              return question;
+            }
+
+            return {
+              ...question,
+              options: question.options.filter(
+                (_, index) => index !== optionIndex,
+              ),
+            };
+          }),
+        };
+      }),
+    }));
+  };
+
   const onSectionNameChange = (sectionId, value) => {
     setSurveyData((prev) => ({
       ...prev,
@@ -592,6 +619,7 @@ const SurveyCreate = () => {
         onSectionNameChange={onSectionNameChange}
         onAddQuestion={onAddQuestion}
         onAddOption={onAddOption}
+        onDeleteOption={onDeleteOption}
         questionNumber={questionNumber}
         onQuestionTypeChange={onQuestionTypeChange}
         onQuestionChange={onQuestionChange}

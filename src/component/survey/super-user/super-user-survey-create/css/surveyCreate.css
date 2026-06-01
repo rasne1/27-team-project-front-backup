@@ -133,7 +133,7 @@
 .solid-blue-btn,
 .outline-red-btn {
   height: 42px;
-  min-width: 130px;
+  width: 130px;
   border-radius: 6px;
   font-size: 15px;
   font-weight: 800;
@@ -178,7 +178,7 @@
 
 .section-header {
   display: grid;
-  grid-template-columns: 28px 92px 60px 520px 1fr 130px 30px;
+  grid-template-columns: 28px 92px 60px 700px 130px 130px 30px;
   align-items: center;
   gap: 12px;
   margin-bottom: 16px;
@@ -207,7 +207,7 @@
 }
 
 .section-name-input {
-  width: 60%;
+  width: 90%;
   height: 42px;
   border: 1px solid #cfd6e1;
   border-radius: 6px;
@@ -377,7 +377,7 @@
   gap: 0.75rem;
 }
 
-/*.cancel-btn,*/
+.cancel-button,
 .save-btn {
   width: 190px;
   height: 52px;
@@ -387,11 +387,11 @@
   cursor: pointer;
 }
 
-/*.cancel-btn {*/
-/*  background-color: #fff;*/
-/*  border: 1px solid #cfd4dc;*/
-/*  color: #111827;*/
-/*}*/
+.cancel-button {
+  background-color: #fff;
+  border: 1px solid #cfd4dc;
+  color: #111827;
+}
 
 .save-btn {
   background-color: #006fe6;
@@ -406,4 +406,42 @@
 .scale-label-field {
   display: grid;
   grid-template-columns: 28px 220px;
+}
+
+.choice-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.choice-option input[type="text"] {
+  width: 10.5rem;
+}
+
+.choice-option-delete-btn {
+  width: 1.5rem;
+  height: 1.5rem;
+
+  border: 0.0625rem solid #ff303c;
+  border-radius: 50%;
+
+  background-color: #ffffff;
+  color: #ff303c;
+
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+}
+
+.choice-option-delete-btn:hover {
+  background-color: #ff303c;
+  color: #ffffff;
 }
