@@ -22,6 +22,7 @@ import { fetchWrapper } from "../login/utils/fetchWrapper.js";
 import { menuEnvironmentFetch } from "../../https/environment/environmentFetch.js";
 import { userFetchCheckMyPagePassword } from "../../https/user/userFetch.js";
 import modalStyle from "../user-page/css/userPage.module.css";
+import { BreadcrumbItems } from "./Breadcrumb.jsx";
 
 export const Header = () => {
   const location = useLocation();
@@ -179,12 +180,14 @@ export const Header = () => {
             <>
               <span
                 className="cursor-pointer"
-                onClick={onClickAdminLoginHandler}>
+                onClick={onClickAdminLoginHandler}
+              >
                 관리자 로그인
               </span>
               <span
                 className="cursor-pointer"
-                onClick={onClickUserLoginHandler}>
+                onClick={onClickUserLoginHandler}
+              >
                 로그인
               </span>
               <Link to="/sign-up">
@@ -229,7 +232,7 @@ export const Header = () => {
           </div>
         </div>
       </header>
-      {/*<BreadcrumbItems/>*/}
+      <BreadcrumbItems />
       {isPasswordCheckModalOpen && (
         <div className={modalStyle.modalOverlay}>
           <div className={modalStyle.modalBox}>

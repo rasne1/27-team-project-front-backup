@@ -95,25 +95,13 @@ const SurveyPreviewFieldAndResult1 = ({
     <table className={`${styles.previewTable} ${styles.resultSummaryTable}`}>
       <thead>
         <tr>
-          <th rowSpan="2">구분</th>
-
-          <th rowSpan="2">종합 만족도</th>
-
-          <th colSpan="2">훈련효과</th>
-
-          <th>훈련 운영</th>
-
-          <th rowSpan="2">지속적 참여</th>
-
-          <th rowSpan="2">전반적 만족도</th>
-        </tr>
-
-        <tr>
+          <th>구분</th>
+          <th>종합 만족도</th>
           <th>직무 활용도</th>
-
           <th>생산성 향상</th>
-
           <th>수요 반영</th>
+          <th>지속적 참여</th>
+          <th>전반적 만족도</th>
         </tr>
       </thead>
 
