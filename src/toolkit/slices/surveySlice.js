@@ -11,6 +11,7 @@ import {
   fetchSurveyPreviewTextAnswer,
   fetchSurveyPreviewParticipation,
   fetchUpdateSurveyStatus,
+  fetchSaveSurvey,
   //   fetchSurveyCompareStat,
   //   fetchSurveyCompareRanking,
 } from "../../https/survey/surveyFetch";
@@ -223,18 +224,18 @@ export const surveyThunks = {
   //   };
   // },
 
-  // saveSurvey(surveyData) {
-  //   return async (dispatcher) => {
-  //     const result = await fetchSaveSurvey(surveyData);
-  //     if (result.surveyId) {
-  //       dispatcher(surveyActions.setSelectedSurveyId(result.surveyId));
-  //     }
-  //     if (result.errors) {
-  //       alert(result.errors);
-  //     }
-  //     console.log("저장 완료:", result);
-  //   };
-  // },
+  saveSurvey(surveyData) {
+    return async (dispatcher) => {
+      const result = await fetchSaveSurvey(surveyData);
+      if (result.surveyId) {
+        dispatcher(surveyActions.setSelectedSurveyId(result.surveyId));
+      }
+      if (result.errors) {
+        alert(result.errors);
+      }
+      console.log("저장 완료:", result);
+    };
+  },
 
   // updateSurvey(surveyId, surveyData) {
   //   return async (dispatcher) => {
