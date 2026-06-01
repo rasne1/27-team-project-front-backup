@@ -6,7 +6,7 @@ export const fetchFaqByCategoryId = async (envId, currentPage, pageSize) => {
       `http://localhost:8080/api/faq/${envId}?currentPage=${currentPage}&pageSize=${pageSize}`,
     );
   } catch (e) {
-    return { error: "서비스 중지" };
+    return { error: "서비스 중지", list: [], pagination: {} };
   }
 };
 
@@ -16,7 +16,7 @@ export const fetchFaqAdminList = async (envId, currentPage, pageSize) => {
       `http://localhost:8080/api/admin/faq/${envId}?currentPage=${currentPage}&pageSize=${pageSize}`,
     );
   } catch (e) {
-    return { error: "서비스 중지" };
+    return { error: "서비스 중지", list: [], pagination: {} };
   }
 };
 
@@ -26,7 +26,7 @@ export const fetchFaqAdminAllList = async (envId) => {
       `http://localhost:8080/api/admin/faq/all/${envId}`,
     );
   } catch (e) {
-    return { error: "서비스 중지" };
+    return { error: "서비스 중지", list: [], pagination: {} };
   }
 };
 
@@ -159,7 +159,7 @@ export const fetchCategoryList = async (envParentId) => {
       `http://localhost:8080/api/faq/categoryList?envParentId=${envParentId}`,
     );
   } catch (e) {
-    return { error: "서비스 중지" };
+    return { error: "서비스 중지", list: [] };
   }
 };
 

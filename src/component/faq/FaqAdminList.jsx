@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 
 import styles from "../faq/css/Faq.module.css";
 
-import { faqThunks } from "../../toolkit/slices/faqSlice";
+import { faqActions, faqThunks } from "../../toolkit/slices/faqSlice";
 import { FaqConfirmModal } from "./FaqConfirmModal";
 
 export const FaqAdminList = ({
@@ -16,7 +16,7 @@ export const FaqAdminList = ({
 
   const [modalInfo, setModalInfo] = useState(null);
 
-  const { adminFaqList, adminAllFaqList, pagination } = useSelector(
+  const { adminFaqList, adminAllFaqList, pagination, error } = useSelector(
     (store) => store.faq,
   );
 
@@ -75,8 +75,17 @@ export const FaqAdminList = ({
 
   return (
     <>
+      {error && (
+        <FaqConfirmModal
+          title="오류"
+          content={error}
+          type="error"
+          onOkHandler={() => dispatcher(faqActions.error(null))}
+          onCancelHandler={() => dispatcher(faqActions.error(null))}
+        />
+      )}
       {filterList.length === 0 ? (
-        <div>질문이 없습니다. 질문을 등록하세요.</div>
+        <h2>등록된 질문이 없습니다.</h2>
       ) : (
         filterList.map((faq) => {
           return (

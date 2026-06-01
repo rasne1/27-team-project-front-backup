@@ -76,15 +76,23 @@ export const faqThunks = {
 
   refreshAdmin(envId, currentPage, pageSize) {
     return async (dispatcher) => {
-      const list = await fetchFaqAdminList(envId, currentPage, pageSize);
-      dispatcher(faqActions.refreshAdmin(list));
+      const result = await fetchFaqAdminList(envId, currentPage, pageSize);
+      if (result.error) {
+        dispatcher(faqActions.error(result.error));
+        return;
+      }
+      dispatcher(faqActions.refreshAdmin(result));
     };
   },
   refreshAdminAllList(envId) {
     return async (dispatcher) => {
-      const list = await fetchFaqAdminAllList(envId);
+      const result = await fetchFaqAdminAllList(envId);
+      if (result.error) {
+        dispatcher(faqActions.error(result.error));
+        return;
+      }
 
-      dispatcher(faqActions.refreshAdminAllList(list));
+      dispatcher(faqActions.refreshAdminAllList(result));
     };
   },
 
@@ -111,6 +119,7 @@ export const faqThunks = {
       } else {
         dispatcher(faqThunks.refresh(envId, 1, 10));
         dispatcher(faqThunks.refreshAdmin(envId, 1, 10));
+        dispatcher(faqThunks.refreshAdminAllList(envId));
       }
     };
   },
@@ -154,8 +163,12 @@ export const faqThunks = {
 
   categoryList(envParentId) {
     return async (dispatcher) => {
-      const categoryList = await fetchCategoryList(envParentId);
-      dispatcher(faqActions.viewCategoryList(categoryList));
+      const result = await fetchCategoryList(envParentId);
+      if (result.error) {
+        dispatcher(faqActions.error(result.error));
+        return;
+      }
+      dispatcher(faqActions.viewCategoryList(result));
     };
   },
   addCategory(category) {

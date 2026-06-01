@@ -1,11 +1,12 @@
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import styles from "../Inquiry/css/inquiry.module.css";
-import { faqThunks } from "../../toolkit/slices/faqSlice";
+import { faqActions, faqThunks } from "../../toolkit/slices/faqSlice";
 import { maskName } from "../../utils/maskUtils";
+import { FaqConfirmModal } from "../faq/FaqConfirmModal";
 
 export const InquiryTable = ({ currentPage, setCurrentPage, searchOption }) => {
-  const { qnaList, pagination } = useSelector((store) => store.faq);
+  const { qnaList, pagination, error } = useSelector((store) => store.faq);
 
   const dispatcher = useDispatch();
 
@@ -21,6 +22,15 @@ export const InquiryTable = ({ currentPage, setCurrentPage, searchOption }) => {
 
   return (
     <>
+      {error && (
+        <FaqConfirmModal
+          title="오류"
+          content={error}
+          type="error"
+          onOkHandler={() => dispatcher(faqActions.error(null))}
+          onCancelHandler={() => dispatcher(faqActions.error(null))}
+        />
+      )}
       <table className={styles.inquiryTable}>
         <thead>
           <tr>

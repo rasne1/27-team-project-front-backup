@@ -44,7 +44,6 @@ export const FaqSidebar = ({
       },
     });
   };
-
   return (
     <div className={styles.faqCategoryBox}>
       {isAdmin && (
