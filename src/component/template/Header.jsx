@@ -20,7 +20,6 @@ import { loginInfoActions } from "../../toolkit/slices/loginInfoSlice.js";
 import { jwtDecode } from "jwt-decode";
 import { fetchWrapper } from "../login/utils/fetchWrapper.js";
 import { menuEnvironmentFetch } from "../../https/environment/environmentFetch.js";
-import modalStyle from "../user-page/css/userPage.module.css";
 import { BreadcrumbItems } from "./Breadcrumb.jsx";
 import PasswordCheck from "../user-page/components/user/component/PasswordCheck.jsx";
 
