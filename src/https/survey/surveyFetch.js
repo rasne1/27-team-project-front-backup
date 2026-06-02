@@ -124,3 +124,9 @@ export const fetchUpdateSurveyStatus = async (svId, svStatus) => {
   );
   return response;
 };
+export const fetchDeleteSurvey = async (svId) => {
+  const response = await fetchWrapper.delete(
+    `http://${window.location.hostname}:8080/api/surveys/${svId}`,
+  );
+  return response;
+};
