@@ -46,7 +46,7 @@ export const Aside = () => {
       return (
         <div key={main.envId} className="menu-group">
           <Link
-            to={hasSub ? "#" : ""}
+            to={hasSub ? "#" : `/${main.envLogicName}`}
             onClick={(e) =>
               hasSub ? toggleSubMenu(e, main.envId) : onCloseHandler()
             }

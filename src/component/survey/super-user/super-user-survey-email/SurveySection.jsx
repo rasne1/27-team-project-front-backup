@@ -16,12 +16,18 @@ const SurveySection = ({ surveyDetail, currentStatus }) => {
 
   const isEditable = currentStatus === "작성중";
 
+  const surveyCategoryMap = {
+    "070100": "demand",
+    "070200": "prepost",
+    "070300": "satisfaction",
+  };
+
   const onEditButtonClickHandler = () => {
     dispatch(surveyActions.selectSurvey(surveyDetail?.svId));
-    // todo: 관련 설문 분야에 따른 페이지로 이동해야함 + 작성 내용 그대로 남아있어야함
-    const currentPathSegments = location.pathname.split("/");
-    const category = currentPathSegments[2];
-    navigate(`/survey-list/${category}/surveyCreate`);
+
+    const category = surveyCategoryMap[surveyDetail?.envId];
+
+    navigate(`/survey-list/${category}/surveyCreate/${surveyDetail.svId}`);
   };
 
   const groupedByPart = (surveyQuestions ?? []).reduce((acc, row) => {
