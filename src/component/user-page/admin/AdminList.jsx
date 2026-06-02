@@ -142,7 +142,8 @@ export const AdminList = () => {
           type="button"
           className={`ok-btn ${style.okBtn}`}
           onClick={handleSearch}
-          disabled={isLoading}>
+          disabled={isLoading}
+        >
           검색
         </button>
       </div>
