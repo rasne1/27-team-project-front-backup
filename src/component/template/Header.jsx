@@ -15,7 +15,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { uiActions } from "../../toolkit/slices/uiSlice.js";
 import { generatePath, Link, useNavigate, useLocation } from "react-router-dom";
 import { loginPageActions } from "../../toolkit/slices/loginPageSlice.js";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { loginInfoActions } from "../../toolkit/slices/loginInfoSlice.js";
 import { jwtDecode } from "jwt-decode";
 import { fetchWrapper } from "../login/utils/fetchWrapper.js";
@@ -23,6 +23,7 @@ import { menuEnvironmentFetch } from "../../https/environment/environmentFetch.j
 import { userFetchCheckMyPagePassword } from "../../https/user/userFetch.js";
 import modalStyle from "../user-page/css/userPage.module.css";
 import { BreadcrumbItems } from "./Breadcrumb.jsx";
+import PasswordCheck from "../user-page/components/user/component/PasswordCheck.jsx";
 
 export const Header = () => {
   const location = useLocation();
@@ -32,7 +33,6 @@ export const Header = () => {
   const menuList = useSelector((state) => state.ui.menu);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const passwordRef = useRef();
   const [isPasswordCheckModalOpen, setIsPasswordCheckModalOpen] = useState();
   useEffect(() => {
     const menuEnvironment = async () => {
@@ -112,37 +112,10 @@ export const Header = () => {
   };
 
   const onClickUserLogoutHandler = () => {
+    setIsPasswordCheckModalOpen(false);
     sessionStorage.removeItem("accessToken");
     dispatch(loginInfoActions.clearLoginInfo());
     navigate("/");
-  };
-
-  const onClickCheckMyPagePasswordHandler = async () => {
-    const usrPassword = passwordRef.current?.value || "";
-
-    if (!usrPassword.trim()) {
-      alert("비밀번호를 입력하세요.");
-      return;
-    }
-
-    const result = await userFetchCheckMyPagePassword(usrPassword);
-
-    if (!result.passwordMatched) {
-      if (result.myPageFailCount >= 5) {
-        alert("5회 이상 일치하지 않아서 로그인 30분 제한 처리됐습니다.");
-        setIsPasswordCheckModalOpen(false);
-        onClickUserLogoutHandler();
-        return;
-      }
-
-      alert("비밀번호가 일치하지 않습니다.");
-      passwordRef.current.value = "";
-      passwordRef.current.focus();
-      return;
-    }
-
-    setIsPasswordCheckModalOpen(false);
-    navigate("/my-page");
   };
 
   const onClickMyPageHandler = (event) => {
@@ -180,14 +153,12 @@ export const Header = () => {
             <>
               <span
                 className="cursor-pointer"
-                onClick={onClickAdminLoginHandler}
-              >
+                onClick={onClickAdminLoginHandler}>
                 관리자 로그인
               </span>
               <span
                 className="cursor-pointer"
-                onClick={onClickUserLoginHandler}
-              >
+                onClick={onClickUserLoginHandler}>
                 로그인
               </span>
               <Link to="/sign-up">
@@ -234,44 +205,14 @@ export const Header = () => {
       </header>
       <BreadcrumbItems />
       {isPasswordCheckModalOpen && (
-        <div className={modalStyle.modalOverlay}>
-          <div className={modalStyle.modalBox}>
-            <div>
-              <h2>비밀번호 확인</h2>
-            </div>
-
-            <div className={modalStyle.searchArea}>
-              <input
-                ref={passwordRef}
-                type="password"
-                autoFocus
-                autoComplete="current-password"
-                placeholder="비밀번호를 입력하세요."
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    onClickCheckMyPagePasswordHandler();
-                  }
-                }}
-              />
-              <span>5회 이상 틀릴 경우, 30분 동안 로그인할 수 없습니다.</span>
-            </div>
-
-            <div className={modalStyle.buttonArea}>
-              <button
-                type="button"
-                className="cancel-btn"
-                onClick={onClickClosePasswordCheckModalHandler}>
-                취소
-              </button>
-              <button
-                type="button"
-                className="submit-btn"
-                onClick={onClickCheckMyPagePasswordHandler}>
-                확인
-              </button>
-            </div>
-          </div>
-        </div>
+        <PasswordCheck
+          onClose={onClickClosePasswordCheckModalHandler}
+          onSuccess={() => {
+            setIsPasswordCheckModalOpen(false);
+            navigate("/my-page");
+          }}
+          onRestricted={onClickUserLogoutHandler}
+        />
       )}
     </>
   );
