@@ -47,6 +47,11 @@ const TableArea = () => {
     dispatch(surveyActions.selectSurvey(svId));
     navigate(`/survey-preview/${svId}`);
   };
+  const onCopyClickHandler = (svId) => {
+    dispatch(surveyActions.setCopySurveyId(svId));
+    dispatch(surveyActions.selectSurvey(null));
+    navigate("/survey-list/demand/surveyCreate");
+  };
 
   return (
     <div className="table-area">
@@ -122,7 +127,13 @@ const TableArea = () => {
                       "-"
                     )}
                   </td>
-                  <td rowSpan={2}>-</td>
+                  <td
+                    rowSpan={2}
+                    className="td-link"
+                    onClick={() => onCopyClickHandler(survey.svId)}
+                  >
+                    복사
+                  </td>
                   <td
                     rowSpan={2}
                     className={survey.svStatus === "3" ? styles.tdLink : ""}
