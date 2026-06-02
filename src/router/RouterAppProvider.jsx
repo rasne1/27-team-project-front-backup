@@ -66,6 +66,10 @@ export const RouterAppProvider = () => {
           element: <SurveyCreate />,
         },
         {
+          path: "/survey-list/:surveyCategory/surveyCreate/:svId",
+          element: <SurveyCreate />,
+        },
+        {
           path: "/participant/:svId",
           element: <ParticipantMain />,
         },
