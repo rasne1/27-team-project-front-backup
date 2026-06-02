@@ -73,6 +73,13 @@ export const fetchSurveyTextAnswer = async (svId) => {
   );
   return response?.result ?? [];
 };
+export const fetchSaveSurvey = async (surveyData) => {
+  const response = await fetchWrapper.post(
+    `http://${window.location.hostname}:8080/api/surveys/create`,
+    surveyData,
+  );
+  return response;
+};
 
 // Preview 통계 조회
 export const fetchSurveyPreviewStat = async (svId) => {
