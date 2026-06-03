@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { historyFetch } from "../../https/downloadHistory/downloadHistoryFetch";
 
 export const downloadhistorySlice = createSlice({
   name: "downloadhistorySlice",

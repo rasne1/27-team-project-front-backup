@@ -4,7 +4,7 @@ export const historyFetch = async (searchKeyword) => {
   try {
     const queryString = new URLSearchParams(searchKeyword).toString();
     const historyList = await fetchWrapper.get(
-      `http://${window.location.hostname}:8080/api/user/view/history?${queryString}`,
+      `http://${window.location.hostname}:8080/api/view/history?${queryString}`,
     );
 
     return { body: historyList };

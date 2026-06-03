@@ -21,6 +21,8 @@ export const DownloadHistory = () => {
   const admIdRef = useRef();
   const dhTypeRef = useRef();
   const dhReasonRef = useRef();
+  const startDateRef = useRef();
+  const endDateRef = useRef();
 
   const fetchHistoryData = useCallback(async (page, size) => {
     const searchRequestBody = {
@@ -30,6 +32,8 @@ export const DownloadHistory = () => {
       admId: admIdRef.current?.value || "",
       dhType: dhTypeRef.current?.value || "",
       dhReason: dhReasonRef.current?.value || "",
+      startDate: startDateRef.current?.value || "",
+      endDate: endDateRef.current?.value || "",
     };
 
     setIsLoading(true);
@@ -67,7 +71,7 @@ export const DownloadHistory = () => {
     admId: history.admId,
     dhType: history.dhType,
     dhReason: history.dhReason,
-    dhDownloadDate: history.dhDownloadDateStr,
+    dhDownloadDate: history.dhDownloadDate,
   }));
 
   return (
@@ -83,22 +87,32 @@ export const DownloadHistory = () => {
             ref={admIdRef}
             onEnter={handleSearch}
           />
-
           <Input
-            label="다운로드 종류"
-            id="dhType"
-            placeholder="일반사용자/관리자"
-            ref={dhTypeRef}
+            label="시작일"
+            id="startDate"
+            type="date"
+            ref={startDateRef}
             onEnter={handleSearch}
           />
         </div>
 
         <div>
           <Input
-            label="다운로드 사유"
-            id="dhReason"
-            placeholder="다운로드 사유"
-            ref={dhReasonRef}
+            label="다운로드 종류"
+            id="dhType"
+            type="select"
+            ref={dhTypeRef}
+          >
+            <option value="">전체</option>
+            <option value="일반사용자">일반사용자</option>
+            <option value="관리자">관리자</option>
+          </Input>
+
+          <Input
+            label="종료일"
+            id="endDate"
+            type="date"
+            ref={endDateRef}
             onEnter={handleSearch}
           />
         </div>
