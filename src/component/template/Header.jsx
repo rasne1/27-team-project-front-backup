@@ -13,23 +13,25 @@ import menuImg from "./image/menu.png";
 import cancelImg from "./image/cancle.png";
 import { useDispatch, useSelector } from "react-redux";
 import { uiActions } from "../../toolkit/slices/uiSlice.js";
-import { generatePath, Link, useNavigate } from "react-router-dom";
+import { generatePath, Link, useNavigate, useLocation } from "react-router-dom";
 import { loginPageActions } from "../../toolkit/slices/loginPageSlice.js";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { loginInfoActions } from "../../toolkit/slices/loginInfoSlice.js";
 import { jwtDecode } from "jwt-decode";
 import { fetchWrapper } from "../login/utils/fetchWrapper.js";
 import { menuEnvironmentFetch } from "../../https/environment/environmentFetch.js";
+import { BreadcrumbItems } from "./Breadcrumb.jsx";
+import PasswordCheck from "../user-page/components/user/component/PasswordCheck.jsx";
 
 export const Header = () => {
-  //   const user = useSelector((state) => state.user.users);
+  const location = useLocation();
   const token = useSelector((state) => state.loginInfo.token);
   const user = useSelector((state) => state.loginInfo.user);
   const asideToggle = useSelector((state) => state.ui.asideToggle);
   const menuList = useSelector((state) => state.ui.menu);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
+  const [isPasswordCheckModalOpen, setIsPasswordCheckModalOpen] = useState();
   useEffect(() => {
     const menuEnvironment = async () => {
       const fetchResult = await menuEnvironmentFetch("010000");
@@ -61,6 +63,24 @@ export const Header = () => {
     }
   }, [token, user, dispatch]);
 
+  useEffect(() => {
+    if (!token) {
+      return;
+    }
+
+    const tokenPayload = jwtDecode(token);
+    const shouldForcePasswordChange =
+      tokenPayload.userType === "USER" && tokenPayload.isPasswordReset === "Y";
+
+    if (
+      shouldForcePasswordChange &&
+      (location.pathname !== "/my-page" ||
+        location.search !== "?forcePassword=Y")
+    ) {
+      navigate("/my-page?forcePassword=Y", { replace: true });
+    }
+  }, [token, location.pathname, location.search, navigate]);
+
   const onClickMenuHandler = () => {
     dispatch(uiActions.changeAsideToggle());
   };
@@ -80,7 +100,7 @@ export const Header = () => {
       }
     } catch (error) {
       alert("IP 검증을 할 수 없습니다.", error.message);
-      dispatch(loginPageActions.openModal("NOT_FOUND_USER"));
+      dispatch(loginPageActions.closeModal());
     }
   };
 
@@ -90,9 +110,19 @@ export const Header = () => {
   };
 
   const onClickUserLogoutHandler = () => {
+    setIsPasswordCheckModalOpen(false);
     sessionStorage.removeItem("accessToken");
     dispatch(loginInfoActions.clearLoginInfo());
     navigate("/");
+  };
+
+  const onClickMyPageHandler = (event) => {
+    event.preventDefault();
+    setIsPasswordCheckModalOpen(true);
+  };
+
+  const onClickClosePasswordCheckModalHandler = () => {
+    setIsPasswordCheckModalOpen(false);
   };
 
   const rootItem = menuList.find(
@@ -136,7 +166,7 @@ export const Header = () => {
           ) : (
             <>
               {/* TODO: 관리자 계정일 때 프로필 사진 누를 때 마이페이지 링크 막기 */}
-              <Link to="/my-page">
+              <Link to="/my-page" onClick={onClickMyPageHandler}>
                 <img
                   className="user-img"
                   src={
@@ -171,7 +201,17 @@ export const Header = () => {
           </div>
         </div>
       </header>
-      {/*<BreadcrumbItems/>*/}
+      <BreadcrumbItems />
+      {isPasswordCheckModalOpen && (
+        <PasswordCheck
+          onClose={onClickClosePasswordCheckModalHandler}
+          onSuccess={() => {
+            setIsPasswordCheckModalOpen(false);
+            navigate("/my-page");
+          }}
+          onRestricted={onClickUserLogoutHandler}
+        />
+      )}
     </>
   );
 };
