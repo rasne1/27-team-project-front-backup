@@ -3,11 +3,14 @@ import UserInfo from "./UserInfo";
 import { useDispatch, useSelector } from "react-redux";
 import "../css/inquiry.css";
 import { questionThunk } from "../../../toolkit/slices/questionSlice";
+import { useNavigate } from "react-router-dom";
 
 function QuestionCreateMain() {
   const titleRef = useRef();
   const contentRef = useRef();
   const envIdRef = useRef();
+
+  const navigate = useNavigate();
 
   const questionDispatcher = useDispatch();
 
@@ -103,6 +106,7 @@ function QuestionCreateMain() {
     setFiles([]);
 
     alert("문의가 등록되었습니다.");
+    navigate(`/question/inq`);
   };
 
   return (

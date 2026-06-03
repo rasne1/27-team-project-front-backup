@@ -91,3 +91,17 @@ export const fetchOneQuestion = async (qnaId) => {
     };
   }
 };
+
+export const fetchUserQuestionList = async () => {
+  try {
+    const fetchResult = await fetchWrapper.get(
+      `http://${window.location.hostname}:8080/api/question/inq`,
+    );
+    return fetchResult;
+  } catch (e) {
+    return {
+      result: false,
+      error: "서비스 잠시 중단 되었습니다. 잠시 후 다시 시도해주세요",
+    };
+  }
+};

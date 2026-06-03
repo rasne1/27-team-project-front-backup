@@ -27,6 +27,7 @@ import ChangePasswordView from "../component/login/ChangePasswordView.jsx";
 import SurveyMain from "../component/survey/client/client-response-survey/SurveyMain.jsx";
 import SurveyListMain from "../component/survey/client/client-survey-list/SurveyListMain.jsx";
 import SurveyCancelMain from "../component/survey/client/client-response-cancel/SurveyCancelMain.jsx";
+import { UserInquiryTable } from "../component/userInquiry/UserInquiryTable.jsx";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -144,6 +145,10 @@ export const RouterAppProvider = () => {
         {
           path: "/user/changePassword",
           element: <ChangePasswordView />,
+        },
+        {
+          path: "/question/inq",
+          element: <UserInquiryTable />,
         },
         ...routes,
       ],

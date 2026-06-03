@@ -17,7 +17,7 @@ export default function AnswerBox({ detailData, answerList }) {
 
   function AnswerItem({ answer }) {
     // 코드에서 usrRole 비교해서 className 지정할 생각
-    const isAdminReply = answer.ansName.includes("관리자");
+    const isAdminReply = answer.writeRole.includes("ADMIN");
 
     return (
       <div className="timeline-item">

@@ -4,6 +4,7 @@ import {
   fetchEnvList,
   fetchOneQuestion,
   fetchUserInfo,
+  fetchUserQuestionList,
 } from "../../https/question/questionFetch";
 
 export const questionSlice = createSlice({
@@ -13,6 +14,7 @@ export const questionSlice = createSlice({
     questionDetail: null,
     questionUserInfo: null,
     envList: [],
+    questionUserInq: [],
   },
   reducers: {
     setQuestionList(state, action) {
@@ -26,6 +28,9 @@ export const questionSlice = createSlice({
     },
     setEnvList(state, action) {
       state.envList = action.payload;
+    },
+    setUserInq(state, action) {
+      state.questionUserInq = action.payload;
     },
   },
 });
@@ -87,6 +92,17 @@ export const questionThunk = {
         dispatcher(null);
       } else {
         dispatcher(questionAction.setEnvList(envListData));
+      }
+    };
+  },
+  userInqList() {
+    return async (dispatcher) => {
+      const resultList = await fetchUserQuestionList();
+
+      if (resultList.error) {
+        alert("error");
+      } else {
+        dispatcher(questionAction.setUserInq(resultList));
       }
     };
   },
