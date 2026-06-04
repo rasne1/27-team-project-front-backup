@@ -145,8 +145,22 @@ export const FaqAdminList = ({
           );
         })
       )}
-      {!keyword.trim() && (
+      {!keyword.trim() && pages.length > 0 && (
         <div className={styles.pagination}>
+          <button
+            disabled={pagination.currentPage <= 10}
+            onClick={() =>
+              dispatcher(
+                faqThunks.refreshAdmin(
+                  selectCategory,
+                  pagination.startPage - 10,
+                  10,
+                ),
+              )
+            }
+          >
+            {"<"}
+          </button>
           {pages.map((page) => (
             <button
               key={page}
@@ -157,6 +171,20 @@ export const FaqAdminList = ({
               {page}
             </button>
           ))}
+          <button
+            disabled={pagination.currentPage + 10 > pagination.totalPages}
+            onClick={() =>
+              dispatcher(
+                faqThunks.refreshAdmin(
+                  selectCategory,
+                  pagination.endPage + 10,
+                  10,
+                ),
+              )
+            }
+          >
+            {">"}
+          </button>
         </div>
       )}
       {modalInfo && (

@@ -74,7 +74,7 @@ export const faqThunks = {
         dispatcher(faqActions.error(result.error));
         return;
       }
-      dispatcher(faqActions.refresh(result));
+      dispatcher(faqActions.refresh(result.result));
     };
   },
 
@@ -85,7 +85,7 @@ export const faqThunks = {
         dispatcher(faqActions.error(result.error));
         return;
       }
-      dispatcher(faqActions.refreshAdmin(result));
+      dispatcher(faqActions.refreshAdmin(result.result));
     };
   },
   refreshAdminAllList(envId) {
@@ -96,7 +96,7 @@ export const faqThunks = {
         return;
       }
 
-      dispatcher(faqActions.refreshAdminAllList(result));
+      dispatcher(faqActions.refreshAdminAllList(result.result));
     };
   },
 
@@ -107,7 +107,7 @@ export const faqThunks = {
         dispatcher(faqActions.error(result.error));
         return;
       }
-      dispatcher(faqActions.refreshAllList(result));
+      dispatcher(faqActions.refreshAllList(result.result));
     };
   },
 
@@ -184,7 +184,7 @@ export const faqThunks = {
         dispatcher(faqActions.error(result.error));
         return;
       }
-      dispatcher(faqActions.viewCategoryList(result));
+      dispatcher(faqActions.viewCategoryList(result.result));
     };
   },
   addCategory(category) {

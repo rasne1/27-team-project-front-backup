@@ -78,8 +78,23 @@ export const FaqList = ({ keyword, selectCategory }) => {
           );
         })
       )}
-      {!keyword.trim() && (
+      {!keyword.trim() && pages.length > 0 && (
         <div className={styles.pagination}>
+          <button
+            disabled={pagination.currentPage <= 5}
+            onClick={() =>
+              dispatcher(
+                faqThunks.refresh(
+                  selectCategory,
+                  pagination.startPage - 10,
+                  10,
+                ),
+              )
+            }
+          >
+            {"<"}
+          </button>
+
           {pages.map((page) => (
             <button
               key={page}
@@ -90,6 +105,17 @@ export const FaqList = ({ keyword, selectCategory }) => {
               {page}
             </button>
           ))}
+
+          <button
+            disabled={pagination.currentPage + 5 > pagination.totalPages}
+            onClick={() =>
+              dispatcher(
+                faqThunks.refresh(selectCategory, pagination.endPage + 10, 10),
+              )
+            }
+          >
+            {">"}
+          </button>
         </div>
       )}
     </div>

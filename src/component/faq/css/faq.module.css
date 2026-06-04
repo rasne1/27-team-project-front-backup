@@ -401,3 +401,15 @@ body {
 
   padding: 24px;
 }
+
+.pagination {
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  gap: 8px;
+
+  margin-top: 20px;
+}
