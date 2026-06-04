@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import styles from "../faq/css/Faq.module.css";
 
 import { faqThunks } from "../../toolkit/slices/faqSlice";
+import { Input } from "../template/Input";
+import { MessageInput } from "../template/MessageInput";
 
 export const FaqWrite = ({
   setEditFaq,
@@ -13,11 +15,11 @@ export const FaqWrite = ({
   setIsOpen,
   setSelectCategory,
 }) => {
-  const questionRef = useRef();
+  const [question, setQuestion] = useState("");
 
-  const answerRef = useRef();
+  const [answer, setAnswer] = useState("");
 
-  const categoryRef = useRef();
+  const [envId, setEnvId] = useState(selectCategory);
 
   const dispatcher = useDispatch();
 
@@ -28,27 +30,31 @@ export const FaqWrite = ({
   const [answerError, setAnswerError] = useState("");
 
   useEffect(() => {
-    if (isOpen && !editFaq && categoryRef.current) {
-      categoryRef.current.value = String(selectCategory);
+    if (isOpen && !editFaq) {
+      setEnvId(selectCategory);
     }
   }, [selectCategory, isOpen, editFaq]);
 
   useEffect(() => {
-    if (isOpen && editFaq && categoryRef.current) {
-      questionRef.current.value = editFaq.fqQuestion;
+    if (isOpen && editFaq) {
+      setQuestion("");
 
-      answerRef.current.value = editFaq.fqAnswer;
+      setAnswer("");
 
-      categoryRef.current.value = String(editFaq.envId);
+      setQuestionError("");
+
+      setAnswerError("");
+
+      setQuestion(editFaq.fqQuestion);
+      setAnswer(editFaq.fqAnswer);
+      setEnvId(String(editFaq.envId));
     }
   }, [editFaq, categoryList, isOpen]);
 
   const onSaveButtonClickHandler = async () => {
-    const question = questionRef.current.value;
+    setQuestionError("");
 
-    const answer = answerRef.current.value;
-
-    const envId = categoryRef.current.value;
+    setAnswerError("");
 
     let hasError = false;
 
@@ -80,9 +86,11 @@ export const FaqWrite = ({
       await dispatcher(faqThunks.addFaq(envId, question, answer));
     }
 
-    questionRef.current.value = "";
+    setQuestion("");
 
-    answerRef.current.value = "";
+    setAnswer("");
+
+    await dispatcher(faqThunks.faqAdminList(envId));
 
     setEditFaq(null);
 
@@ -96,9 +104,12 @@ export const FaqWrite = ({
 
     setEditFaq(null);
 
-    questionRef.current.value = "";
+    setQuestion("");
 
-    answerRef.current.value = "";
+    setAnswer("");
+
+    setQuestionError("");
+    setAnswerError("");
   };
 
   return (
@@ -121,22 +132,30 @@ export const FaqWrite = ({
           </div>
 
           <div className={styles.faqWriteBody}>
-            <select ref={categoryRef}>
+            <select value={envId} onChange={(e) => setEnvId(e.target.value)}>
               {categoryList.map((category) => (
                 <option key={category.envId} value={category.envId}>
                   {category.envName}
                 </option>
               ))}
             </select>
-            <input type="text" placeholder="질문 입력" ref={questionRef} />
-            {questionError && (
-              <div className={styles.errorMessage}>{questionError}</div>
-            )}
+            <MessageInput
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              placeholder="질문 입력"
+              message={
+                questionError ? { error: true, content: questionError } : ""
+              }
+            />
 
-            <textarea placeholder="답변 입력" ref={answerRef}></textarea>
             {answerError && (
-              <div className={styles.errorMessage}>{answerError}</div>
+              <div className={styles.errorMessage}> {answerError}</div>
             )}
+            <textarea
+              value={answer}
+              onChange={(e) => setAnswer(e.target.value)}
+              placeholder="답변 입력"
+            />
 
             <button className="submit-btn" onClick={onSaveButtonClickHandler}>
               등록

@@ -1,9 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import styles from "../faq/css/Faq.module.css";
 
-import { faqThunks } from "../../toolkit/slices/faqSlice";
+import { faqActions, faqThunks } from "../../toolkit/slices/faqSlice";
+import { FaqConfirmModal } from "./FaqConfirmModal";
 
 export const FaqAdminList = ({
   selectCategory,
@@ -13,7 +14,9 @@ export const FaqAdminList = ({
 }) => {
   const dispatcher = useDispatch();
 
-  const { adminFaqList, adminAllFaqList, pagination } = useSelector(
+  const [modalInfo, setModalInfo] = useState(null);
+
+  const { adminFaqList, adminAllFaqList, pagination, error } = useSelector(
     (store) => store.faq,
   );
 
@@ -23,29 +26,35 @@ export const FaqAdminList = ({
   }, [selectCategory]);
 
   const onDeleteHandler = async (id) => {
-    if (confirm("삭제하시겠습니까?")) {
-      await dispatcher(faqThunks.deleteFaq(id, selectCategory));
-    }
+    setModalInfo({
+      title: "자주묻는질문",
+      content: "삭제하시겠습니까?",
+      onOkHandler: async () => {
+        await dispatcher(faqThunks.deleteFaq(id, selectCategory));
+        setEditFaq((prev) => {
+          if (prev?.fqId === id) {
+            setIsOpen(false);
 
-    setEditFaq((prev) => {
-      if (prev?.fqId === id) {
-        setIsOpen(false);
+            return null;
+          }
 
-        return null;
-      }
-
-      return prev;
+          return prev;
+        });
+        setModalInfo(null);
+      },
     });
   };
 
   const onRegisterClickHandler = (faqId, fqDisplayYn) => {
-    if (
-      fqDisplayYn === "N"
-        ? confirm("등록하시겠습니까?")
-        : confirm("등록해제 하시겠습니까?")
-    ) {
-      dispatcher(faqThunks.registerFaq(faqId, selectCategory));
-    }
+    setModalInfo({
+      title: "일반 사용자 노출등록",
+      content:
+        fqDisplayYn === "N" ? "등록하시겠습니까?" : "등록해제 하시겠습니까?",
+      onOkHandler: async () => {
+        dispatcher(faqThunks.registerFaq(faqId, selectCategory));
+        setModalInfo(null);
+      },
+    });
   };
 
   const targetList = keyword.trim() ? adminAllFaqList : adminFaqList;
@@ -66,8 +75,17 @@ export const FaqAdminList = ({
 
   return (
     <>
+      {error && (
+        <FaqConfirmModal
+          title="오류"
+          content={error}
+          type="error"
+          onOkHandler={() => dispatcher(faqActions.error(null))}
+          onCancelHandler={() => dispatcher(faqActions.error(null))}
+        />
+      )}
       {filterList.length === 0 ? (
-        <div>질문이 없습니다. 질문을 등록하세요.</div>
+        <h2>등록된 질문이 없습니다.</h2>
       ) : (
         filterList.map((faq) => {
           return (
@@ -140,6 +158,14 @@ export const FaqAdminList = ({
             </button>
           ))}
         </div>
+      )}
+      {modalInfo && (
+        <FaqConfirmModal
+          title={modalInfo.title}
+          content={modalInfo.content}
+          onOkHandler={modalInfo.onOkHandler}
+          onCancelHandler={() => setModalInfo(false)}
+        />
       )}
     </>
   );

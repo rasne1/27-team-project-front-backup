@@ -11,6 +11,8 @@ import {
   fetchSurveyPreviewTextAnswer,
   fetchSurveyPreviewParticipation,
   fetchUpdateSurveyStatus,
+  fetchSaveSurvey,
+  fetchDeleteSurvey,
   //   fetchSurveyCompareStat,
   //   fetchSurveyCompareRanking,
 } from "../../https/survey/surveyFetch";
@@ -28,6 +30,7 @@ export const surveySlice = createSlice({
       endPage: 1,
       hasPrevPage: false,
       hasNextPage: false,
+      copySurveyId: null,
     },
     selectedSurveyId: null,
     participants: [],
@@ -83,6 +86,12 @@ export const surveySlice = createSlice({
       if (state.surveyDetail) {
         state.surveyDetail.svStatus = action.payload;
       }
+    },
+    setCopySurveyId: (state, action) => {
+      state.copySurveyId = action.payload;
+    },
+    deleteSurveyFromList: (state, action) => {
+      state.surveys = state.surveys.filter((s) => s.svId !== action.payload);
     },
     // setSelectedSurveyId: (state, action) => {
     //   state.selectedSurveyId = action.payload;
@@ -194,6 +203,16 @@ export const surveyThunks = {
       }
     };
   },
+  deleteSurvey(svId) {
+    return async (dispatcher) => {
+      const result = await fetchDeleteSurvey(svId);
+      if (result?.result) {
+        dispatcher(surveyActions.deleteSurveyFromList(svId));
+        dispatcher(surveyActions.selectSurvey(null));
+        dispatcher(surveyActions.setSurveyDetail(null));
+      }
+    };
+  },
 
   // getSurveyCompareStat(svId) {
   //   return async (dispatcher) => {
@@ -219,18 +238,18 @@ export const surveyThunks = {
   //   };
   // },
 
-  // saveSurvey(surveyData) {
-  //   return async (dispatcher) => {
-  //     const result = await fetchSaveSurvey(surveyData);
-  //     if (result.surveyId) {
-  //       dispatcher(surveyActions.setSelectedSurveyId(result.surveyId));
-  //     }
-  //     if (result.errors) {
-  //       alert(result.errors);
-  //     }
-  //     console.log("저장 완료:", result);
-  //   };
-  // },
+  saveSurvey(surveyData) {
+    return async (dispatcher) => {
+      const result = await fetchSaveSurvey(surveyData);
+      if (result.surveyId) {
+        dispatcher(surveyActions.setSelectedSurveyId(result.surveyId));
+      }
+      if (result.errors) {
+        alert(result.errors);
+      }
+      console.log("저장 완료:", result);
+    };
+  },
 
   // updateSurvey(surveyId, surveyData) {
   //   return async (dispatcher) => {

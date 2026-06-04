@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import styles from "../faq/css/Faq.module.css";
-import { faqThunks } from "../../toolkit/slices/faqSlice";
+import { faqActions, faqThunks } from "../../toolkit/slices/faqSlice";
+import { FaqConfirmModal } from "./FaqConfirmModal";
 
 export const FaqList = ({ keyword, selectCategory }) => {
   const [openId, setOpenId] = useState(null);
@@ -11,7 +12,9 @@ export const FaqList = ({ keyword, selectCategory }) => {
     setOpenId((prev) => (prev === id ? null : id));
   };
 
-  const { faqList, allFaqList, pagination } = useSelector((store) => store.faq);
+  const { faqList, allFaqList, pagination, error } = useSelector(
+    (store) => store.faq,
+  );
 
   const dispatcher = useDispatch();
   useEffect(() => {
@@ -36,6 +39,15 @@ export const FaqList = ({ keyword, selectCategory }) => {
 
   return (
     <div className={styles.faqUserList}>
+      {error && (
+        <FaqConfirmModal
+          title="오류"
+          content={error}
+          type="error"
+          onOkHandler={() => dispatcher(faqActions.error(null))}
+          onCancelHandler={() => dispatcher(faqActions.error(null))}
+        />
+      )}
       {filterList.length === 0 ? (
         <div>질문이 없습니다. 관리자에게 문의하세요.</div>
       ) : (

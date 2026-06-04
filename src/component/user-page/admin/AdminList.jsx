@@ -27,35 +27,32 @@ export const AdminList = () => {
   const startDateRef = useRef();
   const endDateRef = useRef();
 
-  const fetchAdminData = useCallback(
-    async (page = currentPage, size = pageSize) => {
-      const searchRequestBody = {
-        currentPage: page,
-        pageSize: size,
-        usrId: usrIdRef.current?.value || "",
-        usrName: usrNameRef.current?.value || "",
-        usrEmail: usrEmailRef.current?.value || "",
-        usrCompanyName: usrCompanyNameRef.current?.value || "",
-        startDate: startDateRef.current?.value || "",
-        endDate: endDateRef.current?.value || "",
-      };
+  const fetchAdminData = useCallback(async (page, size) => {
+    const searchRequestBody = {
+      currentPage: page,
+      pageSize: size,
+      usrId: usrIdRef.current?.value || "",
+      usrName: usrNameRef.current?.value || "",
+      usrEmail: usrEmailRef.current?.value || "",
+      usrCompanyName: usrCompanyNameRef.current?.value || "",
+      startDate: startDateRef.current?.value || "",
+      endDate: endDateRef.current?.value || "",
+    };
 
-      setIsLoading(true);
+    setIsLoading(true);
 
-      try {
-        const fetchResult = await adminSearchFetch(searchRequestBody);
-        if (fetchResult.message) {
-          alert(fetchResult.message);
-          return;
-        }
-        setAdminList(fetchResult.result || []);
-        setPaginationInfo(fetchResult.pagination || null);
-      } finally {
-        setIsLoading(false);
+    try {
+      const fetchResult = await adminSearchFetch(searchRequestBody);
+      if (fetchResult.message) {
+        alert(fetchResult.message);
+        return;
       }
-    },
-    [],
-  );
+      setAdminList(fetchResult.result || []);
+      setPaginationInfo(fetchResult.pagination || null);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     fetchAdminData(currentPage, pageSize);
@@ -145,7 +142,8 @@ export const AdminList = () => {
           type="button"
           className={`ok-btn ${style.okBtn}`}
           onClick={handleSearch}
-          disabled={isLoading}>
+          disabled={isLoading}
+        >
           검색
         </button>
       </div>
