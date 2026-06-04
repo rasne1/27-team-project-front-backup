@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import "./css/surveyCreate.css";
@@ -162,15 +162,12 @@ const buildSectionsFromQuestions = (flatQuestions) => {
 };
 
 const SurveyCreate = () => {
-  const { surveyCategory } = useParams();
+  const { surveyCategory, svId } = useParams();
+
+  const isEditMode = !!svId;
+
   const navigate = useNavigate();
   const dispatch = useDispatch();
-
-  const { selectedSurveyId, surveyDetail, surveyQuestions, copySurveyId } =
-    useSelector((state) => state.survey);
-
-  const isEditMode = !!selectedSurveyId && !!surveyDetail;
-  const isCopyMode = !!copySurveyId && !selectedSurveyId;
 
   const getSurveyEnvId = (category) => {
     switch (category) {
@@ -201,33 +198,100 @@ const SurveyCreate = () => {
   });
 
   useEffect(() => {
-    if (isCopyMode) {
-      dispatch(surveyThunks.getSurveyDetail(copySurveyId));
-      dispatch(surveyThunks.getSurveyQuestions(copySurveyId));
+    if (!isEditMode) {
+      return;
     }
-  }, [isCopyMode, copySurveyId, dispatch]);
 
-  useEffect(() => {
-    if (!isEditMode && !isCopyMode) return;
-    if (!surveyDetail) return;
+    const loadSurvey = async () => {
+      const currentIp = window.location.hostname;
 
-    const sections = buildSectionsFromQuestions(surveyQuestions);
+      try {
+        const surveyInfo = await fetchWrapper.get(
+          `http://${currentIp}:8080/api/surveys/${svId}`,
+        );
 
-    setSurveyData({
-      title: isCopyMode
-        ? `${surveyDetail.svTitle} (복사본)`
-        : (surveyDetail.svTitle ?? ""),
-      subtitle: surveyDetail.svSubTitle ?? "",
-      overview: surveyDetail.svOverview ?? "",
-      startDate: surveyDetail.svStartDate ?? "",
-      endDate: surveyDetail.svEndDate ?? "",
-      envId: surveyDetail.envId ?? surveyEnvId,
-      expectedCompletionTime: String(
-        surveyDetail.svExpectedCompletionTime ?? "",
-      ),
-      sections: sections.length > 0 ? sections : [createDefaultSection()],
-    });
-  }, [surveyDetail, surveyQuestions, isEditMode, isCopyMode, surveyEnvId]);
+        const surveyDetail = await fetchWrapper.get(
+          `http://${currentIp}:8080/api/surveys/${svId}/edit-detail`,
+        );
+
+        const detailRows = surveyDetail.result ?? [];
+
+        const sectionMap = new Map();
+
+        detailRows.forEach((row) => {
+          const sectionKey = `${row.ptOrder}-${row.ptTitle}`;
+
+          if (!sectionMap.has(sectionKey)) {
+            sectionMap.set(sectionKey, {
+              id: createClientId(),
+              sectionName: row.ptTitle,
+              questions: [],
+            });
+          }
+
+          const section = sectionMap.get(sectionKey);
+
+          let question = section.questions.find(
+            (item) => item.qstId === row.qstId,
+          );
+
+          if (!question) {
+            question = {
+              id: createClientId(),
+              qstId: row.qstId,
+              type:
+                row.envId === "050100"
+                  ? "척도형"
+                  : row.envId === "050200"
+                    ? "입력형"
+                    : "선택형",
+              content: row.qstContent,
+              scaleCount: "",
+              scaleLabels: [],
+              options: [],
+            };
+
+            section.questions.push(question);
+          }
+
+          if (row.optContent) {
+            if (row.envId === "050100") {
+              question.scaleLabels.push(row.optContent);
+            } else if (row.envId === "050300") {
+              question.options.push(row.optContent);
+            }
+          }
+        });
+
+        const sections = Array.from(sectionMap.values());
+
+        sections.forEach((section) => {
+          section.questions.forEach((question) => {
+            if (question.type === "척도형" && question.scaleLabels.length > 0) {
+              question.scaleCount = String(question.scaleLabels.length);
+            }
+          });
+        });
+
+        setSurveyData({
+          title: surveyInfo.result.svTitle ?? "",
+          subtitle: surveyInfo.result.svSubTitle ?? "",
+          overview: surveyInfo.result.svOverview ?? "",
+          startDate: surveyInfo.result.svStartDate ?? "",
+          endDate: surveyInfo.result.svEndDate ?? "",
+          expectedCompletionTime:
+            surveyInfo.result.svExpectedCompletionTime ?? "",
+          envId: surveyInfo.result.envId ?? "",
+          sections,
+        });
+      } catch (error) {
+        console.error(error);
+        alert("설문 정보를 불러오지 못했습니다.");
+      }
+    };
+
+    loadSurvey();
+  }, [svId, isEditMode]);
 
   const onBasicInfoChange = (field, value) => {
     setSurveyData((prev) => ({ ...prev, [field]: value }));
@@ -587,24 +651,37 @@ const SurveyCreate = () => {
     };
 
     try {
-      // 변경
-      const url = isEditMode
-        ? `http://${currentIp}:8080/api/surveys/${selectedSurveyId}`
-        : `http://${currentIp}:8080/api/surveys/create`;
+      let result;
 
-      const result = isEditMode
-        ? await fetchWrapper.put(url, requestBody)
-        : await fetchWrapper.post(url, requestBody);
+      if (isEditMode) {
+        result = await fetchWrapper.put(
+          `http://${currentIp}:8080/api/surveys/${svId}`,
+          requestBody,
+        );
+      } else {
+        result = await fetchWrapper.post(
+          `http://${currentIp}:8080/api/surveys/create`,
+          requestBody,
+        );
+      }
 
       if (result.result) {
-        alert("설문이 저장되었습니다.");
-        dispatch(surveyActions.setCopySurveyId(null));
-        navigate(`/survey-list/${surveyCategory}`);
+        alert(isEditMode ? "설문이 수정되었습니다." : "설문이 저장되었습니다.");
+
+        navigate(-1);
       } else {
-        alert("설문 저장에 실패했습니다.");
+        alert(
+          isEditMode
+            ? "설문 수정에 실패했습니다."
+            : "설문 저장에 실패했습니다.",
+        );
       }
-    } catch (error) {
-      alert("설문 저장 중 오류가 발생했습니다.");
+    } catch {
+      alert(
+        isEditMode
+          ? "설문 수정 중 오류가 발생했습니다."
+          : "설문 저장 중 오류가 발생했습니다.",
+      );
     }
   };
 

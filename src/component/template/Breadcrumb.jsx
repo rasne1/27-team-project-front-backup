@@ -112,7 +112,7 @@ export const BreadcrumbItems = () => {
     faqadmin: "/faqadmin",
     faquser: "/faquser",
     inq: "/inq",
-    environment: "/envrionement",
+    environment: "/environement",
 
     "my-page": "/my-page",
     "user-list": "/user-list",

@@ -1,6 +1,9 @@
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { surveyActions } from "../../../../toolkit/slices/surveySlice.js";
+import {
+  surveyActions,
+  surveyThunks,
+} from "../../../../toolkit/slices/surveySlice.js";
 import styles from "./SurveyStatusModal.module.css";
 
 const envTypeMap = {
@@ -16,12 +19,26 @@ const SurveySection = ({ surveyDetail, currentStatus }) => {
 
   const isEditable = currentStatus === "작성중";
 
+  const surveyCategoryMap = {
+    "070100": "demand",
+    "070200": "prepost",
+    "070300": "satisfaction",
+  };
+
   const onEditButtonClickHandler = () => {
     dispatch(surveyActions.selectSurvey(surveyDetail?.svId));
-    // todo: 관련 설문 분야에 따른 페이지로 이동해야함 + 작성 내용 그대로 남아있어야함
-    const currentPathSegments = location.pathname.split("/");
-    const category = currentPathSegments[2];
-    navigate(`/survey-list/${category}/surveyCreate`);
+
+    const category = surveyCategoryMap[surveyDetail?.envId];
+
+    navigate(`/survey-list/${category}/surveyCreate/${surveyDetail.svId}`);
+  };
+  const onDeleteButtonClickHandler = () => {
+    const ok = window.confirm(
+      `"${surveyDetail?.svTitle}" 설문을 삭제하시겠습니까?`,
+    );
+    if (!ok) return;
+    dispatch(surveyThunks.deleteSurvey(surveyDetail?.svId));
+    navigate(-1);
   };
 
   const groupedByPart = (surveyQuestions ?? []).reduce((acc, row) => {
@@ -40,12 +57,20 @@ const SurveySection = ({ surveyDetail, currentStatus }) => {
         <span className={styles.sectionTitle}>설문 문항</span>
         <div className={styles.sectionBtns}>
           {isEditable && (
-            <button
-              className={`${styles.customBtn} ${styles.btnOutline}`}
-              onClick={onEditButtonClickHandler}
-            >
-              수정
-            </button>
+            <>
+              <button
+                className={`${styles.customBtn} ${styles.btnOutline} ${styles.btnDelete}`}
+                onClick={onDeleteButtonClickHandler}
+              >
+                삭제
+              </button>
+              <button
+                className={`${styles.customBtn} ${styles.btnOutline}`}
+                onClick={onEditButtonClickHandler}
+              >
+                수정
+              </button>
+            </>
           )}
         </div>
       </div>

@@ -8,38 +8,6 @@ const scoreMap = {
   "매우 만족": 5,
 };
 
-const questionConfig = [
-  {
-    title: "종합 만족도",
-    question: "제공된 시스템의 전반적인 반응 속도에 만족하십니까?",
-  },
-
-  {
-    title: "직무 활용도",
-    question: "UI/UX 디자인 및 화면 배치가 직관적이라고 생각하십니까?",
-  },
-
-  {
-    title: "생산성 향상",
-    question: "기능의 안내 문구나 에러 메시지는 이해하기 쉬우셨습니까?",
-  },
-
-  {
-    title: "수요 반영",
-    question: "주로 어떤 디바이스(기기)를 통해 이 시스템에 접속하십니까?",
-  },
-
-  {
-    title: "지속적 참여",
-    question: "시스템을 주로 활용하는 일주일 중 빈도는 어떻게 되십니까?",
-  },
-
-  {
-    title: "전반적 만족도",
-    question: "이 시스템을 알게 된 주된 경로를 선택해 주세요.",
-  },
-];
-
 const SurveyPreviewFieldAndResult1 = ({
   sectionStat,
   questions,
@@ -55,7 +23,6 @@ const SurveyPreviewFieldAndResult1 = ({
     }
 
     let totalScore = 0;
-
     let totalCount = 0;
 
     targetRows.forEach((row) => {
@@ -68,7 +35,6 @@ const SurveyPreviewFieldAndResult1 = ({
       const count = Number(row.answCount ?? 0);
 
       totalScore += score * count;
-
       totalCount += count;
     });
 
@@ -96,12 +62,10 @@ const SurveyPreviewFieldAndResult1 = ({
       <thead>
         <tr>
           <th>구분</th>
-          <th>종합 만족도</th>
-          <th>직무 활용도</th>
-          <th>생산성 향상</th>
-          <th>수요 반영</th>
-          <th>지속적 참여</th>
-          <th>전반적 만족도</th>
+
+          {questions?.map((question, index) => (
+            <th key={question.qstContent}>Q{index + 1}</th>
+          ))}
         </tr>
       </thead>
 
@@ -109,8 +73,10 @@ const SurveyPreviewFieldAndResult1 = ({
         <tr>
           <td>훈련기관</td>
 
-          {questionConfig.map((item) => (
-            <td key={item.question}>{calculateAverage(item.question)}</td>
+          {questions?.map((question) => (
+            <td key={question.qstContent}>
+              {calculateAverage(question.qstContent)}
+            </td>
           ))}
         </tr>
 
@@ -119,9 +85,9 @@ const SurveyPreviewFieldAndResult1 = ({
             <tr>
               <td>{compareData.previousYear}년 전체</td>
 
-              {questionConfig.map((item) => (
-                <td key={item.question}>
-                  {compareData?.[item.question] ?? "-"}
+              {questions?.map((question) => (
+                <td key={question.qstContent}>
+                  {compareData?.[question.qstContent] ?? "-"}
                 </td>
               ))}
             </tr>
@@ -129,10 +95,10 @@ const SurveyPreviewFieldAndResult1 = ({
             <tr>
               <td>GAP</td>
 
-              {questionConfig.map((item) => {
-                const current = Number(calculateAverage(item.question));
+              {questions?.map((question) => {
+                const current = Number(calculateAverage(question.qstContent));
 
-                const compare = Number(compareData?.[item.question]);
+                const compare = Number(compareData?.[question.qstContent]);
 
                 const gap =
                   Number.isNaN(current) || Number.isNaN(compare)
@@ -140,7 +106,7 @@ const SurveyPreviewFieldAndResult1 = ({
                     : current - compare;
 
                 return (
-                  <td key={item.question} className={getGapStyle(gap)}>
+                  <td key={question.qstContent} className={getGapStyle(gap)}>
                     {gap === null ? "-" : gap.toFixed(2)}
                   </td>
                 );
