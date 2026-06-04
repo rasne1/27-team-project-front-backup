@@ -369,6 +369,7 @@ const SurveyMain = () => {
 
       <QuestionCard
         currentQuestion={currentQuestion}
+        currentNumber={currentNumber}
         answers={answers}
         onAnswerChange={onAnswerChangeHandler}
       />
