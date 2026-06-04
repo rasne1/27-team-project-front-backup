@@ -11,7 +11,8 @@ const Pagination = ({ pagination, onPageChange }) => {
         disabled={!pagination.hasPrevPage}
         onClick={() => {
           onPageChange(pagination.currentPage - 1);
-        }}>
+        }}
+      >
         &lt;
       </button>
       {pages.map((page) => {
@@ -21,7 +22,8 @@ const Pagination = ({ pagination, onPageChange }) => {
             key={page}
             onClick={() => {
               onPageChange(page);
-            }}>
+            }}
+          >
             {page}
           </button>
         );
@@ -29,7 +31,8 @@ const Pagination = ({ pagination, onPageChange }) => {
       <button
         type="button"
         disabled={!pagination.hasNextPage}
-        onClick={() => onPageChange(pagination.currentPage + 1)}>
+        onClick={() => onPageChange(pagination.currentPage + 1)}
+      >
         &gt;
       </button>
     </div>
