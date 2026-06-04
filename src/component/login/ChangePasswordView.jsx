@@ -25,7 +25,10 @@ const ChangePasswordView = () => {
         );
         setIsValidating(false);
       } catch (error) {
-        alert(error.message);
+        alert(
+          error.message ||
+            "이미 사용되었거나 만료된 링크입니다. 비밀번호 찾기를 다시 진행해주세요.",
+        );
         navigate("/");
       }
     };
