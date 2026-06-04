@@ -25,8 +25,8 @@ const ChangePasswordView = () => {
         );
         setIsValidating(false);
       } catch (error) {
-        console.log(
-          error.message ||
+        alert(
+          error.response.message ||
             "이미 사용되었거나 만료된 링크입니다. 비밀번호 찾기를 다시 진행해주세요.",
         );
         navigate("/");
@@ -36,7 +36,7 @@ const ChangePasswordView = () => {
     if (token) {
       checkToken();
     } else {
-      console.log(
+      alert(
         "이미 사용되었거나 만료된 링크입니다. 비밀번호 찾기를 다시 진행해주세요.",
       );
       navigate("/");
@@ -75,7 +75,8 @@ const ChangePasswordView = () => {
       navigate("/");
     } catch (error) {
       alert(
-        error.message || "비밀번호 변경에 실패했습니다. 다시 시도해 주세요.",
+        error.response.message ||
+          "비밀번호 변경에 실패했습니다. 다시 시도해 주세요.",
       );
     }
   };

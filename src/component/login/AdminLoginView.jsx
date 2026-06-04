@@ -29,7 +29,7 @@ export const AdminLoginView = () => {
       dispatch(loginInfoActions.setToken(data.token));
       dispatch(loginPageActions.closeModal());
     } catch (error) {
-      console.log(error.message);
+      alert(error.response.message);
     }
   };
 

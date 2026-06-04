@@ -55,8 +55,8 @@ export const Header = () => {
             `http://${currentIp}:8080/api/${userType}/loginInfo`,
           );
           dispatch(loginInfoActions.setUserInfo(response));
-        } catch (error) {
-          console.error("정보 로드 실패:", error.message);
+        } catch {
+          alert("회원 정보를 가져올 수 없습니다.");
         }
       };
       fetchCurrentUserInfo();
@@ -91,15 +91,15 @@ export const Header = () => {
       const response = await fetch(
         `http://${currentIp}:8080/api/admin/checkIp`,
       );
-      const result = await response.json();
+      const data = await response.json();
 
-      if (result.isAllowed) {
+      if (data.result.isAllowed) {
         dispatch(loginPageActions.openModal("ADMIN"));
       } else {
         dispatch(loginPageActions.openModal("ADMIN_IP_ACCESS_FAIL"));
       }
     } catch (error) {
-      alert("IP 검증을 할 수 없습니다.", error.message);
+      alert("IP 검증을 할 수 없습니다.", error.response.message);
       dispatch(loginPageActions.closeModal());
     }
   };
@@ -151,12 +151,14 @@ export const Header = () => {
             <>
               <span
                 className="cursor-pointer"
-                onClick={onClickAdminLoginHandler}>
+                onClick={onClickAdminLoginHandler}
+              >
                 관리자 로그인
               </span>
               <span
                 className="cursor-pointer"
-                onClick={onClickUserLoginHandler}>
+                onClick={onClickUserLoginHandler}
+              >
                 로그인
               </span>
               <Link to="/sign-up">

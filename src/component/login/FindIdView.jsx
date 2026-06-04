@@ -6,6 +6,7 @@ import { AuthActionLink } from "./layout/AuthActionLink";
 import { AuthLayout } from "./layout/AuthLayout";
 import { useRef } from "react";
 import { Input } from "../template/Input";
+import { fetchWrapper } from "./utils/fetchWrapper";
 
 export const FindIdView = () => {
   const dispatch = useDispatch();
@@ -26,11 +27,10 @@ export const FindIdView = () => {
 
     try {
       const currentIp = window.location.hostname;
-      const response = await fetch(`http://${currentIp}:8080/api/user/findId`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(findIdData),
-      });
+      const response = await fetchWrapper.post(
+        `http://${currentIp}:8080/api/user/findId`,
+        findIdData,
+      );
 
       if (!response.ok) {
         dispatch(loginPageActions.changeView("NOT_FOUND_USER"));
@@ -57,7 +57,7 @@ export const FindIdView = () => {
         );
       }
     } catch (error) {
-      console.error("아이디 찾기 실패:", error.message);
+      alert(error.response.message);
     }
   };
 
