@@ -57,7 +57,7 @@ export const FindIdView = () => {
         );
       }
     } catch (error) {
-      alert(error.message);
+      alert(error.response.message);
     }
   };
 

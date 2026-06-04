@@ -41,7 +41,7 @@ export const FindPasswordView = () => {
         dispatch(loginPageActions.changeView("NOT_FOUND_PWD"));
       }
     } catch (error) {
-      alert(error.message);
+      alert(error.responsemessage);
       dispatch(loginPageActions.changeView("NOT_FOUND_PWD"));
     }
   };
