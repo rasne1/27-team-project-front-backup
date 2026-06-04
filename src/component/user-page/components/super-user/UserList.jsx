@@ -380,8 +380,7 @@ const UserList = () => {
             id="withdrawUserFilter"
             type="select"
             ref={withdrawUserFilterRef}
-            defaultValue={defaultSearchKeyword.withdrawUserFilter}
-          >
+            defaultValue={defaultSearchKeyword.withdrawUserFilter}>
             <option value="EXCLUDE">탈퇴 사용자 제외</option>
             <option value="ALL">탈퇴 사용자 포함</option>
             <option value="ONLY">탈퇴 사용자만</option>
@@ -391,8 +390,7 @@ const UserList = () => {
             type="button"
             className={`ok-btn ${style.okBtn}`}
             onClick={handleSearch}
-            disabled={isLoading}
-          >
+            disabled={isLoading}>
             검색
           </button>
         </div>
@@ -430,8 +428,7 @@ const UserList = () => {
             type="button"
             className={`submit-btn ${style.footerBtn}`}
             onClick={onDownloadHandler}
-            disabled={isLoading}
-          >
+            disabled={isLoading}>
             Excel 다운로드
           </button>
         </div>
@@ -440,16 +437,14 @@ const UserList = () => {
             type="button"
             className={`cancel-btn ${style.footerBtn}`}
             onClick={() => buttonClickHandler("password")}
-            disabled={isLoading || selectedUserPkIds.length === 0}
-          >
+            disabled={isLoading || selectedUserPkIds.length === 0}>
             비밀번호 초기화
           </button>
           <button
             type="button"
             className={`cancel-btn ${style.footerBtn}`}
             onClick={() => buttonClickHandler("delete")}
-            disabled={isLoading || selectedUserPkIds.length === 0}
-          >
+            disabled={isLoading || selectedUserPkIds.length === 0}>
             사용자 탈퇴
           </button>
         </div>
@@ -480,16 +475,14 @@ const UserList = () => {
                 type="button"
                 className="cancel-btn"
                 onClick={closeButtonClickHandler}
-                disabled={isLoading}
-              >
+                disabled={isLoading}>
                 취소
               </button>
               <button
                 type="button"
                 className="submit-btn"
                 onClick={passwordChangeButtonClickHandler}
-                disabled={isLoading}
-              >
+                disabled={isLoading}>
                 변경
               </button>
             </div>
@@ -522,16 +515,14 @@ const UserList = () => {
                 type="button"
                 className="cancel-btn"
                 onClick={closeButtonClickHandler}
-                disabled={isLoading}
-              >
+                disabled={isLoading}>
                 취소
               </button>
               <button
                 type="button"
                 className="cancel-btn"
                 onClick={deleteButtonClickHandler}
-                disabled={isLoading}
-              >
+                disabled={isLoading}>
                 탈퇴
               </button>
             </div>
