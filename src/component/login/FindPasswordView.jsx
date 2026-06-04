@@ -6,6 +6,7 @@ import { AuthActionLink } from "./layout/AuthActionLink";
 import { AuthLayout } from "./layout/AuthLayout";
 import { useRef } from "react";
 import { Input } from "../template/Input";
+import { fetchWrapper } from "./utils/fetchWrapper";
 
 export const FindPasswordView = () => {
   const dispatch = useDispatch();
@@ -26,29 +27,22 @@ export const FindPasswordView = () => {
 
     try {
       const currentIp = window.location.hostname;
-      const response = await fetch(
+      const response = await fetchWrapper.post(
         `http://${currentIp}:8080/api/user/findPassword`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(findPasswordData),
-        },
+        findPasswordData,
       );
 
-      if (!response.ok) {
-        dispatch(loginPageActions.changeView("NOT_FOUND_PWD"));
-        return;
-      }
+      dispatch(loginPageActions.changeView("FOUND_PWD"));
 
-      const data = await response.json();
-
-      if (data.success) {
+      if (response.success) {
         dispatch(loginPageActions.changeView("FOUND_PWD"));
       } else {
-        dispatch(dispatch(loginPageActions.changeView("NOT_FOUND_PWD")));
+        alert(response.message || "가입된 정보가 없습니다.  ");
+        dispatch(loginPageActions.changeView("NOT_FOUND_PWD"));
       }
     } catch (error) {
-      console.error("비밀번호 찾기 실패:", error.message);
+      alert(error.message);
+      dispatch(loginPageActions.changeView("NOT_FOUND_PWD"));
     }
   };
 

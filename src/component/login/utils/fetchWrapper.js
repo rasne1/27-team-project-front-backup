@@ -29,25 +29,20 @@ async function request(method, url, body) {
   const response = await fetch(url, options);
 
   if (!response.ok) {
-    const errorBody = await response.json();
-    const errorMessage = errorBody.message || errorMessage;
-    if (response.status === 401) {
-      alert("아이디 비밀번호가 틀리거나 30분 뒤에 다시 로그인해주세요.");
+    throw new Error("서버 통신 장애가 발생했습니다.");
+  }
+
+  const responseDTO = await response.json();
+  const result = responseDTO.result;
+
+  if (result && result.status && result.status !== 200) {
+    const errorMessage = result.message || "요청 처리 중 오류가 발생했습니다.";
+
+    if (result.status === 401) {
       sessionStorage.removeItem("accessToken");
-    } else if (response.status === 403) {
-      alert(errorMessage || "접근 권한이 없습니다. (관리자 전용)");
-    } else if (response.status === 400) {
-      alert(errorMessage || "올바른 값을 입력해주세요");
-    } else if (response.status === 423) {
-      alert(errorMessage || "비밀번호를 5번 이상 틀려 메일을 보냈습니다.");
     }
     throw new Error(errorMessage);
   }
 
-  const contentType = response.headers.get("content-type");
-  if (contentType && contentType.includes("application/json")) {
-    return await response.json();
-  } else {
-    return await response.text(); // ResponseEntity<String> 대응
-  }
+  return result || {};
 }

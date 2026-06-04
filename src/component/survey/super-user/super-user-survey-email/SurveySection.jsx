@@ -1,6 +1,9 @@
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { surveyActions } from "../../../../toolkit/slices/surveySlice.js";
+import {
+  surveyActions,
+  surveyThunks,
+} from "../../../../toolkit/slices/surveySlice.js";
 import styles from "./SurveyStatusModal.module.css";
 
 const envTypeMap = {
@@ -29,6 +32,14 @@ const SurveySection = ({ surveyDetail, currentStatus }) => {
 
     navigate(`/survey-list/${category}/surveyCreate/${surveyDetail.svId}`);
   };
+  const onDeleteButtonClickHandler = () => {
+    const ok = window.confirm(
+      `"${surveyDetail?.svTitle}" 설문을 삭제하시겠습니까?`,
+    );
+    if (!ok) return;
+    dispatch(surveyThunks.deleteSurvey(surveyDetail?.svId));
+    navigate(-1);
+  };
 
   const groupedByPart = (surveyQuestions ?? []).reduce((acc, row) => {
     const part = row.ptTitle;
@@ -46,12 +57,20 @@ const SurveySection = ({ surveyDetail, currentStatus }) => {
         <span className={styles.sectionTitle}>설문 문항</span>
         <div className={styles.sectionBtns}>
           {isEditable && (
-            <button
-              className={`${styles.customBtn} ${styles.btnOutline}`}
-              onClick={onEditButtonClickHandler}
-            >
-              수정
-            </button>
+            <>
+              <button
+                className={`${styles.customBtn} ${styles.btnOutline} ${styles.btnDelete}`}
+                onClick={onDeleteButtonClickHandler}
+              >
+                삭제
+              </button>
+              <button
+                className={`${styles.customBtn} ${styles.btnOutline}`}
+                onClick={onEditButtonClickHandler}
+              >
+                수정
+              </button>
+            </>
           )}
         </div>
       </div>

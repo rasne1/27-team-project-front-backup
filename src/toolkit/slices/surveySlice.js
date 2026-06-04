@@ -12,6 +12,7 @@ import {
   fetchSurveyPreviewParticipation,
   fetchUpdateSurveyStatus,
   fetchSaveSurvey,
+  fetchDeleteSurvey,
   //   fetchSurveyCompareStat,
   //   fetchSurveyCompareRanking,
 } from "../../https/survey/surveyFetch";
@@ -88,6 +89,9 @@ export const surveySlice = createSlice({
     },
     setCopySurveyId: (state, action) => {
       state.copySurveyId = action.payload;
+    },
+    deleteSurveyFromList: (state, action) => {
+      state.surveys = state.surveys.filter((s) => s.svId !== action.payload);
     },
     // setSelectedSurveyId: (state, action) => {
     //   state.selectedSurveyId = action.payload;
@@ -196,6 +200,16 @@ export const surveyThunks = {
       if (result?.result) {
         dispatcher(surveyActions.updateSurveyDetailStatus(svStatus));
         dispatcher(surveyActions.updateSurveyStatusById({ svId, svStatus }));
+      }
+    };
+  },
+  deleteSurvey(svId) {
+    return async (dispatcher) => {
+      const result = await fetchDeleteSurvey(svId);
+      if (result?.result) {
+        dispatcher(surveyActions.deleteSurveyFromList(svId));
+        dispatcher(surveyActions.selectSurvey(null));
+        dispatcher(surveyActions.setSurveyDetail(null));
       }
     };
   },

@@ -1,4 +1,5 @@
 import { fetchWrapper } from "../../component/login/utils/fetchWrapper";
+import { fetchBlob } from "../../utils/excelDownload";
 
 export const userFetch = async (searchKeyword) => {
   try {
@@ -163,17 +164,28 @@ export const userFetchChangePassword = async (
   }
 };
 
-export const userFetchExcelDownload = async (searchKeyword) => {
-  try {
-    const queryString = new URLSearchParams(searchKeyword).toString();
-    await fetchWrapper.get(
-      `http://${window.location.hostname}:8080/api/user/excel/download?${queryString}`,
-    );
+export const userFetchExcelDownload = async (searchKeyword, reason) => {
+  const queryString = new URLSearchParams({
+    ...searchKeyword,
+    reason,
+  }).toString();
 
-    return { body: true };
-  } catch {
-    return {
-      message: "엑셀 파일을 생성하지 못했습니다.",
-    };
-  }
+  const blob = await fetchBlob(
+    `http://${window.location.hostname}:8080/api/user/excel/download?${queryString}`,
+  );
+
+  const url = window.URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "사원정보.xlsx";
+
+  document.body.appendChild(a);
+
+  a.click();
+
+  a.remove();
+
+  URL.revokeObjectURL(url);
 };

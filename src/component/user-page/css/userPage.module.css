@@ -455,3 +455,32 @@
   justify-content: flex-end;
   gap: 0.875rem;
 }
+.modalOverlay {
+  position: fixed;
+
+  top: 0;
+  left: 0;
+
+  width: 100vw;
+  height: 100vh;
+
+  background-color: rgba(0, 0, 0, 0.4);
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  z-index: 999;
+}
+
+.modalContainer {
+  width: 420px;
+
+  background-color: white;
+
+  border-radius: 14px;
+
+  padding: 24px;
+}
