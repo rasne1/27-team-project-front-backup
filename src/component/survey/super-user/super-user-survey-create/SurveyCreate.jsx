@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import "./css/surveyCreate.css";
 import SurveyBasicCard from "./SurveyBasicCard";
@@ -27,7 +27,34 @@ const QUESTION_TYPE_ENV_ID = {
   선택형: "050300",
 };
 
+const parseJwt = (token) => {
+  const base64Url = token.split(".")[1];
 
+  if (!base64Url) {
+    return null;
+  }
+
+  const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+
+  const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+
+  return JSON.parse(new TextDecoder().decode(bytes));
+};
+
+const getLoginUserId = () => {
+  const token = sessionStorage.getItem("accessToken");
+
+  if (!token) {
+    return null;
+  }
+
+  try {
+    const payload = parseJwt(token);
+    return payload?.usrId || null;
+  } catch {
+    return null;
+  }
+};
 
 const getQuestionTypeEnvId = (questionType) => {
   return QUESTION_TYPE_ENV_ID[questionType] || "";
@@ -77,6 +104,7 @@ const SurveyCreate = () => {
 
   const navigate = useNavigate();
 
+  const loginUserId = useMemo(() => getLoginUserId(), []);
   const getSurveyEnvId = (surveyCategory) => {
     switch (surveyCategory) {
       case "satisfaction":
@@ -526,6 +554,11 @@ const SurveyCreate = () => {
 
   const onSaveSurveyHandler = async () => {
     const currentIp = window.location.hostname;
+    if (!loginUserId) {
+      alert("로그인 정보를 확인할 수 없습니다. 다시 로그인해주세요.");
+      return;
+    }
+
     if (!validateSurveyData()) {
       return;
     }
@@ -539,8 +572,7 @@ const SurveyCreate = () => {
         svEndDate: surveyData.endDate,
         svExpectedCompletionTime: Number(surveyData.expectedCompletionTime),
         envId: surveyEnvId,
-        // 로그인 기능 완성되면 수정해야함!!!!
-        usrCreateId: "youjin",
+        usrCreateId: loginUserId,
       },
 
       parts: surveyData.sections.map((section, sectionIndex) => ({
@@ -608,6 +640,7 @@ const SurveyCreate = () => {
       <SurveyBasicCard
         surveyData={surveyData}
         onBasicInfoChange={onBasicInfoChange}
+        loginUserId={loginUserId}
       />
 
       <SurveyQuestionHeader

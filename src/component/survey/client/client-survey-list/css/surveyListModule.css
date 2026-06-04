@@ -111,7 +111,6 @@
 /* 테이블 */
 .survey-table-area {
   width: 100%;
-  min-height: 27rem;
   border: 0.0625rem solid #cfcfcf;
   border-radius: 0.25rem;
   overflow: hidden;

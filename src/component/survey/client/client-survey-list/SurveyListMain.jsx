@@ -54,11 +54,14 @@ const LocalDraftRestoreModal = ({ survey, onRestore, onRestart, onClose }) => {
         </p>
 
         <p>
-          이 브라우저에 임시저장된 설문 답변이 있습니다. 이어서
+          이 PC에서 작성 중이던 설문 답변이 임시저장되어 있습니다. 이어서
           작성하시겠습니까?
         </p>
 
-        <p>이 데이터는 서버 DB가 아니라 현재 브라우저에만 저장되어 있습니다.</p>
+        <p>
+          임시저장된 답변은 현재 사용 중인 PC와 브라우저에만 저장됩니다. 다른
+          PC나 다른 브라우저에서는 불러올 수 없습니다.
+        </p>
 
         <div className="modal-button-area">
           <button
