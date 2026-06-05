@@ -2,13 +2,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ContentArea from "./ContentArea";
 import "./css/surveyListModule.css";
-import { fetchWrapper } from "../../../login/utils/fetchWrapper";
 import SurveyCancelMain from "../client-response-cancel/SurveyCancelMain.jsx";
 import Pagination from "./Pagination.jsx";
 import {
   getLocalDraft,
   removeLocalDraft,
-} from "../../../../utils/surveyDraftStorage.js";
+} from "../../../../https/survey/surveyDraftStorage.js";
+
+import {
+  fetchTargetSurveyList,
+  cancelSurveyResponse,
+} from "../../../../https/survey/surveyClientFetch.js";
 
 const parseJwt = (token) => {
   const base64Url = token.split(".")[1];
@@ -149,7 +153,7 @@ const SurveyListMain = () => {
      * 이미 최종 제출되었거나 응답취소된 설문이면
      * 브라우저에 남아 있는 임시저장 데이터는 삭제
      */
-    if (survey.trgtYn === "Y" || survey.trgtYn === "C") {
+    if (loginUserId && (survey.trgtYn === "Y" || survey.trgtYn === "C")) {
       removeLocalDraft(loginUserId, surveyId);
     }
 
@@ -220,46 +224,25 @@ const SurveyListMain = () => {
     return [];
   };
 
-  const fetchSurveyList = async (currentPage = 1) => {
+  const loadSurveyList = async (currentPage = 1) => {
     try {
       setIsLoading(true);
       setErrorMessage("");
 
-      const currentIp = window.location.hostname;
-
-      const params = new URLSearchParams();
-
-      params.append("currentPage", currentPage);
-      params.append("pageSize", pagination.pageSize);
-
-      if (searchCondition.trgtYn) {
-        params.append("trgtYn", searchCondition.trgtYn);
-      }
-
-      if (searchCondition.startDate) {
-        params.append("startDate", searchCondition.startDate);
-      }
-
-      if (searchCondition.endDate) {
-        params.append("endDate", searchCondition.endDate);
-      }
-
-      if (searchCondition.keyword) {
-        params.append("keyword", searchCondition.keyword);
-      }
-
-      const json = await fetchWrapper.get(
-        `http://${currentIp}:8080/api/surveys/target?${params.toString()}`,
-      );
+      const json = await fetchTargetSurveyList({
+        currentPage,
+        pageSize: pagination.pageSize,
+        searchCondition,
+      });
 
       const responseList = extractResponseList(json);
       const surveyList = responseList.map(convertSurveyData);
 
       setSurveys(surveyList);
-      setPagination(json?.pagination ?? pagination);
+      setPagination((prev) => json?.pagination ?? prev);
       showLocalDraftPopupIfNeeded(surveyList);
-    } catch {
-      setErrorMessage("설문 목록을 불러오지 못했습니다.");
+    } catch (e) {
+      setErrorMessage(e.message || "설문 목록을 불러오지 못했습니다.");
     } finally {
       setIsLoading(false);
     }
@@ -268,17 +251,21 @@ const SurveyListMain = () => {
   useEffect(() => {
     let ignore = false;
 
-    const fetchInitialSurveyList = async () => {
+    const loadInitialSurveyList = async () => {
       try {
-        const currentIp = window.location.hostname;
+        setIsLoading(true);
+        setErrorMessage("");
 
-        const params = new URLSearchParams();
-        params.append("currentPage", "1");
-        params.append("pageSize", "10");
-
-        const json = await fetchWrapper.get(
-          `http://${currentIp}:8080/api/surveys/target?${params.toString()}`,
-        );
+        const json = await fetchTargetSurveyList({
+          currentPage: 1,
+          pageSize: 10,
+          searchCondition: {
+            trgtYn: "",
+            startDate: "",
+            endDate: "",
+            keyword: "",
+          },
+        });
 
         if (ignore) {
           return;
@@ -288,7 +275,7 @@ const SurveyListMain = () => {
         const surveyList = responseList.map(convertSurveyData);
 
         setSurveys(surveyList);
-        setPagination(json?.pagination ?? pagination);
+        setPagination((prev) => json?.pagination ?? prev);
         setErrorMessage("");
         showLocalDraftPopupIfNeeded(surveyList);
       } catch {
@@ -304,7 +291,7 @@ const SurveyListMain = () => {
       }
     };
 
-    fetchInitialSurveyList();
+    loadInitialSurveyList();
 
     return () => {
       ignore = true;
@@ -312,17 +299,17 @@ const SurveyListMain = () => {
   }, []);
 
   const onSearchClick = () => {
-    fetchSurveyList(1);
+    loadSurveyList(1);
   };
 
   const onKeywordKeyDown = (e) => {
     if (e.key === "Enter") {
-      fetchSurveyList(1);
+      loadSurveyList(1);
     }
   };
 
   const onPageClick = (page) => {
-    fetchSurveyList(page);
+    loadSurveyList(page);
   };
 
   const onSurveyActionClick = async (survey, action = survey.action) => {
@@ -362,24 +349,19 @@ const SurveyListMain = () => {
     }
 
     try {
-      const currentIp = window.location.hostname;
-
-      const response = await fetchWrapper.post(
-        `http://${currentIp}:8080/api/surveys/${cancelTargetSurvey.svId}/target/cancel`,
-        {},
-      );
+      const response = await cancelSurveyResponse(cancelTargetSurvey.svId);
 
       if (response.result) {
         alert("응답이 취소되었습니다.");
 
         setCancelTargetSurvey(null);
 
-        fetchSurveyList(pagination.currentPage);
+        loadSurveyList(pagination.currentPage);
       } else {
         alert("응답 취소에 실패했습니다.");
       }
-    } catch {
-      alert("응답 취소 중 오류가 발생했습니다.");
+    } catch (e) {
+      alert(e.message || "응답 취소 중 오류가 발생했습니다.");
     }
   };
 

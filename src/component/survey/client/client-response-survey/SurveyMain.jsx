@@ -5,16 +5,18 @@ import SurveyProgressArea from "./SurveyProgressArea";
 import QuestionCard from "./QuestionCard";
 import ButtonArea from "./ButtonArea";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { fetchWrapper } from "../../../login/utils/fetchWrapper";
 import {
   getLocalDraft,
   removeLocalDraft,
   saveLocalDraft,
-} from "../../../../utils/surveyDraftStorage.js";
-/**
- * JWT accessToken의 payload를 읽는 함수
- * 인코딩하는 게 아니라 이미 있는 토큰을 디코딩해서 내용만 확인하는 역할
- */
+} from "../../../../https/survey/surveyDraftStorage.js";
+
+import {
+  fetchSurveyForm,
+  submitSurveyAnswers,
+} from "../../../../https/survey/surveyClientFetch.js";
+
+/*디코딩*/
 const parseJwt = (token) => {
   const base64Url = token.split(".")[1];
 
@@ -29,10 +31,6 @@ const parseJwt = (token) => {
   return JSON.parse(new TextDecoder().decode(bytes));
 };
 
-/**
- * 현재 로그인 사용자의 usrId 가져오기
- * sessionStorage에는 accessToken만 있으므로 토큰 payload의 usrId 사용
- */
 const getLoginUserId = () => {
   const token = sessionStorage.getItem("accessToken");
 
@@ -68,13 +66,9 @@ const SurveyMain = () => {
   useEffect(() => {
     let ignore = false;
 
-    const fetchSurveyForm = async () => {
+    const loadSurveyForm = async () => {
       try {
-        const currentIp = window.location.hostname;
-
-        const json = await fetchWrapper.get(
-          `http://${currentIp}:8080/api/surveys/${svId}/form`,
-        );
+        const json = await fetchSurveyForm(svId);
 
         if (ignore) {
           return;
@@ -115,9 +109,9 @@ const SurveyMain = () => {
         setAnswers({});
         setCurrentQuestionIndex(0);
         setIsDraftLoaded(true);
-      } catch {
+      } catch (e) {
         if (!ignore) {
-          setErrorMessage("설문 정보를 불러오지 못했습니다.");
+          setErrorMessage(e.message || "설문 정보를 불러오지 못했습니다.");
         }
       } finally {
         if (!ignore) {
@@ -126,7 +120,7 @@ const SurveyMain = () => {
       }
     };
 
-    fetchSurveyForm();
+    loadSurveyForm();
 
     return () => {
       ignore = true;
@@ -298,12 +292,7 @@ const SurveyMain = () => {
     };
 
     try {
-      const currentIp = window.location.hostname;
-
-      const response = await fetchWrapper.post(
-        `http://${currentIp}:8080/api/surveys/answers/submit`,
-        requestBody,
-      );
+      const response = await submitSurveyAnswers(requestBody);
 
       if (response.result) {
         removeLocalDraft(loginUserId, svId);
@@ -313,8 +302,8 @@ const SurveyMain = () => {
       } else {
         alert("설문 제출에 실패했습니다.");
       }
-    } catch {
-      alert("설문 제출 중 오류가 발생했습니다.");
+    } catch (e) {
+      alert(e.message || "설문 제출 중 오류가 발생했습니다.");
     }
   };
 

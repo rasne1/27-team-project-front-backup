@@ -5,7 +5,7 @@ import SurveyBasicCard from "./SurveyBasicCard";
 import SurveyQuestionHeader from "./SurveyQuestionHeader";
 import SurveyList from "./SurveyList";
 import BottomButtonArea from "./BottomButtonArea";
-import { fetchWrapper } from "../../../login/utils/fetchWrapper";
+import { createSurvey } from "../../../../https/survey/surveyClientFetch.js";
 
 let tempIdSeq = 0;
 
@@ -553,7 +553,6 @@ const SurveyCreate = () => {
   };
 
   const onSaveSurveyHandler = async () => {
-    const currentIp = window.location.hostname;
     if (!loginUserId) {
       alert("로그인 정보를 확인할 수 없습니다. 다시 로그인해주세요.");
       return;
@@ -613,10 +612,7 @@ const SurveyCreate = () => {
     // console.log("백엔드로 보낼 데이터:", requestBody);
     // console.log(JSON.stringify(requestBody, null, 2));
     try {
-      const result = await fetchWrapper.post(
-        `http://${currentIp}:8080/api/surveys/create`,
-        requestBody,
-      );
+      const result = await createSurvey(requestBody);
 
       // console.log("설문 저장 결과:", result);
 
@@ -627,9 +623,8 @@ const SurveyCreate = () => {
       } else {
         alert("설문 저장에 실패했습니다.");
       }
-    } catch {
-      // console.error("설문 저장 오류:", error);
-      alert("설문 저장 중 오류가 발생했습니다.");
+    } catch (error) {
+      alert(error.message || "설문 저장 중 오류가 발생했습니다.");
     }
   };
 
