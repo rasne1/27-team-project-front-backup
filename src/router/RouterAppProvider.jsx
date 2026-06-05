@@ -28,6 +28,7 @@ import SurveyMain from "../component/survey/client/client-response-survey/Survey
 import SurveyListMain from "../component/survey/client/client-survey-list/SurveyListMain.jsx";
 import SurveyCancelMain from "../component/survey/client/client-response-cancel/SurveyCancelMain.jsx";
 import { DownloadHistory } from "../component/downloadHistory/page/DownloadHistory.jsx";
+import LoginHistoryList from "../component/login/LoginHistoryList.jsx";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -153,6 +154,10 @@ export const RouterAppProvider = () => {
         {
           path: "excel",
           element: <DownloadHistory />,
+        },
+        {
+          path: "login-history",
+          element: <LoginHistoryList />,
         },
         ...routes,
       ],
