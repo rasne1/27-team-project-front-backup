@@ -90,11 +90,17 @@ const SurveyPage = () => {
       }));
     }
   };
-  const onSelectMemberClickHandler = (selectedIds) => {
+  const onSelectMemberClickHandler = (targetUsers) => {
+    const targetPayload = {
+      svId: selectedSurveyId,
+      targetUsers: targetUsers,
+    };
+    dispatch(surveyThunks.registerSurveyTargets(targetPayload));
+    const pureUserIds = targetUsers.map((user) => user.usrId);
     dispatch(
       surveyThunks.sendSurveyEmail({
         svId: selectedSurveyId,
-        userIds: selectedIds,
+        userIds: pureUserIds,
       }),
     );
 

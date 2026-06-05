@@ -39,12 +39,26 @@ const TableArea = () => {
       dispatch(surveyThunks.updateSurveyStatus(svId, nextStatus));
     }
   };
-  const onMemberSelectClickHandler = (selectedIds) => {
+  const onMemberSelectClickHandler = (targetUsers) => {
+    const targetPayload = {
+      svId: targetSvId,
+      targetUsers: targetUsers,
+    };
+    dispatch(surveyThunks.registerSurveyTargets(targetPayload));
+    const pureUserIds = targetUsers.map((user) => user.usrId);
     dispatch(
-      surveyThunks.sendSurveyEmail({ svId: targetSvId, userIds: selectedIds }),
+      surveyThunks.sendSurveyEmail({
+        svId: targetSvId,
+        userIds: pureUserIds,
+      }),
     );
     dispatch(surveyThunks.updateSurveyStatus(targetSvId, "2"));
-
+    dispatch(
+      surveyActions.updateSurveyStatusById({
+        svId: targetSvId,
+        svStatus: "2",
+      }),
+    );
     setIsMemberModalOpen(false);
   };
 
