@@ -22,10 +22,6 @@ const ParticipantMain = () => {
   const { surveyDetail, participants, loading, error } = useSelector(
     (state) => state.survey,
   );
-  // console.log("=== [1] Redux Store 원본 데이터 ===");
-  // console.log("svId (URL 파라미터):", svId);
-  // console.log("participants:", participants);
-  // console.log("loading 상태:", loading);
 
   useEffect(() => {
     if (svId) {
