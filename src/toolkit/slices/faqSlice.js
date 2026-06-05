@@ -74,7 +74,7 @@ export const faqThunks = {
         dispatcher(faqActions.error(result.error));
         return;
       }
-      dispatcher(faqActions.refresh(result.result));
+      dispatcher(faqActions.refresh(result));
     };
   },
 
@@ -85,7 +85,7 @@ export const faqThunks = {
         dispatcher(faqActions.error(result.error));
         return;
       }
-      dispatcher(faqActions.refreshAdmin(result.result));
+      dispatcher(faqActions.refreshAdmin(result));
     };
   },
   refreshAdminAllList(envId) {
@@ -96,7 +96,7 @@ export const faqThunks = {
         return;
       }
 
-      dispatcher(faqActions.refreshAdminAllList(result.result));
+      dispatcher(faqActions.refreshAdminAllList(result));
     };
   },
 
@@ -107,7 +107,7 @@ export const faqThunks = {
         dispatcher(faqActions.error(result.error));
         return;
       }
-      dispatcher(faqActions.refreshAllList(result.result));
+      dispatcher(faqActions.refreshAllList(result));
     };
   },
 
@@ -128,11 +128,11 @@ export const faqThunks = {
 
       if (result.error) {
         dispatcher(faqActions.error(result.error));
-      } else {
-        dispatcher(faqThunks.refresh(envId, 1, 10));
-        dispatcher(faqThunks.refreshAdmin(envId, 1, 10));
-        dispatcher(faqThunks.refreshAdminAllList(envId));
+        return;
       }
+      dispatcher(faqThunks.refresh(envId, 1, 10));
+      dispatcher(faqThunks.refreshAdmin(envId, 1, 10));
+      dispatcher(faqThunks.refreshAdminAllList(envId));
     };
   },
 
@@ -142,10 +142,10 @@ export const faqThunks = {
 
       if (result.error) {
         dispatcher(faqActions.error(result.error));
-      } else {
-        dispatcher(faqThunks.refresh(envId, 1, 10));
-        dispatcher(faqThunks.refreshAdmin(envId, 1, 10));
+        return;
       }
+      dispatcher(faqThunks.refresh(envId, 1, 10));
+      dispatcher(faqThunks.refreshAdmin(envId, 1, 10));
     };
   },
 
@@ -163,17 +163,17 @@ export const faqThunks = {
 
   questionsList(searchOption, currentPage, pageSize) {
     return async (dispatcher) => {
-      const qnaList = await fetchQuestionsList({
+      const result = await fetchQuestionsList({
         ...searchOption,
         currentPage,
         pageSize,
       });
 
-      if (qnaList.error) {
-        dispatcher(faqActions.error(qnaList.error));
+      if (result.error) {
+        dispatcher(faqActions.error(result.error));
         return;
       }
-      dispatcher(faqActions.refreshQna(qnaList));
+      dispatcher(faqActions.refreshQna(result));
     };
   },
 
@@ -184,7 +184,7 @@ export const faqThunks = {
         dispatcher(faqActions.error(result.error));
         return;
       }
-      dispatcher(faqActions.viewCategoryList(result.result));
+      dispatcher(faqActions.viewCategoryList(result));
     };
   },
   addCategory(category) {
@@ -192,9 +192,10 @@ export const faqThunks = {
       const result = await fetchAddCategory(category);
       if (result.error) {
         dispatcher(faqActions.error(result.error));
-      } else {
-        dispatcher(faqThunks.categoryList(category.envParentId));
+        return;
       }
+
+      dispatcher(faqThunks.categoryList(category.envParentId));
     };
   },
   deleteCategory(envId, envParentId) {

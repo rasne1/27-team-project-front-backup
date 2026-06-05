@@ -16,9 +16,11 @@ export const surveyFetch = async (searchKeyword) => {
     const surveyList = await fetchWrapper.get(
       `http://${window.location.hostname}:8080/api/surveys?${queryString}`,
     );
+    console.log("surveyList =", surveyList);
+    console.log("surveyList.result =", surveyList.result);
     return {
       body: {
-        surveys: surveyList.result?.result ?? [],
+        surveys: surveyList.result ?? [],
         pagination: surveyList.pagination ?? {},
       },
     };
@@ -59,19 +61,19 @@ export const fetchSurveyQuestions = async (svId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/detail`,
   );
-  return response?.result ?? [];
+  return response ?? [];
 };
 export const fetchSurveyStat = async (svId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/stat`,
   );
-  return response?.result ?? [];
+  return response ?? [];
 };
 export const fetchSurveyTextAnswer = async (svId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/text-answer`,
   );
-  return response?.result ?? [];
+  return response ?? [];
 };
 export const fetchSaveSurvey = async (surveyData) => {
   const response = await fetchWrapper.post(

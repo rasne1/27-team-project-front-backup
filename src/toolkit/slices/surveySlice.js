@@ -119,7 +119,7 @@ export const surveyThunks = {
     return async (dispatcher) => {
       const response = await fetchSurveyDetail(surveyId);
       const surveyDetail = response.result;
-      dispatcher(surveyActions.setSurveyDetail(surveyDetail));
+      dispatcher(surveyActions.setSurveyDetail(response));
       if (response.errors) {
         alert(response.errors);
       }
@@ -197,7 +197,7 @@ export const surveyThunks = {
   updateSurveyStatus(svId, svStatus) {
     return async (dispatcher) => {
       const result = await fetchUpdateSurveyStatus(svId, svStatus);
-      if (result?.result) {
+      if (result) {
         dispatcher(surveyActions.updateSurveyDetailStatus(svStatus));
         dispatcher(surveyActions.updateSurveyStatusById({ svId, svStatus }));
       }
@@ -206,7 +206,7 @@ export const surveyThunks = {
   deleteSurvey(svId) {
     return async (dispatcher) => {
       const result = await fetchDeleteSurvey(svId);
-      if (result?.result) {
+      if (result) {
         dispatcher(surveyActions.deleteSurveyFromList(svId));
         dispatcher(surveyActions.selectSurvey(null));
         dispatcher(surveyActions.setSurveyDetail(null));

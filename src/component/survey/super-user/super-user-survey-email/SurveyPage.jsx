@@ -63,6 +63,7 @@ const SurveyPage = () => {
   };
 
   const onConfirmButtonClickHandler = () => {
+    console.log("확인 클릭");
     const newStatusNumber = statusNumberMap[nextStatus];
     if (nextStatus === "진행중") {
       dispatch(surveyThunks.sendSurveyEmail(selectedSurveyId, true));

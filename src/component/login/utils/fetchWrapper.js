@@ -33,16 +33,16 @@ async function request(method, url, body) {
   }
 
   const responseDTO = await response.json();
-  const result = responseDTO.result;
 
-  if (result && result.status && result.status !== 200) {
-    const errorMessage = result.message || "요청 처리 중 오류가 발생했습니다.";
-
-    if (result.status === 401) {
+  if (responseDTO && responseDTO.status && responseDTO.status !== 200) {
+    if (responseDTO.status === 401) {
       sessionStorage.removeItem("accessToken");
     }
-    throw new Error(errorMessage);
+    const error = new Error();
+    error.response = responseDTO.result;
+
+    throw error;
   }
 
-  return result || {};
+  return responseDTO.result || {};
 }
