@@ -6,8 +6,12 @@ import SurveyBasicCard from "./SurveyBasicCard";
 import SurveyQuestionHeader from "./SurveyQuestionHeader";
 import SurveyList from "./SurveyList";
 import BottomButtonArea from "./BottomButtonArea";
-import { createSurvey } from "../../../../https/survey/surveyClientFetch.js";
-import { fetchWrapper } from "../../../login/utils/fetchWrapper";
+import {
+  createSurvey,
+  updateSurvey,
+  fetchSurveyInfo,
+  fetchSurveyEditDetail,
+} from "../../../../https/survey/surveyClientFetch.js";
 import { surveyActions } from "../../../../toolkit/slices/surveySlice";
 
 let tempIdSeq = 0;
@@ -125,15 +129,13 @@ const SurveyCreate = () => {
   const surveyEnvId = getSurveyEnvId(surveyCategory);
 
   const [surveyData, setSurveyData] = useState({
-    surveyInfo: {
-      title: "",
-      subtitle: "",
-      overview: "",
-      startDate: "",
-      endDate: "",
-      envId: "",
-      expectedCompletionTime: "",
-    },
+    title: "",
+    subtitle: "",
+    overview: "",
+    startDate: "",
+    endDate: "",
+    envId: "",
+    expectedCompletionTime: "",
     sections: [createDefaultSection()],
   });
   useEffect(() => {
@@ -150,16 +152,9 @@ const SurveyCreate = () => {
     }
 
     const loadSurvey = async () => {
-      const currentIp = window.location.hostname;
-
       try {
-        const surveyInfo = await fetchWrapper.get(
-          `http://${currentIp}:8080/api/surveys/${targetSvId}`,
-        );
-
-        const surveyDetail = await fetchWrapper.get(
-          `http://${currentIp}:8080/api/surveys/${targetSvId}/edit-detail`,
-        );
+        const surveyInfo = await fetchSurveyInfo(targetSvId);
+        const surveyDetail = await fetchSurveyEditDetail(targetSvId);
 
         const detailRows = surveyDetail.result ?? [];
 
@@ -171,7 +166,7 @@ const SurveyCreate = () => {
           if (!sectionMap.has(sectionKey)) {
             sectionMap.set(sectionKey, {
               id: createClientId(),
-              sectionName: row.ptTitle,
+              sectionName: row.ptTitle ?? "",
               questions: [],
             });
           }
@@ -192,7 +187,7 @@ const SurveyCreate = () => {
                   : row.envId === "050200"
                     ? "입력형"
                     : "선택형",
-              content: row.qstContent,
+              content: row.qstContent ?? "",
               scaleCount: "",
               scaleLabels: [],
               options: [],
@@ -204,7 +199,9 @@ const SurveyCreate = () => {
           if (row.optContent) {
             if (row.envId === "050100") {
               question.scaleLabels.push(row.optContent);
-            } else if (row.envId === "050300") {
+            }
+
+            if (row.envId === "050300") {
               question.options.push(row.optContent);
             }
           }
@@ -220,22 +217,22 @@ const SurveyCreate = () => {
           });
         });
 
+        const info = surveyInfo.result ?? {};
+
         setSurveyData({
           title: isCopyMode
-            ? `${surveyInfo.result.svTitle ?? ""} (복사본)`
-            : (surveyInfo.result.svTitle ?? ""),
-          subtitle: surveyInfo.result.svSubTitle ?? "",
-          overview: surveyInfo.result.svOverview ?? "",
-          startDate: surveyInfo.result.svStartDate ?? "",
-          endDate: surveyInfo.result.svEndDate ?? "",
-          expectedCompletionTime:
-            surveyInfo.result.svExpectedCompletionTime ?? "",
-          envId: surveyInfo.result.envId ?? "",
-          sections,
+            ? `${info.svTitle ?? ""} (복사본)`
+            : (info.svTitle ?? ""),
+          subtitle: info.svSubTitle ?? "",
+          overview: info.svOverview ?? "",
+          startDate: info.svStartDate ?? "",
+          endDate: info.svEndDate ?? "",
+          expectedCompletionTime: info.svExpectedCompletionTime ?? "",
+          envId: info.envId ?? "",
+          sections: sections.length > 0 ? sections : [createDefaultSection()],
         });
       } catch (error) {
-        console.error(error);
-        alert("설문 정보를 불러오지 못했습니다.");
+        alert(error.message || "설문 정보를 불러오지 못했습니다.");
       }
     };
 
@@ -605,21 +602,11 @@ const SurveyCreate = () => {
     };
 
     try {
-      const result = await createSurvey(requestBody);
+      const result = isEditMode
+        ? await updateSurvey(svId, requestBody)
+        : await createSurvey(requestBody);
 
-      if (isEditMode) {
-        result = await fetchWrapper.put(
-          `http://${currentIp}:8080/api/surveys/${svId}`,
-          requestBody,
-        );
-      } else {
-        result = await fetchWrapper.post(
-          `http://${currentIp}:8080/api/surveys/create`,
-          requestBody,
-        );
-      }
-
-      if (result.result) {
+      if (result === true || result?.result === true) {
         alert(isEditMode ? "설문이 수정되었습니다." : "설문이 저장되었습니다.");
 
         if (surveyActions.setCopySurveyId) {
@@ -634,11 +621,12 @@ const SurveyCreate = () => {
             : "설문 저장에 실패했습니다.",
         );
       }
-    } catch {
+    } catch (error) {
       alert(
-        isEditMode
-          ? "설문 수정 중 오류가 발생했습니다."
-          : "설문 저장 중 오류가 발생했습니다.",
+        error.message ||
+          (isEditMode
+            ? "설문 수정 중 오류가 발생했습니다."
+            : "설문 저장 중 오류가 발생했습니다."),
       );
     }
   };

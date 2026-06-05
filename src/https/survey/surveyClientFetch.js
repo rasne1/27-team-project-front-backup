@@ -73,3 +73,29 @@ export const createSurvey = async (requestBody) => {
 
   return response;
 };
+
+// 설문 기본 정보 조회
+export const fetchSurveyInfo = async (svId) => {
+  const response = await fetchWrapper.get(`${getSurveyApiBaseUrl()}/${svId}`);
+
+  return response;
+};
+
+// 설문 수정/복사용 상세 정보 조회
+export const fetchSurveyEditDetail = async (svId) => {
+  const response = await fetchWrapper.get(
+    `${getSurveyApiBaseUrl()}/${svId}/edit-detail`,
+  );
+
+  return response;
+};
+
+// 설문 수정
+export const updateSurvey = async (svId, requestBody) => {
+  const response = await fetchWrapper.put(
+    `${getSurveyApiBaseUrl()}/${svId}`,
+    requestBody,
+  );
+
+  return response;
+};
