@@ -13,9 +13,13 @@ import {
   fetchUpdateSurveyStatus,
   fetchSaveSurvey,
   fetchDeleteSurvey,
+  fetchMemberSurveyList,
+  fetchCancelSurveyTarget,
+  fetchStartTargetSurvey,
   //   fetchSurveyCompareStat,
   //   fetchSurveyCompareRanking,
 } from "../../https/survey/surveyFetch";
+import { userFetch } from "../../https/user/userFetch";
 
 export const surveySlice = createSlice({
   name: "surveySlice",
@@ -39,6 +43,9 @@ export const surveySlice = createSlice({
     surveyStat: [],
     surveyTextAnswer: [],
     surveyPreviewParticipation: {},
+    memberSurveyList: [],
+    memberSurveyCount: 0,
+    allUsers: [],
     // surveyCompareStat: null, 나중에 작년 값 넣으면 주석 해제
     // surveyCompareRanking: null,
   },
@@ -93,6 +100,13 @@ export const surveySlice = createSlice({
     deleteSurveyFromList: (state, action) => {
       state.surveys = state.surveys.filter((s) => s.svId !== action.payload);
     },
+    setMemberSurveyList: (state, action) => {
+      state.memberSurveyList = action.payload.result ?? [];
+      state.memberSurveyCount = action.payload.count ?? 0;
+    },
+    setAllUsers: (state, action) => {
+      state.allUsers = action.payload;
+    },
     // setSelectedSurveyId: (state, action) => {
     //   state.selectedSurveyId = action.payload;
     // },
@@ -125,13 +139,14 @@ export const surveyThunks = {
       }
     };
   },
-  sendSurveyEmail(svId, sendToAll = true) {
+  sendSurveyEmail({ svId, userIds }) {
     return async (dispatcher) => {
-      const result = await fetchSendSurveyEmail(svId, sendToAll);
+      const result = await fetchSendSurveyEmail(svId, userIds, false);
       if (result.errors) {
         alert(result.errors);
+        return;
       }
-      console.log("이메일 발송 완료:", result);
+      console.log("이메일 발송 완료");
     };
   },
   refresh(searchKeyword) {
@@ -248,6 +263,57 @@ export const surveyThunks = {
         alert(result.errors);
       }
       console.log("저장 완료:", result);
+    };
+  },
+  getMemberSurveyList(searchParams) {
+    return async (dispatcher) => {
+      const response = await fetchMemberSurveyList(searchParams);
+      dispatcher(
+        surveyActions.setMemberSurveyList(
+          response?.result ?? { result: [], count: 0 },
+        ),
+      );
+    };
+  },
+  cancelSurveyTarget(svId) {
+    return async (dispatcher) => {
+      const result = await fetchCancelSurveyTarget(svId);
+      return result;
+    };
+  },
+  getAllUsers(searchKeyword = {}) {
+    return async (dispatcher) => {
+      const response = await userFetch({
+        ...searchKeyword,
+        pageNo: 1,
+        listRows: 9999,
+        pageSize: 9999,
+      });
+      if (response.body) {
+        const users = response.body.users ?? response.body;
+        dispatcher(surveyActions.setAllUsers(users));
+      }
+      if (response.errors) {
+        alert(response.errors);
+      }
+    };
+  },
+  startTargetSurvey(svId, userIds) {
+    return async (dispatcher) => {
+      const requestVO = {
+        svId,
+        userIds,
+        svStatus: "2",
+        targetCount: userIds.length,
+      };
+      const result = await fetchStartTargetSurvey(svId, requestVO);
+      if (result?.result) {
+        dispatcher(
+          surveyActions.updateSurveyStatusById({ svId, svStatus: "2" }),
+        );
+        dispatcher(surveyActions.updateSurveyDetailStatus("2"));
+      }
+      return result;
     };
   },
 
