@@ -135,7 +135,6 @@ const LoginHistoryList = () => {
           <label htmlFor="loginResultSelect" className={style.filterLabel}>
             결과 필터
           </label>
-          {/* 기존 Input 컴포넌트 내부 구조 복제: inputarea 클래스로 감싸기 */}
           <div className={style.inputarea}>
             <select
               id="loginResultSelect"
