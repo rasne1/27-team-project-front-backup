@@ -193,15 +193,14 @@ const SurveyCreate = () => {
 
         setSurveyData({
           title: isCopyMode
-            ? `${surveyInfo.result.svTitle ?? ""} (복사본)`
-            : (surveyInfo.result.svTitle ?? ""),
-          subtitle: surveyInfo.result.svSubTitle ?? "",
-          overview: surveyInfo.result.svOverview ?? "",
-          startDate: surveyInfo.result.svStartDate ?? "",
-          endDate: surveyInfo.result.svEndDate ?? "",
-          expectedCompletionTime:
-            surveyInfo.result.svExpectedCompletionTime ?? "",
-          envId: surveyInfo.result.envId ?? "",
+            ? `${surveyInfo.svTitle ?? ""} (복사본)`
+            : (surveyInfo.svTitle ?? ""),
+          subtitle: surveyInfo.svSubTitle ?? "",
+          overview: surveyInfo.svOverview ?? "",
+          startDate: surveyInfo.svStartDate ?? "",
+          endDate: surveyInfo.svEndDate ?? "",
+          expectedCompletionTime: surveyInfo.svExpectedCompletionTime ?? "",
+          envId: surveyInfo.envId ?? "",
           sections,
         });
       } catch (error) {
