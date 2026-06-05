@@ -26,6 +26,7 @@ import QuestionCreateMain from "../component/questions/components/QuestionCreate
 import ChangePasswordView from "../component/login/ChangePasswordView.jsx";
 import SurveyMain from "../component/survey/client/client-response-survey/SurveyMain.jsx";
 import SurveyListMain from "../component/survey/client/client-survey-list/SurveyListMain.jsx";
+import SurveyResponseResultMain from "../component/survey/client/client-response-search/SurveySearchMain.jsx";
 import SurveyCancelMain from "../component/survey/client/client-response-cancel/SurveyCancelMain.jsx";
 import { DownloadHistory } from "../component/downloadHistory/page/DownloadHistory.jsx";
 
@@ -137,6 +138,10 @@ export const RouterAppProvider = () => {
         {
           path: "/surveyCancel",
           element: <SurveyCancelMain />,
+        },
+        {
+          path: "/surveys/:svId/result",
+          element: <SurveyResponseResultMain />,
         },
         {
           path: "answer",

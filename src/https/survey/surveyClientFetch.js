@@ -103,3 +103,12 @@ export const updateSurvey = async (svId, requestBody) => {
 
   return response;
 };
+
+// 설문 조회
+export const fetchSurveyResponseResult = async (svId) => {
+  const response = await fetchWrapper.get(
+    `${getSurveyApiBaseUrl()}/target/${svId}/result`,
+  );
+
+  return response;
+};

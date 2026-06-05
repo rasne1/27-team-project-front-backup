@@ -428,6 +428,14 @@ const SurveyListMain = () => {
     loadSurveyList(page);
   };
 
+  const onSurveyTitleClick = (survey) => {
+    if (survey.status !== "응답완료") {
+      return;
+    }
+
+    navigate(`/surveys/${survey.svId}/result`);
+  };
+
   const onSurveyActionClick = async (survey, action = survey.action) => {
     switch (action) {
       case "응답하기":
@@ -540,6 +548,7 @@ const SurveyListMain = () => {
             onSearchClick={onSearchClick}
             onKeywordKeyDown={onKeywordKeyDown}
             onSurveyActionClick={onSurveyActionClick}
+            onSurveyTitleClick={onSurveyTitleClick}
           />
 
           <Pagination pagination={pagination} onPageClick={onPageClick} />

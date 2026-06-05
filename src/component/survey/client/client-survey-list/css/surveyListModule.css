@@ -390,3 +390,18 @@
   background-color: #f97316;
   border-color: #f97316;
 }
+
+.survey-title-link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: #111827;
+  font: inherit;
+  cursor: pointer;
+}
+
+.survey-title-link:hover {
+  color: #1677e8;
+  font-weight: 700;
+  text-decoration: underline;
+}
