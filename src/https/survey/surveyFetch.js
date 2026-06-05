@@ -18,7 +18,7 @@ export const surveyFetch = async (searchKeyword) => {
     );
     return {
       body: {
-        surveys: surveyList.result?.result ?? [],
+        surveys: surveyList.result ?? [],
         pagination: surveyList.pagination ?? {},
       },
     };
@@ -37,7 +37,6 @@ export const fetchSurveyDetail = async (surveyId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${surveyId}`,
   );
-
   return response;
 };
 
@@ -45,7 +44,7 @@ export const fetchParticipantList = async (svId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/participant`,
   );
-  return response?.result?.result ?? [];
+  return response?.result ?? [];
 };
 
 export const fetchSendSurveyEmail = async (
@@ -64,19 +63,19 @@ export const fetchSurveyQuestions = async (svId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/detail`,
   );
-  return response?.result ?? [];
+  return response ?? [];
 };
 export const fetchSurveyStat = async (svId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/stat`,
   );
-  return response?.result ?? [];
+  return response ?? [];
 };
 export const fetchSurveyTextAnswer = async (svId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/text-answer`,
   );
-  return response?.result ?? [];
+  return response ?? [];
 };
 export const fetchSaveSurvey = async (surveyData) => {
   const response = await fetchWrapper.post(
@@ -142,7 +141,7 @@ export const fetchSurveyPreviewQuestions = async (svId) => {
     `http://${window.location.hostname}:8080/api/surveys/${svId}/edit-detail`,
   );
 
-  return response?.result ?? [];
+  return response ?? [];
 };
 
 export const fetchMemberSurveyList = async (searchParams) => {
@@ -168,9 +167,12 @@ export const fetchStartTargetSurvey = async (svId, requestVO) => {
   );
   return response;
 };
-export const fetchAllUsers = async () => {
+export const fetchAllUsers = async (params) => {
+  const queryString = params
+    ? `?${new URLSearchParams(params).toString()}`
+    : "";
   const response = await fetchWrapper.get(
-    `http://${window.location.hostname}:8080/api/users`,
+    `http://${window.location.hostname}:8080/api/user/list${queryString}`,
   );
   return response;
 };
