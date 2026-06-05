@@ -12,14 +12,13 @@ export const surveyFetch = async (searchKeyword) => {
       }
     });
 
-    const queryString = new URLSearchParams(searchKeyword).toString();
+    const queryString = params.toString();
     const surveyList = await fetchWrapper.get(
-      `http://localhost:8080/api/surveys?${queryString}`,
+      `http://${window.location.hostname}:8080/api/surveys?${queryString}`,
     );
-
     return {
       body: {
-        surveys: surveyList.result?.result ?? [],
+        surveys: surveyList.result ?? [],
         pagination: surveyList.pagination ?? {},
       },
     };
@@ -36,21 +35,144 @@ export const surveyFetch = async (searchKeyword) => {
 
 export const fetchSurveyDetail = async (surveyId) => {
   const response = await fetchWrapper.get(
-    `http://localhost:8080/api/surveys/${surveyId}`,
+    `http://${window.location.hostname}:8080/api/surveys/${surveyId}`,
   );
   return response;
 };
 
-export const fetchParticipantList = async () => {
+export const fetchParticipantList = async (svId) => {
   const response = await fetchWrapper.get(
-    "http://localhost:8080/api/participant",
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/participant`,
   );
-  return response.result.result;
+  return response?.result ?? [];
 };
 
-export const fetchSendSurveyEmail = async (svId, sendToAll) => {
-  const data = await fetchWrapper.post(
-    `http://localhost:8080/api/surveys/${svId}/send-email?sendToAll=${sendToAll}`,
+export const fetchSendSurveyEmail = async (
+  svId,
+  userIds,
+  sendToAll = false,
+) => {
+  const response = await fetchWrapper.post(
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/send-email?sendToAll=${sendToAll}`,
+    userIds,
   );
-  return data;
+  return response;
+};
+
+export const fetchSurveyQuestions = async (svId) => {
+  const response = await fetchWrapper.get(
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/detail`,
+  );
+  return response ?? [];
+};
+export const fetchSurveyStat = async (svId) => {
+  const response = await fetchWrapper.get(
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/stat`,
+  );
+  return response ?? [];
+};
+export const fetchSurveyTextAnswer = async (svId) => {
+  const response = await fetchWrapper.get(
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/text-answer`,
+  );
+  return response ?? [];
+};
+export const fetchSaveSurvey = async (surveyData) => {
+  const response = await fetchWrapper.post(
+    `http://${window.location.hostname}:8080/api/surveys/create`,
+    surveyData,
+  );
+  return response;
+};
+
+// Preview 통계 조회
+export const fetchSurveyPreviewStat = async (svId) => {
+  try {
+    return await fetchWrapper.get(
+      `http://${window.location.hostname}:8080/api/survey-preview/${svId}/stat`,
+    );
+  } catch (e) {
+    console.error(e);
+    return { result: [], error: "Preview 통계 조회 실패" };
+  }
+};
+
+// Preview 입력형 응답 조회
+export const fetchSurveyPreviewTextAnswer = async (svId) => {
+  try {
+    return await fetchWrapper.get(
+      `http://${window.location.hostname}:8080/api/survey-preview/${svId}/text-answer`,
+    );
+  } catch (e) {
+    console.error(e);
+    return { result: [], error: "Preview 입력형 응답 조회 실패" };
+  }
+};
+
+// Preview 참여율 조회
+export const fetchSurveyPreviewParticipation = async (svId) => {
+  try {
+    return await fetchWrapper.get(
+      `http://${window.location.hostname}:8080/api/survey-preview/${svId}/participation`,
+    );
+  } catch (e) {
+    console.error(e);
+    return { result: {}, error: "Preview 참여율 조회 실패" };
+  }
+};
+// status 상태 변경
+export const fetchUpdateSurveyStatus = async (svId, svStatus) => {
+  const response = await fetchWrapper.patch(
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/status`,
+    { svStatus },
+  );
+  return response;
+};
+
+export const fetchDeleteSurvey = async (svId) => {
+  const response = await fetchWrapper.delete(
+    `http://${window.location.hostname}:8080/api/surveys/${svId}`,
+  );
+  return response;
+};
+
+export const fetchSurveyPreviewQuestions = async (svId) => {
+  const response = await fetchWrapper.get(
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/edit-detail`,
+  );
+
+  return response ?? [];
+};
+
+export const fetchMemberSurveyList = async (searchParams) => {
+  const queryString = new URLSearchParams(searchParams).toString();
+  const response = await fetchWrapper.get(
+    `http://${window.location.hostname}:8080/api/surveys/target?${queryString}`,
+  );
+  return response;
+};
+
+export const fetchCancelSurveyTarget = async (svId) => {
+  const response = await fetchWrapper.post(
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/target/cancel`,
+    {},
+  );
+  return response;
+};
+
+export const fetchStartTargetSurvey = async (svId, requestVO) => {
+  const response = await fetchWrapper.post(
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/target-start`,
+    requestVO,
+  );
+  return response;
+};
+export const fetchAllUsers = async (params) => {
+  const queryString = params
+    ? `?${new URLSearchParams(params).toString()}`
+    : "";
+  const response = await fetchWrapper.get(
+    `http://${window.location.hostname}:8080/api/user/list${queryString}`,
+  );
+  return response;
 };

@@ -3,8 +3,24 @@ import {
   fetchParticipantList,
   fetchSendSurveyEmail,
   fetchSurveyDetail,
+  fetchSurveyQuestions,
   surveyFetch,
+  fetchSurveyStat,
+  fetchSurveyTextAnswer,
+  fetchSurveyPreviewStat,
+  fetchSurveyPreviewTextAnswer,
+  fetchSurveyPreviewParticipation,
+  fetchUpdateSurveyStatus,
+  fetchSaveSurvey,
+  fetchDeleteSurvey,
+  fetchMemberSurveyList,
+  fetchCancelSurveyTarget,
+  fetchStartTargetSurvey,
+  fetchAllUsers,
+  //   fetchSurveyCompareStat,
+  //   fetchSurveyCompareRanking,
 } from "../../https/survey/surveyFetch";
+import { userFetch } from "../../https/user/userFetch";
 
 export const surveySlice = createSlice({
   name: "surveySlice",
@@ -19,9 +35,20 @@ export const surveySlice = createSlice({
       endPage: 1,
       hasPrevPage: false,
       hasNextPage: false,
+      copySurveyId: null,
     },
     selectedSurveyId: null,
     participants: [],
+    surveyDetail: null,
+    surveyQuestions: [],
+    surveyStat: [],
+    surveyTextAnswer: [],
+    surveyPreviewParticipation: {},
+    memberSurveyList: [],
+    memberSurveyCount: 0,
+    allUsers: [],
+    // surveyCompareStat: null, 나중에 작년 값 넣으면 주석 해제
+    // surveyCompareRanking: null,
   },
   reducers: {
     addSurvey: (state, action) => {
@@ -45,8 +72,47 @@ export const surveySlice = createSlice({
     setPagination: (state, action) => {
       state.pagination = action.payload;
     },
+    setSurveyQuestions: (state, action) => {
+      state.surveyQuestions = action.payload;
+    },
+    setSurveyStat: (state, action) => {
+      state.surveyStat = action.payload;
+    },
+    setSurveyTextAnswer: (state, action) => {
+      state.surveyTextAnswer = action.payload;
+    },
+    setSurveyPreviewParticipation: (state, action) => {
+      state.surveyPreviewParticipation = action.payload;
+    },
+    updateSurveyStatusById: (state, action) => {
+      const { svId, svStatus } = action.payload;
+      state.surveys = state.surveys.map((survey) =>
+        survey.svId === svId ? { ...survey, svStatus } : survey,
+      );
+    },
+    updateSurveyDetailStatus: (state, action) => {
+      if (state.surveyDetail) {
+        state.surveyDetail.svStatus = action.payload;
+      }
+    },
+    setCopySurveyId: (state, action) => {
+      state.copySurveyId = action.payload;
+    },
+    deleteSurveyFromList: (state, action) => {
+      state.surveys = state.surveys.filter((s) => s.svId !== action.payload);
+    },
+    setMemberSurveyList: (state, action) => {
+      state.memberSurveyList = action.payload.result ?? [];
+      state.memberSurveyCount = action.payload.count ?? 0;
+    },
+    setAllUsers: (state, action) => {
+      state.allUsers = action.payload;
+    },
     // setSelectedSurveyId: (state, action) => {
     //   state.selectedSurveyId = action.payload;
+    // },
+    // setSurveyCompareRanking: (state, action) => {
+    //   state.surveyCompareRanking = action.payload;
     // },
   },
 });
@@ -54,12 +120,10 @@ export const surveySlice = createSlice({
 export const surveyActions = surveySlice.actions;
 
 export const surveyThunks = {
-  getParticipantList() {
+  getParticipantList(svId) {
     return async (dispatcher) => {
-      const participantList = await fetchParticipantList();
-      console.log("fetchParticipantList 결과:", participantList);
-      dispatcher(surveyActions.setParticipants(participantList));
-
+      const participantList = await fetchParticipantList(svId);
+      dispatcher(surveyActions.setParticipants(participantList.result));
       if (participantList.errors) {
         alert(participantList.errors);
       }
@@ -68,20 +132,20 @@ export const surveyThunks = {
   getSurveyDetail(surveyId) {
     return async (dispatcher) => {
       const response = await fetchSurveyDetail(surveyId);
-      const surveyDetail = response.result;
-      dispatcher(surveyActions.setSurveyDetail(surveyDetail));
+      dispatcher(surveyActions.setSurveyDetail(response));
       if (response.errors) {
         alert(response.errors);
       }
     };
   },
-  sendSurveyEmail(svId, sendToAll = true) {
+  sendSurveyEmail({ svId, userIds }) {
     return async (dispatcher) => {
-      const result = await fetchSendSurveyEmail(svId, sendToAll);
+      const result = await fetchSendSurveyEmail(svId, userIds, false);
       if (result.errors) {
         alert(result.errors);
+        return;
       }
-      console.log("이메일 발송 완료:", result);
+      console.log("이메일 발송 완료");
     };
   },
   refresh(searchKeyword) {
@@ -96,19 +160,152 @@ export const surveyThunks = {
       }
     };
   },
+  getSurveyQuestions(svId) {
+    return async (dispatcher) => {
+      const questions = await fetchSurveyQuestions(svId);
+      dispatcher(surveyActions.setSurveyQuestions(questions.result));
+    };
+  },
+  getSurveyStat(svId) {
+    return async (dispatcher) => {
+      const result = await fetchSurveyStat(svId);
+      dispatcher(surveyActions.setSurveyStat(result.result));
+    };
+  },
+  getSurveyTextAnswer(svid) {
+    return async (dispatcher) => {
+      const response = await fetchSurveyTextAnswer(svid);
+      dispatcher(surveyActions.setSurveyTextAnswer(response.result));
+    };
+  },
 
-  // saveSurvey(surveyData) {
+  getSurveyPreviewStat(svId) {
+    return async (dispatcher) => {
+      const response = await fetchSurveyPreviewStat(svId);
+
+      dispatcher(surveyActions.setSurveyStat(response.result ?? response));
+    };
+  },
+
+  getSurveyPreviewTextAnswer(svId) {
+    return async (dispatcher) => {
+      const response = await fetchSurveyPreviewTextAnswer(svId);
+
+      dispatcher(
+        surveyActions.setSurveyTextAnswer(response.result ?? response),
+      );
+    };
+  },
+
+  getSurveyPreviewParticipation(svId) {
+    return async (dispatcher) => {
+      const response = await fetchSurveyPreviewParticipation(svId);
+
+      dispatcher(
+        surveyActions.setSurveyPreviewParticipation(
+          response.result ?? response,
+        ),
+      );
+    };
+  },
+  updateSurveyStatus(svId, svStatus) {
+    return async (dispatcher) => {
+      const result = await fetchUpdateSurveyStatus(svId, svStatus);
+      if (result?.result) {
+        dispatcher(surveyActions.updateSurveyDetailStatus(svStatus));
+        dispatcher(surveyActions.updateSurveyStatusById({ svId, svStatus }));
+      }
+    };
+  },
+  deleteSurvey(svId) {
+    return async (dispatcher) => {
+      const result = await fetchDeleteSurvey(svId);
+      if (result?.result) {
+        dispatcher(surveyActions.deleteSurveyFromList(svId));
+        dispatcher(surveyActions.selectSurvey(null));
+        dispatcher(surveyActions.setSurveyDetail(null));
+      }
+    };
+  },
+
+  // getSurveyCompareStat(svId) {
   //   return async (dispatcher) => {
-  //     const result = await fetchSaveSurvey(surveyData);
-  //     if (result.surveyId) {
-  //       dispatcher(surveyActions.setSelectedSurveyId(result.surveyId));
-  //     }
-  //     if (result.errors) {
-  //       alert(result.errors);
-  //     }
-  //     console.log("저장 완료:", result);
+  //     const response = await fetchSurveyCompareStat(svId);
+
+  //     dispatcher(
+  //       surveyActions.setSurveyCompareStat(
+  //         response.result ?? response,
+  //       ),
+  //     );
   //   };
   // },
+
+  // getSurveyCompareRanking(svId) {
+  //   return async (dispatcher) => {
+  //     const response = await fetchSurveyCompareRanking(svId);
+
+  //     dispatcher(
+  //       surveyActions.setSurveyCompareRanking(
+  //         response.result ?? response,
+  //       ),
+  //     );
+  //   };
+  // },
+
+  saveSurvey(surveyData) {
+    return async (dispatcher) => {
+      const result = await fetchSaveSurvey(surveyData);
+      if (result.surveyId) {
+        dispatcher(surveyActions.setSelectedSurveyId(result.surveyId));
+      }
+      if (result.errors) {
+        alert(result.errors);
+      }
+      console.log("저장 완료:", result);
+    };
+  },
+  getMemberSurveyList(searchParams) {
+    return async (dispatcher) => {
+      const response = await fetchMemberSurveyList(searchParams);
+      dispatcher(
+        surveyActions.setMemberSurveyList(response ?? { result: [], count: 0 }),
+      );
+    };
+  },
+  cancelSurveyTarget(svId) {
+    return async (dispatcher) => {
+      const result = await fetchCancelSurveyTarget(svId);
+      return result;
+    };
+  },
+
+  getAllUsers(params) {
+    return async (dispatcher) => {
+      const response = await fetchAllUsers(params);
+      const users = Array.isArray(response)
+        ? response
+        : (response?.users ?? []);
+      dispatcher(surveyActions.setAllUsers(users));
+    };
+  },
+  startTargetSurvey(svId, userIds) {
+    return async (dispatcher) => {
+      const requestVO = {
+        svId,
+        userIds,
+        svStatus: "2",
+        targetCount: userIds.length,
+      };
+      const result = await fetchStartTargetSurvey(svId, requestVO);
+      if (result) {
+        dispatcher(
+          surveyActions.updateSurveyStatusById({ svId, svStatus: "2" }),
+        );
+        dispatcher(surveyActions.updateSurveyDetailStatus("2"));
+      }
+      return result;
+    };
+  },
 
   // updateSurvey(surveyId, surveyData) {
   //   return async (dispatcher) => {

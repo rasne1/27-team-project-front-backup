@@ -5,7 +5,11 @@ import SurveyHeader from "./SurveyHeader.jsx";
 import SurveySection from "./SurveySection.jsx";
 import SurveyFooter from "./SurveyFooter.jsx";
 import StatusModal from "./StatusModal.jsx";
-import { surveyThunks } from "../../../../toolkit/slices/surveySlice.js";
+import {
+  surveyActions,
+  surveyThunks,
+} from "../../../../toolkit/slices/surveySlice.js";
+import MemberSelectModal from "../super-user-survey-memberSelect/MemberSelectModal.jsx";
 
 const statusFlow = ["작성중", "진행중", "완료"];
 
@@ -26,21 +30,19 @@ const SurveyPage = () => {
     (state) => state.survey,
   );
 
-  const [{ currentStatus, isModalOpen }, setSurveyState] = useState({
-    currentStatus: "작성중",
-    isModalOpen: false,
-  });
+  const [{ currentStatus, isModalOpen, isMemberModalOpen }, setSurveyState] =
+    useState({
+      currentStatus: "작성중",
+      isModalOpen: false,
+      isMemberModalOpen: false,
+    });
 
   useEffect(() => {
-    // 임시 테스트용 - 나중에 삭제
-    const testId = "SV-20260514-000001";
-    dispatch(surveyThunks.getSurveyDetail(testId));
-  }, []);
-  // useEffect(() => {
-  //   if (selectedSurveyId) {
-  //     dispatch(surveyThunks.getSurveyDetail(selectedSurveyId));
-  //   }
-  // }, [selectedSurveyId]);
+    if (selectedSurveyId) {
+      dispatch(surveyThunks.getSurveyDetail(selectedSurveyId));
+      dispatch(surveyThunks.getSurveyQuestions(selectedSurveyId));
+    }
+  }, [selectedSurveyId, dispatch]);
 
   useEffect(() => {
     if (surveyDetail?.svStatus) {
@@ -57,19 +59,58 @@ const SurveyPage = () => {
     setSurveyState((prevData) => ({ ...prevData, isModalOpen: true }));
   };
 
+  const statusNumberMap = {
+    작성중: "1",
+    진행중: "2",
+    완료: "3",
+  };
+
   const onConfirmButtonClickHandler = () => {
-    // 진행중으로 변경할 때 이메일 발송
+    const newStatusNumber = statusNumberMap[nextStatus];
     if (nextStatus === "진행중") {
-      dispatch(surveyThunks.sendSurveyEmail(selectedSurveyId, true));
+      setSurveyState((prevData) => ({
+        ...prevData,
+        isModalOpen: false,
+        isMemberModalOpen: true,
+      }));
+    } else {
+      dispatch(
+        surveyThunks.updateSurveyStatus(selectedSurveyId, newStatusNumber),
+      );
+      dispatch(
+        surveyActions.updateSurveyStatusById({
+          svId: selectedSurveyId,
+          svStatus: newStatusNumber,
+        }),
+      );
+      setSurveyState((prevData) => ({
+        ...prevData,
+        currentStatus: nextStatus,
+        isModalOpen: false,
+      }));
     }
+  };
+  const onSelectMemberClickHandler = (selectedIds) => {
+    dispatch(
+      surveyThunks.sendSurveyEmail({
+        svId: selectedSurveyId,
+        userIds: selectedIds,
+      }),
+    );
+
+    dispatch(surveyThunks.updateSurveyStatus(selectedSurveyId, "2"));
+    dispatch(
+      surveyActions.updateSurveyStatusById({
+        svId: selectedSurveyId,
+        svStatus: "2",
+      }),
+    );
 
     setSurveyState((prevData) => ({
       ...prevData,
-      currentStatus: nextStatus,
-      isModalOpen: false,
+      currentStatus: "진행중",
+      isMemberModalOpen: false,
     }));
-
-    console.log("상태 변경:", nextStatus);
   };
 
   const onCancelButtonClickHandler = () => {
@@ -77,7 +118,7 @@ const SurveyPage = () => {
   };
 
   return (
-    <div className="page">
+    <div className={styles.page}>
       <SurveyHeader
         surveyName={surveyDetail?.svTitle ?? "설문명"}
         currentStatus={currentStatus}
@@ -96,6 +137,17 @@ const SurveyPage = () => {
           nextStatus={nextStatus}
           onConfirmButtonClick={onConfirmButtonClickHandler}
           onCancelButtonClick={onCancelButtonClickHandler}
+        />
+      )}
+      {isMemberModalOpen && (
+        <MemberSelectModal
+          onConfirm={onSelectMemberClickHandler}
+          onCancel={() =>
+            setSurveyState((prevData) => ({
+              ...prevData,
+              isMemberModalOpen: false,
+            }))
+          }
         />
       )}
     </div>
