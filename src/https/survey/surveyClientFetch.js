@@ -10,6 +10,8 @@ export const fetchSurveyForm = async (svId) => {
     `${getSurveyApiBaseUrl()}/${svId}/form`,
   );
 
+  alert(JSON.stringify(response));
+
   return response;
 };
 

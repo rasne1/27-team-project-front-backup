@@ -68,13 +68,13 @@ const SurveyMain = () => {
 
     const loadSurveyForm = async () => {
       try {
-        const json = await fetchSurveyForm(svId);
+        const surveyForm = await fetchSurveyForm(svId);
 
         if (ignore) {
           return;
         }
 
-        setSurveyData(json.survey);
+        setSurveyData(surveyForm);
         setErrorMessage("");
 
         /**
@@ -292,9 +292,9 @@ const SurveyMain = () => {
     };
 
     try {
-      const response = await submitSurveyAnswers(requestBody);
+      const result = await submitSurveyAnswers(requestBody);
 
-      if (response.result) {
+      if (result == true) {
         removeLocalDraft(loginUserId, svId);
 
         alert("설문이 제출되었습니다.");
