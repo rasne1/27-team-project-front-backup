@@ -10,7 +10,7 @@ export const fetchSurveyForm = async (svId) => {
     `${getSurveyApiBaseUrl()}/${svId}/form`,
   );
 
-  alert(JSON.stringify(response));
+  // alert(JSON.stringify(response));
 
   return response;
 };
@@ -34,7 +34,8 @@ export const fetchTargetSurveyList = async ({
   params.append("currentPage", currentPage);
   params.append("pageSize", pageSize);
 
-  if (searchCondition.trgtYn) {
+  // 응답중은 db탐색x
+  if (searchCondition.trgtYn && searchCondition.trgtYn !== "I") {
     params.append("trgtYn", searchCondition.trgtYn);
   }
 
@@ -54,6 +55,7 @@ export const fetchTargetSurveyList = async ({
     `${getSurveyApiBaseUrl()}/target?${params.toString()}`,
   );
 
+  // console.log("fetchTargetSurveyList response:", response);
   return response;
 };
 

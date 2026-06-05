@@ -379,3 +379,14 @@
 .modal-button-area button:hover {
   opacity: 0.85;
 }
+
+.action-button.continue-button {
+  background-color: #ff8a3d;
+  border-color: #ff8a3d;
+  color: #ffffff;
+}
+
+.action-button.continue-button:hover {
+  background-color: #f97316;
+  border-color: #f97316;
+}

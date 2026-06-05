@@ -58,7 +58,9 @@ const SurveyTableArea = ({ surveys, onSurveyActionClick }) => {
                     {survey.action && (
                       <button
                         type="button"
-                        className="action-button"
+                        className={`action-button ${
+                          survey.action === "이어하기" ? "continue-button" : ""
+                        }`}
                         onClick={() =>
                           onSurveyActionClick(survey, survey.action)
                         }

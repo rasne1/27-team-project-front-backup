@@ -175,8 +175,8 @@ const SurveyListMain = () => {
     }
 
     /**
-     * 이제 임시저장은 서버 DB에 저장하지 않으므로
-     * 서버에서 I가 오더라도 localStorage 데이터가 없으면 이어갈 답변이 없음
+     * 서버에서 I가 오더라도 localStorage 데이터가 없으면
+     * 이어갈 답변이 없으므로 미참여로 표시
      */
     const statusInfo =
       survey.trgtYn === "I"
@@ -213,15 +213,70 @@ const SurveyListMain = () => {
   };
 
   const extractResponseList = (json) => {
-    if (Array.isArray(json?.result)) {
-      return json.result;
+    return Array.isArray(json?.result) ? json.result : [];
+  };
+
+  const createPagination = ({ totalCount, currentPage, pageSize }) => {
+    const totalPages = Math.ceil(totalCount / pageSize);
+    const blockSize = 10;
+
+    const startPage =
+      totalPages === 0
+        ? 0
+        : Math.floor((currentPage - 1) / blockSize) * blockSize + 1;
+
+    const endPage =
+      totalPages === 0 ? 0 : Math.min(startPage + blockSize - 1, totalPages);
+
+    return {
+      currentPage,
+      pageSize,
+      totalCount,
+      totalPages,
+      startRow: (currentPage - 1) * pageSize,
+      startPage,
+      endPage,
+      hasPrevPage: currentPage > 1,
+      hasNextPage: currentPage < totalPages,
+    };
+  };
+
+  const extractPagination = (json, currentPage = 1, pageSize = 10) => {
+    const totalCount = Number(json?.count ?? 0);
+
+    return createPagination({
+      totalCount,
+      currentPage,
+      pageSize,
+    });
+  };
+
+  const filterByDisplayStatus = (surveyList, trgtYn) => {
+    if (!trgtYn) {
+      return surveyList;
     }
 
-    if (Array.isArray(json?.result?.result)) {
-      return json.result.result;
+    /**
+     * 응답 중은 DB 상태가 아니라 localStorage 임시저장 상태 기준
+     */
+    if (trgtYn === "I") {
+      return surveyList.filter((survey) => survey.draftSource === "local");
     }
 
-    return [];
+    const statusMap = {
+      N: "미참여",
+      Y: "응답완료",
+      C: "응답취소",
+    };
+
+    return surveyList.filter((survey) => survey.status === statusMap[trgtYn]);
+  };
+
+  const paginateList = (surveyList, currentPage, pageSize) => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+
+    return surveyList.slice(startIndex, endIndex);
   };
 
   const loadSurveyList = async (currentPage = 1) => {
@@ -229,18 +284,76 @@ const SurveyListMain = () => {
       setIsLoading(true);
       setErrorMessage("");
 
+      const pageSize = pagination.pageSize;
+      const selectedStatus = searchCondition.trgtYn;
+
+      /**
+       * 미참여(N), 응답 중(I)은 localStorage 반영 후 화면 상태 기준으로 필터링해야 함
+       * 그래서 백엔드에는 trgtYn 조건을 보내지 않고 전체를 가져온 뒤 프론트에서 필터링
+       */
+      const shouldClientFilterStatus =
+        selectedStatus === "N" || selectedStatus === "I";
+
+      const requestSearchCondition = shouldClientFilterStatus
+        ? {
+            ...searchCondition,
+            trgtYn: "",
+          }
+        : searchCondition;
+
+      const requestCurrentPage = shouldClientFilterStatus ? 1 : currentPage;
+      const requestPageSize = shouldClientFilterStatus ? 1000 : pageSize;
+
       const json = await fetchTargetSurveyList({
-        currentPage,
-        pageSize: pagination.pageSize,
-        searchCondition,
+        currentPage: requestCurrentPage,
+        pageSize: requestPageSize,
+        searchCondition: requestSearchCondition,
       });
 
       const responseList = extractResponseList(json);
-      const surveyList = responseList.map(convertSurveyData);
+      const convertedSurveyList = responseList.map(convertSurveyData);
 
-      setSurveys(surveyList);
-      setPagination((prev) => json?.pagination ?? prev);
-      showLocalDraftPopupIfNeeded(surveyList);
+      if (shouldClientFilterStatus) {
+        const filteredSurveyList = filterByDisplayStatus(
+          convertedSurveyList,
+          selectedStatus,
+        );
+
+        const pagedSurveyList = paginateList(
+          filteredSurveyList,
+          currentPage,
+          pageSize,
+        );
+
+        setSurveys(pagedSurveyList);
+
+        setPagination(
+          createPagination({
+            totalCount: filteredSurveyList.length,
+            currentPage,
+            pageSize,
+          }),
+        );
+
+        showLocalDraftPopupIfNeeded(pagedSurveyList);
+        return;
+      }
+
+      const filteredSurveyList = filterByDisplayStatus(
+        convertedSurveyList,
+        selectedStatus,
+      );
+
+      setSurveys(filteredSurveyList);
+
+      const responsePagination = extractPagination(json, currentPage, pageSize);
+
+      setPagination((prev) => ({
+        ...prev,
+        ...responsePagination,
+      }));
+
+      showLocalDraftPopupIfNeeded(filteredSurveyList);
     } catch (e) {
       setErrorMessage(e.message || "설문 목록을 불러오지 못했습니다.");
     } finally {
@@ -253,12 +366,13 @@ const SurveyListMain = () => {
 
     const loadInitialSurveyList = async () => {
       try {
-        setIsLoading(true);
         setErrorMessage("");
+
+        const pageSize = 10;
 
         const json = await fetchTargetSurveyList({
           currentPage: 1,
-          pageSize: 10,
+          pageSize,
           searchCondition: {
             trgtYn: "",
             startDate: "",
@@ -272,12 +386,14 @@ const SurveyListMain = () => {
         }
 
         const responseList = extractResponseList(json);
-        const surveyList = responseList.map(convertSurveyData);
+        const convertedSurveyList = responseList.map(convertSurveyData);
 
-        setSurveys(surveyList);
-        setPagination((prev) => json?.pagination ?? prev);
+        setSurveys(convertedSurveyList);
+
+        setPagination(extractPagination(json, 1, pageSize));
+
         setErrorMessage("");
-        showLocalDraftPopupIfNeeded(surveyList);
+        showLocalDraftPopupIfNeeded(convertedSurveyList);
       } catch {
         if (ignore) {
           return;
