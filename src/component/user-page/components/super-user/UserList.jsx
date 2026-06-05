@@ -13,6 +13,7 @@ import { GridTable } from "../../../template/GridTable.jsx";
 import style from "../../admin/css/AdminList.module.css";
 import modalStyle from "../../css/userPage.module.css";
 import { maskName, maskEmail } from "../../../../utils/maskUtils";
+import { UserConfirmModal } from "./UserConfirmModal.jsx";
 
 const defaultSearchKeyword = {
   usrId: "",
@@ -46,6 +47,9 @@ const UserList = () => {
   const [deleteReason, setDeleteReason] = useState("");
   const [passwordChangeReason, setPasswordChangeReason] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [modalInfo, setModalInfo] = useState(null);
+  const [reason, setReason] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const usrIdRef = useRef();
   const usrNameRef = useRef();
@@ -173,26 +177,31 @@ const UserList = () => {
       }),
     );
   };
+  const onDownloadHandler = async () => {
+    setModalInfo({ title: "사유" });
+  };
+
+  const onCancelHandler = async () => {
+    setReason("");
+    setErrorMessage("");
+    setModalInfo(null);
+  };
 
   const excelDownloadButtonClickHandler = async () => {
-    if (isLoading) {
+    if (!reason?.trim()) {
+      setErrorMessage("다운로드 사유를 입력해주세요.");
       return;
     }
-
-    setIsLoading(true);
-
     try {
-      const downloadResult = await userFetchExcelDownload(appliedSearchKeyword);
-
-      if (downloadResult.errors) {
-        alert(downloadResult.errors);
-        return;
-      }
-
-      alert("엑셀 파일이 생성되었습니다.");
-    } finally {
-      setIsLoading(false);
+      await userFetchExcelDownload(appliedSearchKeyword, reason);
+      alert("다운로드를 시작했습니다.");
+    } catch (e) {
+      console.error("다운로드 오류", e);
+      alert("엑셀 다운로드에 실패했습니다.");
     }
+    setReason("");
+    setErrorMessage("");
+    setModalInfo(null);
   };
 
   const deleteButtonClickHandler = async () => {
@@ -371,7 +380,8 @@ const UserList = () => {
             id="withdrawUserFilter"
             type="select"
             ref={withdrawUserFilterRef}
-            defaultValue={defaultSearchKeyword.withdrawUserFilter}>
+            defaultValue={defaultSearchKeyword.withdrawUserFilter}
+          >
             <option value="EXCLUDE">탈퇴 사용자 제외</option>
             <option value="ALL">탈퇴 사용자 포함</option>
             <option value="ONLY">탈퇴 사용자만</option>
@@ -381,7 +391,8 @@ const UserList = () => {
             type="button"
             className={`ok-btn ${style.okBtn}`}
             onClick={handleSearch}
-            disabled={isLoading}>
+            disabled={isLoading}
+          >
             검색
           </button>
         </div>
@@ -418,8 +429,9 @@ const UserList = () => {
           <button
             type="button"
             className={`submit-btn ${style.footerBtn}`}
-            onClick={excelDownloadButtonClickHandler}
-            disabled={isLoading}>
+            onClick={onDownloadHandler}
+            disabled={isLoading}
+          >
             Excel 다운로드
           </button>
         </div>
@@ -428,14 +440,16 @@ const UserList = () => {
             type="button"
             className={`cancel-btn ${style.footerBtn}`}
             onClick={() => buttonClickHandler("password")}
-            disabled={isLoading || selectedUserPkIds.length === 0}>
+            disabled={isLoading || selectedUserPkIds.length === 0}
+          >
             비밀번호 초기화
           </button>
           <button
             type="button"
             className={`cancel-btn ${style.footerBtn}`}
             onClick={() => buttonClickHandler("delete")}
-            disabled={isLoading || selectedUserPkIds.length === 0}>
+            disabled={isLoading || selectedUserPkIds.length === 0}
+          >
             사용자 탈퇴
           </button>
         </div>
@@ -466,14 +480,16 @@ const UserList = () => {
                 type="button"
                 className="cancel-btn"
                 onClick={closeButtonClickHandler}
-                disabled={isLoading}>
+                disabled={isLoading}
+              >
                 취소
               </button>
               <button
                 type="button"
                 className="submit-btn"
                 onClick={passwordChangeButtonClickHandler}
-                disabled={isLoading}>
+                disabled={isLoading}
+              >
                 변경
               </button>
             </div>
@@ -506,19 +522,30 @@ const UserList = () => {
                 type="button"
                 className="cancel-btn"
                 onClick={closeButtonClickHandler}
-                disabled={isLoading}>
+                disabled={isLoading}
+              >
                 취소
               </button>
               <button
                 type="button"
                 className="cancel-btn"
                 onClick={deleteButtonClickHandler}
-                disabled={isLoading}>
+                disabled={isLoading}
+              >
                 탈퇴
               </button>
             </div>
           </div>
         </div>
+      )}
+      {modalInfo && (
+        <UserConfirmModal
+          onOkHandler={() => excelDownloadButtonClickHandler()}
+          onCancelHandler={() => onCancelHandler()}
+          reason={reason}
+          setReason={setReason}
+          errorMessage={errorMessage}
+        />
       )}
     </div>
   );

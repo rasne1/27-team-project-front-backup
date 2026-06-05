@@ -1,11 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import "./css/surveyCreate.css";
 import SurveyBasicCard from "./SurveyBasicCard";
 import SurveyQuestionHeader from "./SurveyQuestionHeader";
 import SurveyList from "./SurveyList";
 import BottomButtonArea from "./BottomButtonArea";
 import { createSurvey } from "../../../../https/survey/surveyClientFetch.js";
+import { fetchWrapper } from "../../../login/utils/fetchWrapper";
+import { surveyActions } from "../../../../toolkit/slices/surveySlice";
 
 let tempIdSeq = 0;
 
@@ -13,12 +16,8 @@ const createClientId = () => {
   if (window.crypto && typeof window.crypto.randomUUID === "function") {
     return window.crypto.randomUUID();
   }
-
   tempIdSeq += 1;
-
-  return `tmp-${Date.now()}-${tempIdSeq}-${Math.random()
-    .toString(36)
-    .slice(2, 10)}`;
+  return `tmp-${Date.now()}-${tempIdSeq}-${Math.random().toString(36).slice(2, 10)}`;
 };
 
 const QUESTION_TYPE_ENV_ID = {
@@ -64,11 +63,7 @@ const scaleCountOptions = Array.from({ length: 10 }, (_, index) => index + 1);
 
 const createScaleLabels = (scaleCount, prevLabels = []) => {
   const count = Number(scaleCount);
-
-  if (!Number.isInteger(count) || count < 1 || count > 10) {
-    return [];
-  }
-
+  if (!Number.isInteger(count) || count < 1 || count > 10) return [];
   return Array.from({ length: count }, (_, index) => prevLabels[index] || "");
 };
 
@@ -100,22 +95,28 @@ const createSection = () => ({
 });
 
 const SurveyCreate = () => {
-  const { surveyCategory } = useParams();
-
+  const { surveyCategory, svId } = useParams();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const loginUserId = useMemo(() => getLoginUserId(), []);
+
+  const { copySurveyId } = useSelector((state) => state.survey);
+
+  const isEditMode = !!svId;
+
+  const isCopyMode = !isEditMode && !!copySurveyId;
+
+  const targetSvId = isEditMode ? svId : isCopyMode ? copySurveyId : null;
+
   const getSurveyEnvId = (surveyCategory) => {
     switch (surveyCategory) {
       case "satisfaction":
         return "070300";
-
       case "demand":
         return "070100";
-
       case "prepost":
         return "070200";
-
       default:
         return "";
     }
@@ -124,21 +125,125 @@ const SurveyCreate = () => {
   const surveyEnvId = getSurveyEnvId(surveyCategory);
 
   const [surveyData, setSurveyData] = useState({
-    title: "",
-    subtitle: "",
-    overview: "",
-    startDate: "",
-    endDate: "",
-    envId: "",
-    expectedCompletionTime: "",
+    surveyInfo: {
+      title: "",
+      subtitle: "",
+      overview: "",
+      startDate: "",
+      endDate: "",
+      envId: "",
+      expectedCompletionTime: "",
+    },
     sections: [createDefaultSection()],
   });
+  useEffect(() => {
+    return () => {
+      if (surveyActions.setCopySurveyId) {
+        dispatch(surveyActions.setCopySurveyId(null));
+      }
+    };
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (!targetSvId) {
+      return;
+    }
+
+    const loadSurvey = async () => {
+      const currentIp = window.location.hostname;
+
+      try {
+        const surveyInfo = await fetchWrapper.get(
+          `http://${currentIp}:8080/api/surveys/${targetSvId}`,
+        );
+
+        const surveyDetail = await fetchWrapper.get(
+          `http://${currentIp}:8080/api/surveys/${targetSvId}/edit-detail`,
+        );
+
+        const detailRows = surveyDetail.result ?? [];
+
+        const sectionMap = new Map();
+
+        detailRows.forEach((row) => {
+          const sectionKey = `${row.ptOrder}-${row.ptTitle}`;
+
+          if (!sectionMap.has(sectionKey)) {
+            sectionMap.set(sectionKey, {
+              id: createClientId(),
+              sectionName: row.ptTitle,
+              questions: [],
+            });
+          }
+
+          const section = sectionMap.get(sectionKey);
+
+          let question = section.questions.find(
+            (item) => item.qstId === row.qstId,
+          );
+
+          if (!question) {
+            question = {
+              id: createClientId(),
+              qstId: row.qstId,
+              type:
+                row.envId === "050100"
+                  ? "척도형"
+                  : row.envId === "050200"
+                    ? "입력형"
+                    : "선택형",
+              content: row.qstContent,
+              scaleCount: "",
+              scaleLabels: [],
+              options: [],
+            };
+
+            section.questions.push(question);
+          }
+
+          if (row.optContent) {
+            if (row.envId === "050100") {
+              question.scaleLabels.push(row.optContent);
+            } else if (row.envId === "050300") {
+              question.options.push(row.optContent);
+            }
+          }
+        });
+
+        const sections = Array.from(sectionMap.values());
+
+        sections.forEach((section) => {
+          section.questions.forEach((question) => {
+            if (question.type === "척도형" && question.scaleLabels.length > 0) {
+              question.scaleCount = String(question.scaleLabels.length);
+            }
+          });
+        });
+
+        setSurveyData({
+          title: isCopyMode
+            ? `${surveyInfo.result.svTitle ?? ""} (복사본)`
+            : (surveyInfo.result.svTitle ?? ""),
+          subtitle: surveyInfo.result.svSubTitle ?? "",
+          overview: surveyInfo.result.svOverview ?? "",
+          startDate: surveyInfo.result.svStartDate ?? "",
+          endDate: surveyInfo.result.svEndDate ?? "",
+          expectedCompletionTime:
+            surveyInfo.result.svExpectedCompletionTime ?? "",
+          envId: surveyInfo.result.envId ?? "",
+          sections,
+        });
+      } catch (error) {
+        console.error(error);
+        alert("설문 정보를 불러오지 못했습니다.");
+      }
+    };
+
+    loadSurvey();
+  }, [targetSvId, isCopyMode]);
 
   const onBasicInfoChange = (field, value) => {
-    setSurveyData((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+    setSurveyData((prev) => ({ ...prev, [field]: value }));
   };
 
   const onAddSection = () => {
@@ -148,74 +253,28 @@ const SurveyCreate = () => {
     }));
   };
 
-  const onDeleteOption = (sectionId, questionId, optionIndex) => {
-    setSurveyData((prevData) => ({
-      ...prevData,
-      sections: prevData.sections.map((section) => {
-        if (section.id !== sectionId) {
-          return section;
-        }
-
-        return {
-          ...section,
-          questions: section.questions.map((question) => {
-            if (question.id !== questionId) {
-              return question;
-            }
-
-            return {
-              ...question,
-              options: question.options.filter(
-                (_, index) => index !== optionIndex,
-              ),
-            };
-          }),
-        };
-      }),
-    }));
-  };
-
   const onSectionNameChange = (sectionId, value) => {
     setSurveyData((prev) => ({
       ...prev,
-      sections: prev.sections.map((section) =>
-        section.id === sectionId
-          ? {
-              ...section,
-              sectionName: value,
-            }
-          : section,
+      sections: prev.sections.map((sec) =>
+        sec.id === sectionId ? { ...sec, sectionName: value } : sec,
       ),
     }));
   };
 
   const onAddQuestion = (sectionId) => {
     setSurveyData((prev) => {
-      if (!sectionId) {
-        const lastSectionId = prev.sections[prev.sections.length - 1].id;
-
-        return {
-          ...prev,
-          sections: prev.sections.map((section) =>
-            section.id === lastSectionId
-              ? {
-                  ...section,
-                  questions: [...section.questions, createQuestion("척도형")],
-                }
-              : section,
-          ),
-        };
-      }
+      const targetId = sectionId || prev.sections[prev.sections.length - 1].id;
 
       return {
         ...prev,
-        sections: prev.sections.map((section) =>
-          section.id === sectionId
+        sections: prev.sections.map((sec) =>
+          sec.id === targetId
             ? {
-                ...section,
-                questions: [...section.questions, createQuestion("척도형")],
+                ...sec,
+                questions: [...sec.questions, createQuestion("척도형")],
               }
-            : section,
+            : sec,
         ),
       };
     });
@@ -224,30 +283,25 @@ const SurveyCreate = () => {
   const onQuestionChange = (sectionId, questionId, field, value) => {
     setSurveyData((prev) => ({
       ...prev,
-      sections: prev.sections.map((section) =>
-        section.id === sectionId
+      sections: prev.sections.map((sec) =>
+        sec.id === sectionId
           ? {
-              ...section,
-              questions: section.questions.map((question) => {
-                if (question.id !== questionId) {
-                  return question;
-                }
+              ...sec,
+              questions: sec.questions.map((q) => {
+                if (q.id !== questionId) return q;
 
                 if (field === "scaleCount") {
                   return {
-                    ...question,
+                    ...q,
                     scaleCount: value,
-                    scaleLabels: createScaleLabels(value, question.scaleLabels),
+                    scaleLabels: createScaleLabels(value, q.scaleLabels),
                   };
                 }
 
-                return {
-                  ...question,
-                  [field]: value,
-                };
+                return { ...q, [field]: value };
               }),
             }
-          : section,
+          : sec,
       ),
     }));
   };
@@ -255,47 +309,15 @@ const SurveyCreate = () => {
   const onQuestionTypeChange = (sectionId, questionId, newType) => {
     setSurveyData((prev) => ({
       ...prev,
-      sections: prev.sections.map((section) =>
-        section.id === sectionId
+      sections: prev.sections.map((sec) =>
+        sec.id === sectionId
           ? {
-              ...section,
-              questions: section.questions.map((question) => {
-                if (question.id !== questionId) {
-                  return question;
-                }
-
-                if (newType === "척도형") {
-                  return {
-                    ...question,
-                    type: "척도형",
-                    scaleCount: "",
-                    scaleLabels: [],
-                    options: [],
-                  };
-                }
-
-                if (newType === "입력형") {
-                  return {
-                    ...question,
-                    type: "입력형",
-                    scaleCount: "",
-                    scaleLabels: [],
-                    options: [],
-                  };
-                }
-
-                if (newType === "선택형") {
-                  return {
-                    ...question,
-                    type: "선택형",
-                    scaleCount: "",
-                    scaleLabels: [],
-                    options: [],
-                  };
-                }
+              ...sec,
+              questions: sec.questions.map((q) => {
+                if (q.id !== questionId) return q;
 
                 return {
-                  ...question,
+                  ...q,
                   type: newType,
                   scaleCount: "",
                   scaleLabels: [],
@@ -303,7 +325,7 @@ const SurveyCreate = () => {
                 };
               }),
             }
-          : section,
+          : sec,
       ),
     }));
   };
@@ -311,43 +333,61 @@ const SurveyCreate = () => {
   const onAddOption = (sectionId, questionId) => {
     setSurveyData((prev) => ({
       ...prev,
-      sections: prev.sections.map((section) =>
-        section.id === sectionId
+      sections: prev.sections.map((sec) =>
+        sec.id === sectionId
           ? {
-              ...section,
-              questions: section.questions.map((question) =>
-                question.id === questionId
-                  ? {
-                      ...question,
-                      options: [...(question.options || []), ""],
-                    }
-                  : question,
+              ...sec,
+              questions: sec.questions.map((q) =>
+                q.id === questionId
+                  ? { ...q, options: [...(q.options || []), ""] }
+                  : q,
               ),
             }
-          : section,
+          : sec,
       ),
+    }));
+  };
+
+  const onDeleteOption = (sectionId, questionId, optionIndex) => {
+    setSurveyData((prev) => ({
+      ...prev,
+      sections: prev.sections.map((sec) => {
+        if (sec.id !== sectionId) return sec;
+
+        return {
+          ...sec,
+          questions: sec.questions.map((q) => {
+            if (q.id !== questionId) return q;
+
+            return {
+              ...q,
+              options: q.options.filter((_, index) => index !== optionIndex),
+            };
+          }),
+        };
+      }),
     }));
   };
 
   const onScaleLabelChange = (sectionId, questionId, labelIndex, value) => {
     setSurveyData((prev) => ({
       ...prev,
-      sections: prev.sections.map((section) =>
-        section.id === sectionId
+      sections: prev.sections.map((sec) =>
+        sec.id === sectionId
           ? {
-              ...section,
-              questions: section.questions.map((question) =>
-                question.id === questionId
+              ...sec,
+              questions: sec.questions.map((q) =>
+                q.id === questionId
                   ? {
-                      ...question,
-                      scaleLabels: question.scaleLabels.map((label, index) =>
-                        index === labelIndex ? value : label,
+                      ...q,
+                      scaleLabels: q.scaleLabels.map((l, i) =>
+                        i === labelIndex ? value : l,
                       ),
                     }
-                  : question,
+                  : q,
               ),
             }
-          : section,
+          : sec,
       ),
     }));
   };
@@ -355,22 +395,22 @@ const SurveyCreate = () => {
   const onOptionChange = (sectionId, questionId, optionIndex, value) => {
     setSurveyData((prev) => ({
       ...prev,
-      sections: prev.sections.map((section) =>
-        section.id === sectionId
+      sections: prev.sections.map((sec) =>
+        sec.id === sectionId
           ? {
-              ...section,
-              questions: section.questions.map((question) =>
-                question.id === questionId
+              ...sec,
+              questions: sec.questions.map((q) =>
+                q.id === questionId
                   ? {
-                      ...question,
-                      options: question.options.map((option, index) =>
-                        index === optionIndex ? value : option,
+                      ...q,
+                      options: q.options.map((o, i) =>
+                        i === optionIndex ? value : o,
                       ),
                     }
-                  : question,
+                  : q,
               ),
             }
-          : section,
+          : sec,
       ),
     }));
   };
@@ -378,32 +418,28 @@ const SurveyCreate = () => {
   const onDeleteQuestion = (sectionId, questionId) => {
     setSurveyData((prev) => ({
       ...prev,
-      sections: prev.sections.map((section) =>
-        section.id === sectionId
+      sections: prev.sections.map((sec) =>
+        sec.id === sectionId
           ? {
-              ...section,
-              questions: section.questions.filter(
-                (question) => question.id !== questionId,
-              ),
+              ...sec,
+              questions: sec.questions.filter((q) => q.id !== questionId),
             }
-          : section,
+          : sec,
       ),
     }));
   };
 
   const hasSectionData = (section) => {
-    if (String(section.sectionName ?? "").trim() !== "") {
-      return true;
-    }
+    if (String(section.sectionName ?? "").trim() !== "") return true;
 
-    return section.questions.some((question) => {
-      const hasContent = String(question.content ?? "").trim() !== "";
-      const hasScaleCount = String(question.scaleCount ?? "").trim() !== "";
-      const hasScaleLabels = (question.scaleLabels || []).some(
-        (label) => String(label ?? "").trim() !== "",
+    return section.questions.some((q) => {
+      const hasContent = String(q.content ?? "").trim() !== "";
+      const hasScaleCount = String(q.scaleCount ?? "").trim() !== "";
+      const hasScaleLabels = (q.scaleLabels || []).some(
+        (l) => String(l ?? "").trim() !== "",
       );
-      const hasOptions = (question.options || []).some(
-        (option) => String(option ?? "").trim() !== "",
+      const hasOptions = (q.options || []).some(
+        (o) => String(o ?? "").trim() !== "",
       );
 
       return hasContent || hasScaleCount || hasScaleLabels || hasOptions;
@@ -412,143 +448,107 @@ const SurveyCreate = () => {
 
   const onDeleteSection = (sectionId) => {
     setSurveyData((prev) => {
-      const targetSection = prev.sections.find(
-        (section) => section.id === sectionId,
-      );
+      const targetSection = prev.sections.find((sec) => sec.id === sectionId);
 
-      if (!targetSection) {
+      if (!targetSection) return prev;
+
+      if (
+        hasSectionData(targetSection) &&
+        !window.confirm(
+          "작성 중인 데이터가 있습니다. 분야를 삭제하면 안에 작성된 데이터가 모두 사라집니다. 삭제하시겠습니까?",
+        )
+      ) {
         return prev;
       }
-
-      if (hasSectionData(targetSection)) {
-        const isConfirmed = window.confirm(
-          "작성 중인 데이터가 있습니다. 분야를 삭제하면 안에 작성된 데이터가 모두 사라집니다. 삭제하시겠습니까?",
-        );
-
-        if (!isConfirmed) {
-          return prev;
-        }
-      }
-
       return {
         ...prev,
-        sections: prev.sections.filter((section) => section.id !== sectionId),
+        sections: prev.sections.filter((sec) => sec.id !== sectionId),
       };
     });
   };
 
-  const isBlank = (value) => {
-    return String(value ?? "").trim() === "";
-  };
+  const isBlank = (value) => String(value ?? "").trim() === "";
 
   const validateSurveyData = () => {
     if (isBlank(surveyData.title)) {
       alert("설문 제목을 입력해주세요.");
       return false;
     }
-
     if (isBlank(surveyData.subtitle)) {
       alert("설문 부제목을 입력해주세요.");
       return false;
     }
-
     if (isBlank(surveyData.overview)) {
       alert("설문 개요를 입력해주세요.");
       return false;
     }
-
     if (isBlank(surveyData.startDate)) {
       alert("설문 시작일을 입력해주세요.");
       return false;
     }
-
     if (isBlank(surveyData.endDate)) {
       alert("설문 종료일을 입력해주세요.");
       return false;
     }
-
     if (surveyData.startDate > surveyData.endDate) {
       alert("설문 종료일은 시작일보다 빠를 수 없습니다.");
       return false;
     }
-
-    if (isBlank(surveyData.expectedCompletionTime)) {
-      alert("예상 완료 시간을 입력해주세요.");
-      return false;
-    }
-
-    if (Number(surveyData.expectedCompletionTime) <= 0) {
+    if (
+      isBlank(surveyData.expectedCompletionTime) ||
+      Number(surveyData.expectedCompletionTime) <= 0
+    ) {
       alert("예상 완료 시간은 1분 이상 입력해주세요.");
       return false;
     }
-
     if (surveyData.sections.length === 0) {
       alert("분야를 하나 이상 추가해주세요.");
       return false;
     }
 
-    for (
-      let sectionIndex = 0;
-      sectionIndex < surveyData.sections.length;
-      sectionIndex++
-    ) {
-      const section = surveyData.sections[sectionIndex];
+    for (let i = 0; i < surveyData.sections.length; i++) {
+      const sec = surveyData.sections[i];
 
-      if (isBlank(section.sectionName)) {
-        alert(`${sectionIndex + 1}번째 분야명을 입력해주세요.`);
+      if (isBlank(sec.sectionName)) {
+        alert(`${i + 1}번째 분야명을 입력해주세요.`);
         return false;
       }
 
-      if (section.questions.length === 0) {
-        alert(`${sectionIndex + 1}번째 분야에 질문을 하나 이상 추가해주세요.`);
+      if (sec.questions.length === 0) {
+        alert(`${i + 1}번째 분야에 질문을 하나 이상 추가해주세요.`);
         return false;
       }
 
-      for (
-        let questionIndex = 0;
-        questionIndex < section.questions.length;
-        questionIndex++
-      ) {
-        const question = section.questions[questionIndex];
+      for (let j = 0; j < sec.questions.length; j++) {
+        const q = sec.questions[j];
 
-        if (isBlank(question.type)) {
-          alert(
-            `${sectionIndex + 1}번째 분야의 ${questionIndex + 1}번 질문 유형을 선택해주세요.`,
-          );
+        if (isBlank(q.type)) {
+          alert(`${i + 1}번째 분야의 ${j + 1}번 질문 유형을 선택해주세요.`);
           return false;
         }
 
-        if (isBlank(question.content)) {
-          alert(
-            `${sectionIndex + 1}번째 분야의 ${questionIndex + 1}번 질문 내용을 입력해주세요.`,
-          );
+        if (isBlank(q.content)) {
+          alert(`${i + 1}번째 분야의 ${j + 1}번 질문 내용을 입력해주세요.`);
           return false;
         }
 
-        if (question.type === "척도형") {
-          if (isBlank(question.scaleCount)) {
-            alert(
-              `${sectionIndex + 1}번째 분야의 ${questionIndex + 1}번 척도 개수를 선택해주세요.`,
-            );
-            return false;
-          }
+        if (q.type === "척도형" && isBlank(q.scaleCount)) {
+          alert(`${i + 1}번째 분야의 ${j + 1}번 척도 개수를 선택해주세요.`);
+          return false;
         }
 
-        if (question.type === "선택형") {
-          const validOptions = (question.options || []).filter(
-            (option) => !isBlank(option),
-          );
+        if (q.type === "선택형") {
+          const validOpts = (q.options || []).filter((o) => !isBlank(o));
 
-          if (validOptions.length === 0) {
+          if (validOpts.length === 0) {
             alert(
-              `${sectionIndex + 1}번째 분야의 ${questionIndex + 1}번 선택지를 하나 이상 입력해주세요.`,
+              `${i + 1}번째 분야의 ${j + 1}번 선택지를 하나 이상 입력해주세요.`,
             );
             return false;
           }
         }
       }
     }
-
     return true;
   };
 
@@ -574,57 +574,72 @@ const SurveyCreate = () => {
         usrCreateId: loginUserId,
       },
 
-      parts: surveyData.sections.map((section, sectionIndex) => ({
-        ptTitle: section.sectionName,
-        ptOrder: sectionIndex + 1,
-
-        questions: section.questions.map((question, questionIndex) => ({
-          qstOrder: questionIndex + 1,
+      parts: surveyData.sections.map((sec, secIndex) => ({
+        ptTitle: sec.sectionName,
+        ptOrder: secIndex + 1,
+        questions: sec.questions.map((q, qIndex) => ({
+          qstOrder: qIndex + 1,
           qstRequired: "Y",
-          qstContent: question.content,
-          qstType: question.type,
-
-          envId: getQuestionTypeEnvId(question.type),
-
-          scaleCount: question.type === "척도형" ? question.scaleCount : null,
-          scaleLabel: question.type === "척도형" ? question.scaleLabels : null,
-
+          qstContent: q.content,
+          qstType: q.type,
+          envId: getQuestionTypeEnvId(q.type),
+          scaleCount: q.type === "척도형" ? q.scaleCount : null,
+          scaleLabel:
+            q.type === "척도형"
+              ? (q.scaleLabels || [])
+                  .filter((l) => !isBlank(l))
+                  .map((l, i) => ({ optOrder: i + 1, optContent: l }))
+              : null,
           options:
-            question.type === "선택형"
-              ? (question.options || [])
-                  .filter((option) => option.trim() !== "")
-                  .map((option, optionIndex) => ({
-                    optOrder: optionIndex + 1,
-                    optContent: option,
-                  }))
-              : question.type === "척도형"
-                ? (question.scaleLabels || [])
-                    .filter((label) => label.trim() !== "")
-                    .map((label, labelIndex) => ({
-                      optOrder: labelIndex + 1,
-                      optContent: label,
-                    }))
+            q.type === "선택형"
+              ? (q.options || [])
+                  .filter((o) => !isBlank(o))
+                  .map((o, i) => ({ optOrder: i + 1, optContent: o }))
+              : q.type === "척도형"
+                ? (q.scaleLabels || [])
+                    .filter((l) => !isBlank(l))
+                    .map((l, i) => ({ optOrder: i + 1, optContent: l }))
                 : [],
         })),
       })),
     };
 
-    // console.log("백엔드로 보낼 데이터:", requestBody);
-    // console.log(JSON.stringify(requestBody, null, 2));
     try {
       const result = await createSurvey(requestBody);
 
-      // console.log("설문 저장 결과:", result);
+      if (isEditMode) {
+        result = await fetchWrapper.put(
+          `http://${currentIp}:8080/api/surveys/${svId}`,
+          requestBody,
+        );
+      } else {
+        result = await fetchWrapper.post(
+          `http://${currentIp}:8080/api/surveys/create`,
+          requestBody,
+        );
+      }
 
       if (result.result) {
-        alert("설문이 저장되었습니다.");
+        alert(isEditMode ? "설문이 수정되었습니다." : "설문이 저장되었습니다.");
 
-        navigate(`/survey-list/${surveyCategory}`);
+        if (surveyActions.setCopySurveyId) {
+          dispatch(surveyActions.setCopySurveyId(null));
+        }
+
+        navigate(-1);
       } else {
-        alert("설문 저장에 실패했습니다.");
+        alert(
+          isEditMode
+            ? "설문 수정에 실패했습니다."
+            : "설문 저장에 실패했습니다.",
+        );
       }
-    } catch (error) {
-      alert(error.message || "설문 저장 중 오류가 발생했습니다.");
+    } catch {
+      alert(
+        isEditMode
+          ? "설문 수정 중 오류가 발생했습니다."
+          : "설문 저장 중 오류가 발생했습니다.",
+      );
     }
   };
 
@@ -637,13 +652,11 @@ const SurveyCreate = () => {
         onBasicInfoChange={onBasicInfoChange}
         loginUserId={loginUserId}
       />
-
       <SurveyQuestionHeader
         onAddSection={onAddSection}
         onAddQuestion={onAddQuestion}
         surveyData={surveyData}
       />
-
       <SurveyList
         surveyData={surveyData}
         onSectionNameChange={onSectionNameChange}
@@ -659,7 +672,6 @@ const SurveyCreate = () => {
         scaleCountOptions={scaleCountOptions}
         onDeleteSection={onDeleteSection}
       />
-
       <BottomButtonArea
         onSaveSurvey={onSaveSurveyHandler}
         onAddSection={onAddSection}

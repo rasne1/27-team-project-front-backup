@@ -1,0 +1,71 @@
+.layout {
+  margin: 0 auto;
+  width: 1400px;
+  height: calc(100dvh - 80px);
+  padding-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.searchArea {
+  margin-top: 10px;
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.tableScrollArea {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.searchButtonSpacer {
+  height: calc(1.2em + 4px);
+}
+
+.searchArea > div {
+  width: 100%;
+}
+
+.okBtn {
+  width: 150px;
+  height: 36px;
+  margin-bottom: 10px;
+  margin-left: auto;
+  display: block;
+}
+
+.tableHeader {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  margin-top: 10px;
+  align-items: center;
+}
+
+select {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.rightBtnArea > button:first-child {
+  margin-right: 8px;
+}
+
+.footerBtn {
+  width: 150px;
+  height: 36px;
+  margin-top: 10px;
+}

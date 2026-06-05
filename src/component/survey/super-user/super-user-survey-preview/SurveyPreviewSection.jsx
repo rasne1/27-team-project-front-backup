@@ -3,6 +3,38 @@ import BarChart from "../super-user-survey-result/BarChart";
 import PreviewTextAnswerBox from "./SurveyPreviewTextAnswerBox";
 import SurveyPreviewFieldAndResult1 from "./SurveyPreviewFieldAndResult1.jsx";
 
+const scoreMap = {
+  "매우 불만족": 1,
+  불만족: 2,
+  보통: 3,
+  만족: 4,
+  "매우 만족": 5,
+};
+
+const calculateAverage = (rows) => {
+  let totalScore = 0;
+  let totalCount = 0;
+
+  rows.forEach((row) => {
+    const score = scoreMap[row.optContent];
+
+    if (!score) {
+      return;
+    }
+
+    const count = Number(row.answCount ?? 0);
+
+    totalScore += score * count;
+    totalCount += count;
+  });
+
+  if (totalCount === 0) {
+    return "-";
+  }
+
+  return (totalScore / totalCount).toFixed(2);
+};
+
 const PreviewSection = ({
   section,
   sectionIndex,
@@ -81,7 +113,17 @@ const PreviewSection = ({
             >
               <div className={styles.questionCardHeader}>
                 <div className={styles.questionTitle}>
-                  {question.qstContent}
+                  {index + 1}. {question.qstContent}
+                </div>
+
+                <div className={styles.questionMeta}>
+                  <span className={styles.questionBadge}>
+                    응답자 {totalCount}명
+                  </span>
+
+                  <span className={styles.questionBadge}>
+                    평균점수 {calculateAverage(questionStat)}점
+                  </span>
                 </div>
               </div>
 
@@ -89,35 +131,6 @@ const PreviewSection = ({
                 <div className={styles.previewChartArea}>
                   <BarChart answers={chartAnswers} />
                 </div>
-              )}
-
-              {!isInputType && (
-                <table
-                  className={`${styles.previewTable} ${styles.questionResultTable}`}
-                >
-                  <thead>
-                    <tr>
-                      <th>선택지</th>
-                      <th>응답 수</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {validQuestionStat.map((item, idx) => (
-                      <tr key={`${item.optContent}-${idx}`}>
-                        <td>{item.optContent}</td>
-
-                        <td>{item.answCount}</td>
-                      </tr>
-                    ))}
-
-                    <tr>
-                      <td>합계</td>
-
-                      <td>{totalCount}</td>
-                    </tr>
-                  </tbody>
-                </table>
               )}
 
               {isInputType && (

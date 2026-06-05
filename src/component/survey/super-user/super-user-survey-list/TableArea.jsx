@@ -1,11 +1,12 @@
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   surveyActions,
   surveyThunks,
 } from "../../../../toolkit/slices/surveySlice.js";
 import styles from "./css/superUserSurvey.module.css";
+import MemberSelectModal from "../super-user-survey-memberSelect/MemberSelectModal.jsx";
 
 const statusLabelMap = { 1: "작성중", 2: "진행중", 3: "완료" };
 const nextStatusMap = { 1: "2", 2: "3" };
@@ -14,18 +15,37 @@ const nextLabelMap = { 1: "진행중으로 변경", 2: "완료로 변경" };
 const TableArea = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const currentCategory = location.pathname.split("/").pop();
   const surveys = useSelector((store) => store.survey.surveys) ?? [];
   const pagination = useSelector((store) => store.survey.pagination);
+
+  const [isMemberModalOpen, setIsMemberModalOpen] = useState(false);
+  const [targetSvId, setTargetSvId] = useState(null);
 
   const showStatus = (status) => statusLabelMap[status] ?? "-";
 
   const onStatusChangeButtonClickHandler = (svId, currentStatus) => {
     const nextStatus = nextStatusMap[currentStatus];
     if (!nextStatus) return;
-    const nextLabel = statusLabelMap[nextStatus];
-    const ok = window.confirm(`"${nextLabel}"으로 변경하시겠습니까?`);
-    if (!ok) return;
-    dispatch(surveyThunks.updateSurveyStatus(svId, nextStatus));
+    if (nextStatus === "2") {
+      setTargetSvId(svId);
+      setIsMemberModalOpen(true);
+    } else {
+      const nextLabel = statusLabelMap[nextStatus];
+      const ok = window.confirm(`"${nextLabel}"로 변경하시겠습니까?`);
+      if (!ok) return;
+      dispatch(surveyThunks.updateSurveyStatus(svId, nextStatus));
+    }
+  };
+  const onMemberSelectClickHandler = (selectedIds) => {
+    dispatch(
+      surveyThunks.sendSurveyEmail({ svId: targetSvId, userIds: selectedIds }),
+    );
+    dispatch(surveyThunks.updateSurveyStatus(targetSvId, "2"));
+
+    setIsMemberModalOpen(false);
   };
 
   const onSurveyTitleClickHandler = (svId) => {
@@ -47,6 +67,12 @@ const TableArea = () => {
     dispatch(surveyActions.selectSurvey(svId));
     navigate(`/survey-preview/${svId}`);
   };
+  const onCopyClickHandler = (svId) => {
+    dispatch(surveyActions.setCopySurveyId(svId));
+    dispatch(surveyActions.selectSurvey(null));
+
+    navigate(`/survey-list/${currentCategory}/surveyCreate`);
+  };
 
   return (
     <div className="table-area">
@@ -59,23 +85,21 @@ const TableArea = () => {
             <th rowSpan={2}>예상 완료 시간</th>
             <th rowSpan={2}>진행 여부</th>
             <th colSpan={2}>참여율(%)</th>
-            <th colSpan={2}>설문기간</th>
+            <th colSpan={2} rowSpan={2}>
+              설문기간
+            </th>
             <th rowSpan={2}>상태 변경</th>
             <th rowSpan={2}>설문 복사</th>
             <th rowSpan={2}>보고서 미리보기</th>
             <th rowSpan={2}>답변 보기</th>
-            <th colSpan={2}>등록</th>
-            <th colSpan={2}>수정</th>
+            <th rowSpan={2}>등록일</th>
+            <th rowSpan={2}>등록자</th>
+            <th rowSpan={2}>수정일</th>
+            <th rowSpan={2}>수정자</th>
           </tr>
           <tr>
             <th>전체 대상자 수</th>
             <th>참여자 수</th>
-            <th>설문 시작일</th>
-            <th>설문 종료일</th>
-            <th>등록일</th>
-            <th>등록자</th>
-            <th>수정일</th>
-            <th>수정자</th>
           </tr>
         </thead>
 
@@ -102,7 +126,7 @@ const TableArea = () => {
                   <td rowSpan={2}>{survey.svExpectedCompletionTime ?? "-"}</td>
                   <td rowSpan={2}>{showStatus(survey.svStatus)}</td>
                   <td colSpan={2}>{survey.svTrgtCount}</td>
-                  <td colSpan={2}>
+                  <td colSpan={2} rowSpan={2}>
                     {survey.svStartDate} ~ {survey.svEndDate}
                   </td>
                   <td rowSpan={2}>
@@ -122,7 +146,13 @@ const TableArea = () => {
                       "-"
                     )}
                   </td>
-                  <td rowSpan={2}>-</td>
+                  <td
+                    rowSpan={2}
+                    className="td-link"
+                    onClick={() => onCopyClickHandler(survey.svId)}
+                  >
+                    복사
+                  </td>
                   <td
                     rowSpan={2}
                     className={survey.svStatus === "3" ? styles.tdLink : ""}
@@ -159,14 +189,18 @@ const TableArea = () => {
                   >
                     {survey.cntSbmtId ?? 0}
                   </td>
-                  <td>{survey.svStartDate}</td>
-                  <td>{survey.svEndDate}</td>
                 </tr>
               </Fragment>
             ))
           )}
         </tbody>
       </table>
+      {isMemberModalOpen && (
+        <MemberSelectModal
+          onConfirm={onMemberSelectClickHandler}
+          onCancel={() => setIsMemberModalOpen(false)}
+        />
+      )}
     </div>
   );
 };

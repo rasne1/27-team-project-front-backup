@@ -48,9 +48,14 @@ export const fetchParticipantList = async (svId) => {
   return response?.result?.result ?? [];
 };
 
-export const fetchSendSurveyEmail = async (svId, sendToAll) => {
+export const fetchSendSurveyEmail = async (
+  svId,
+  userIds,
+  sendToAll = false,
+) => {
   const response = await fetchWrapper.post(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/send-email?sendToAll=${sendToAll}`,
+    userIds,
   );
   return response;
 };
@@ -72,6 +77,13 @@ export const fetchSurveyTextAnswer = async (svId) => {
     `http://${window.location.hostname}:8080/api/surveys/${svId}/text-answer`,
   );
   return response?.result ?? [];
+};
+export const fetchSaveSurvey = async (surveyData) => {
+  const response = await fetchWrapper.post(
+    `http://${window.location.hostname}:8080/api/surveys/create`,
+    surveyData,
+  );
+  return response;
 };
 
 // Preview 통계 조회
@@ -114,6 +126,51 @@ export const fetchUpdateSurveyStatus = async (svId, svStatus) => {
   const response = await fetchWrapper.patch(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/status`,
     { svStatus },
+  );
+  return response;
+};
+
+export const fetchDeleteSurvey = async (svId) => {
+  const response = await fetchWrapper.delete(
+    `http://${window.location.hostname}:8080/api/surveys/${svId}`,
+  );
+  return response;
+};
+
+export const fetchSurveyPreviewQuestions = async (svId) => {
+  const response = await fetchWrapper.get(
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/edit-detail`,
+  );
+
+  return response?.result ?? [];
+};
+
+export const fetchMemberSurveyList = async (searchParams) => {
+  const queryString = new URLSearchParams(searchParams).toString();
+  const response = await fetchWrapper.get(
+    `http://${window.location.hostname}:8080/api/surveys/target?${queryString}`,
+  );
+  return response;
+};
+
+export const fetchCancelSurveyTarget = async (svId) => {
+  const response = await fetchWrapper.post(
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/target/cancel`,
+    {},
+  );
+  return response;
+};
+
+export const fetchStartTargetSurvey = async (svId, requestVO) => {
+  const response = await fetchWrapper.post(
+    `http://${window.location.hostname}:8080/api/surveys/${svId}/target-start`,
+    requestVO,
+  );
+  return response;
+};
+export const fetchAllUsers = async () => {
+  const response = await fetchWrapper.get(
+    `http://${window.location.hostname}:8080/api/users`,
   );
   return response;
 };

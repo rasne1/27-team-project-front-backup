@@ -7,6 +7,7 @@ import { surveySlice } from "./slices/surveySlice.js";
 import { faqSlice } from "./slices/faqSlice.js";
 import { questionSlice } from "./slices/questionSlice.js";
 import { loginInfoSlice } from "./slices/loginInfoSlice.js";
+import { downloadhistorySlice } from "./slices/downloadHistorySlice.js";
 
 const toolkitStore = configureStore({
   reducer: {
@@ -17,6 +18,7 @@ const toolkitStore = configureStore({
     faq: faqSlice.reducer,
     question: questionSlice.reducer,
     survey: surveySlice.reducer,
+    history: downloadhistorySlice.reducer,
   },
 });
 
