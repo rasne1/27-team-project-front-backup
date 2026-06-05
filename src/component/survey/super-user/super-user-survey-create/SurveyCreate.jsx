@@ -217,19 +217,19 @@ const SurveyCreate = () => {
           });
         });
 
-        const info = surveyInfo.result ?? {};
+        // const info = surveyInfo.result ?? {};
 
         setSurveyData({
           title: isCopyMode
-            ? `${info.svTitle ?? ""} (복사본)`
-            : (info.svTitle ?? ""),
-          subtitle: info.svSubTitle ?? "",
-          overview: info.svOverview ?? "",
-          startDate: info.svStartDate ?? "",
-          endDate: info.svEndDate ?? "",
-          expectedCompletionTime: info.svExpectedCompletionTime ?? "",
-          envId: info.envId ?? "",
-          sections: sections.length > 0 ? sections : [createDefaultSection()],
+            ? `${surveyInfo.svTitle ?? ""} (복사본)`
+            : (surveyInfo.svTitle ?? ""),
+          subtitle: surveyInfo.svSubTitle ?? "",
+          overview: surveyInfo.svOverview ?? "",
+          startDate: surveyInfo.svStartDate ?? "",
+          endDate: surveyInfo.svEndDate ?? "",
+          expectedCompletionTime: surveyInfo.svExpectedCompletionTime ?? "",
+          envId: surveyInfo.envId ?? "",
+          sections,
         });
       } catch (error) {
         alert(error.message || "설문 정보를 불러오지 못했습니다.");
