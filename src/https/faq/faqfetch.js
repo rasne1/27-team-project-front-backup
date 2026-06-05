@@ -112,7 +112,7 @@ export const fetchDeleteFaq = async (fqId, envId) => {
       `http://${window.location.hostname}:8080/api/admin/faq/delete/${fqId}?envId=${envId}`,
     );
   } catch (e) {
-    return { error: e.response };
+    return { error: e.response || "서버 장애가 발생했습니다." };
   }
 };
 
@@ -122,7 +122,7 @@ export const fetchDeleteAllFaq = async (envId) => {
       `http://${window.location.hostname}:8080/api/admin/faq/alldelete/${envId}`,
     );
   } catch (e) {
-    return { error: e.response };
+    return { error: e.response || "서버 장애가 발생했습니다." };
   }
 };
 
@@ -153,7 +153,7 @@ export const fetchQuestionsList = async (searchOption = {}) => {
       `http://${window.location.hostname}:8080/api/question/admin/questions?${search.toString()}`,
     );
   } catch (e) {
-    return { error: e.response };
+    return { error: e.response || "서버 장애가 발생했습니다." };
   }
 };
 
@@ -163,7 +163,7 @@ export const fetchCategoryList = async (envParentId) => {
       `http://${window.location.hostname}:8080/api/faq/categoryList?envParentId=${envParentId}`,
     );
   } catch (e) {
-    return { error: e.response, list: [] };
+    return { error: e.response || "서버 장애가 발생했습니다.", list: [] };
   }
 };
 
@@ -174,7 +174,7 @@ export const fetchAddCategory = async (category) => {
       category,
     );
   } catch (e) {
-    return { error: e.response };
+    return { error: e.response || "서버 장애가 발생했습니다." };
   }
 };
 
@@ -184,6 +184,6 @@ export const fetchDeleteCategory = async (envId, envParentId) => {
       `http://${window.location.hostname}:8080/api/admin/faq/delete/category/${envId}?envParentId=${envParentId}`,
     );
   } catch (e) {
-    return { error: e.response };
+    return { error: e.response || "서버 장애가 발생했습니다." };
   }
 };
