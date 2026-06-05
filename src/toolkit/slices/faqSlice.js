@@ -3,6 +3,7 @@ import {
   fetchAddCategory,
   fetchAddFaq,
   fetchCategoryList,
+  fetchDeleteAllFaq,
   fetchDeleteCategory,
   fetchDeleteFaq,
   fetchFaqAdminAllList,
@@ -111,15 +112,14 @@ export const faqThunks = {
     };
   },
 
-  registerFaq(faqId, envId) {
+  registerFaq(faqId, envId, currentPage) {
     return async (dispatcher) => {
       const result = await fetchRegisterFaq(faqId);
       if (result.error) {
         dispatcher(faqActions.error(result.error));
         return;
       }
-      dispatcher(faqThunks.refreshAdmin(envId, 1, 10));
-      dispatcher(faqThunks.refresh(envId, 1, 10));
+      dispatcher(faqThunks.refreshAdmin(envId, currentPage, 10));
     };
   },
   addFaq(envId, fqQuestion, fqAnswer) {
@@ -161,6 +161,18 @@ export const faqThunks = {
     };
   },
 
+  deleteAllFaq(envId) {
+    return async (dispatcher) => {
+      const result = await fetchDeleteAllFaq(envId);
+      if (result.error) {
+        dispatcher(faqActions.error(result.error));
+        return;
+      }
+      dispatcher(faqThunks.refreshAdmin(envId, 1, 10));
+      dispatcher(faqThunks.refresh(envId, 1, 10));
+    };
+  },
+
   questionsList(searchOption, currentPage, pageSize) {
     return async (dispatcher) => {
       const result = await fetchQuestionsList({
@@ -180,6 +192,7 @@ export const faqThunks = {
   categoryList(envParentId) {
     return async (dispatcher) => {
       const result = await fetchCategoryList(envParentId);
+      console.log(result);
       if (result.error) {
         dispatcher(faqActions.error(result.error));
         return;

@@ -19,7 +19,7 @@ export const FaqList = ({ keyword, selectCategory }) => {
   const dispatcher = useDispatch();
   useEffect(() => {
     dispatcher(faqThunks.refreshAllList());
-  }, []);
+  }, [pagination.currentPage]);
 
   const targetList = keyword.trim() ? allFaqList : faqList;
 
@@ -82,15 +82,16 @@ export const FaqList = ({ keyword, selectCategory }) => {
         <div className={styles.pagination}>
           <button
             disabled={pagination.currentPage <= 5}
-            onClick={() =>
+            onClick={() => {
+              setOpenId(null);
               dispatcher(
                 faqThunks.refresh(
                   selectCategory,
                   pagination.startPage - 10,
                   10,
                 ),
-              )
-            }
+              );
+            }}
           >
             {"<"}
           </button>
@@ -98,9 +99,10 @@ export const FaqList = ({ keyword, selectCategory }) => {
           {pages.map((page) => (
             <button
               key={page}
-              onClick={() =>
-                dispatcher(faqThunks.refresh(selectCategory, page, 10))
-              }
+              onClick={() => {
+                setOpenId(null);
+                dispatcher(faqThunks.refresh(selectCategory, page, 10));
+              }}
             >
               {page}
             </button>
@@ -108,11 +110,12 @@ export const FaqList = ({ keyword, selectCategory }) => {
 
           <button
             disabled={pagination.currentPage + 5 > pagination.totalPages}
-            onClick={() =>
+            onClick={() => {
+              setOpenId(null);
               dispatcher(
                 faqThunks.refresh(selectCategory, pagination.endPage + 10, 10),
-              )
-            }
+              );
+            }}
           >
             {">"}
           </button>

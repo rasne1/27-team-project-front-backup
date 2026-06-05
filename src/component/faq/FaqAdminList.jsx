@@ -51,7 +51,9 @@ export const FaqAdminList = ({
       content:
         fqDisplayYn === "N" ? "등록하시겠습니까?" : "등록해제 하시겠습니까?",
       onOkHandler: async () => {
-        dispatcher(faqThunks.registerFaq(faqId, selectCategory));
+        dispatcher(
+          faqThunks.registerFaq(faqId, selectCategory, pagination.currentPage),
+        );
         setModalInfo(null);
       },
     });

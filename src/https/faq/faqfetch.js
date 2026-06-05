@@ -16,7 +16,7 @@ export const fetchFaqAdminList = async (envId, currentPage, pageSize) => {
       `http://${window.location.hostname}:8080/api/admin/faq/${envId}?currentPage=${currentPage}&pageSize=${pageSize}`,
     );
   } catch (e) {
-    return { error: "서비스 중지", list: [], pagination: {} };
+    return { error: "서버 장애가 발생했습니다.", list: [], pagination: {} };
   }
 };
 
@@ -70,12 +70,12 @@ export const fetchUpdateFaq = async (fqId, envId, fqQuestion, fqAnswer) => {
       },
     );
     const response = await faqResponse.json();
-    if (!response.result) {
-      return { error: response.message || "수정 실패" };
+    if (response.status !== 200) {
+      return { error: response.result };
     }
     return response;
   } catch (e) {
-    return { error: e.response };
+    return { error: "서버 장애가 발생했습니다." };
   }
 };
 
@@ -97,12 +97,12 @@ export const fetchAddFaq = async (envId, fqQuestion, fqAnswer) => {
       },
     );
     const response = await faqResponse.json();
-    if (!response.result) {
-      return { error: response.message || "생성 실패" };
+    if (response.status !== 200) {
+      return { error: response.result };
     }
     return response;
   } catch (e) {
-    return { error: e.response };
+    return { error: "서버 장애가 발생했습니다." };
   }
 };
 
@@ -110,6 +110,16 @@ export const fetchDeleteFaq = async (fqId, envId) => {
   try {
     return await fetchWrapper.post(
       `http://${window.location.hostname}:8080/api/admin/faq/delete/${fqId}?envId=${envId}`,
+    );
+  } catch (e) {
+    return { error: e.response };
+  }
+};
+
+export const fetchDeleteAllFaq = async (envId) => {
+  try {
+    return await fetchWrapper.post(
+      `http://${window.location.hostname}:8080/api/admin/faq/alldelete/${envId}`,
     );
   } catch (e) {
     return { error: e.response };
