@@ -1,4 +1,4 @@
-const ResultButtonArea = ({ onListClick, onPrintClick }) => {
+const ResultButtonArea = ({ onListClick }) => {
   return (
     <div className="result-button-area">
       <button
@@ -7,14 +7,6 @@ const ResultButtonArea = ({ onListClick, onPrintClick }) => {
         onClick={onListClick}
       >
         목록으로
-      </button>
-
-      <button
-        type="button"
-        className="result-button print-button"
-        onClick={onPrintClick}
-      >
-        인쇄
       </button>
     </div>
   );

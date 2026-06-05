@@ -152,10 +152,6 @@ const SurveySearchMain = () => {
     navigate(-1);
   };
 
-  const onPrintClick = () => {
-    window.print();
-  };
-
   return (
     <div className="survey-result-wrapper">
       <h2 className="result-page-title">응답 결과 조회</h2>
@@ -173,7 +169,7 @@ const SurveySearchMain = () => {
 
       <ResultPartList surveyResult={surveyResult} renderAnswer={renderAnswer} />
 
-      <ResultButtonArea onListClick={onListClick} onPrintClick={onPrintClick} />
+      <ResultButtonArea onListClick={onListClick} />
     </div>
   );
 };
