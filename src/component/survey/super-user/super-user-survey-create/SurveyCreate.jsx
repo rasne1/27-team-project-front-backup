@@ -67,107 +67,18 @@ const createSection = () => ({
   questions: createDefaultQuestions(),
 });
 
-const buildSectionsFromQuestions = (flatQuestions) => {
-  if (!Array.isArray(flatQuestions) || flatQuestions.length === 0) return [];
-
-  const sectionsMap = {};
-
-  flatQuestions.forEach((row) => {
-    const sectionName = row.ptTitle || "기본 분야";
-    if (!sectionsMap[sectionName]) {
-      sectionsMap[sectionName] = {};
-    }
-
-    const qKey = row.qstId || row.qstContent || "empty-question";
-
-    if (!sectionsMap[sectionName][qKey]) {
-      const typeCode = row.envId || row.qstType;
-      let detectedType = "척도형";
-
-      if (typeCode === "050100") {
-        detectedType = "척도형";
-      } else if (typeCode === "050200") {
-        detectedType = "입력형";
-      } else if (typeCode === "050300") {
-        detectedType = "선택형";
-      } else {
-        if (typeCode === "입력형") detectedType = "입력형";
-        if (typeCode === "선택형") detectedType = "선택형";
-      }
-
-      sectionsMap[sectionName][qKey] = {
-        type: detectedType,
-        content: row.qstContent || "",
-        scaleCount: row.scaleCount || "",
-        rawOptions: [],
-      };
-    }
-
-    const currentQuestion = sectionsMap[sectionName][qKey];
-    const optionText = row.optContent || row.optionContent || "";
-    if (optionText) {
-      currentQuestion.rawOptions.push(optionText);
-    }
-
-    if (Array.isArray(row.scaleLabel)) {
-      row.scaleLabel.forEach((l) =>
-        currentQuestion.rawOptions.push(
-          typeof l === "object" ? l.optContent : l,
-        ),
-      );
-    }
-    if (Array.isArray(row.options)) {
-      row.options.forEach((o) =>
-        currentQuestion.rawOptions.push(
-          typeof o === "object" ? o.optContent : o,
-        ),
-      );
-    }
-  });
-
-  return Object.keys(sectionsMap).map((sectionName) => {
-    const questionsObj = sectionsMap[sectionName];
-
-    return {
-      id: createClientId(),
-      sectionName: sectionName,
-      questions: Object.keys(questionsObj).map((qKey) => {
-        const qData = questionsObj[qKey];
-        const uniqueOptions = [...new Set(qData.rawOptions)].filter(Boolean);
-
-        let finalScaleCount = "";
-        let finalScaleLabels = [];
-        let finalOptions = [];
-
-        if (qData.type === "척도형") {
-          finalScaleCount =
-            qData.scaleCount ||
-            (uniqueOptions.length > 0 ? String(uniqueOptions.length) : "");
-          finalScaleLabels = uniqueOptions;
-        } else if (qData.type === "선택형") {
-          finalOptions = uniqueOptions;
-        }
-
-        return {
-          id: createClientId(),
-          type: qData.type,
-          content: qData.content,
-          scaleCount: finalScaleCount,
-          scaleLabels: finalScaleLabels,
-          options: finalOptions,
-        };
-      }),
-    };
-  });
-};
-
 const SurveyCreate = () => {
   const { surveyCategory, svId } = useParams();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  const { copySurveyId } = useSelector((state) => state.survey);
 
   const isEditMode = !!svId;
 
-  const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const isCopyMode = !isEditMode && !!copySurveyId;
+
+  const targetSvId = isEditMode ? svId : isCopyMode ? copySurveyId : null;
 
   const getSurveyEnvId = (category) => {
     switch (category) {
@@ -196,9 +107,16 @@ const SurveyCreate = () => {
     },
     sections: [createDefaultSection()],
   });
+  useEffect(() => {
+    return () => {
+      if (surveyActions.setCopySurveyId) {
+        dispatch(surveyActions.setCopySurveyId(null));
+      }
+    };
+  }, [dispatch]);
 
   useEffect(() => {
-    if (!isEditMode) {
+    if (!targetSvId) {
       return;
     }
 
@@ -207,11 +125,11 @@ const SurveyCreate = () => {
 
       try {
         const surveyInfo = await fetchWrapper.get(
-          `http://${currentIp}:8080/api/surveys/${svId}`,
+          `http://${currentIp}:8080/api/surveys/${targetSvId}`,
         );
 
         const surveyDetail = await fetchWrapper.get(
-          `http://${currentIp}:8080/api/surveys/${svId}/edit-detail`,
+          `http://${currentIp}:8080/api/surveys/${targetSvId}/edit-detail`,
         );
 
         const detailRows = surveyDetail.result ?? [];
@@ -274,7 +192,9 @@ const SurveyCreate = () => {
         });
 
         setSurveyData({
-          title: surveyInfo.result.svTitle ?? "",
+          title: isCopyMode
+            ? `${surveyInfo.result.svTitle ?? ""} (복사본)`
+            : (surveyInfo.result.svTitle ?? ""),
           subtitle: surveyInfo.result.svSubTitle ?? "",
           overview: surveyInfo.result.svOverview ?? "",
           startDate: surveyInfo.result.svStartDate ?? "",
@@ -291,7 +211,7 @@ const SurveyCreate = () => {
     };
 
     loadSurvey();
-  }, [svId, isEditMode]);
+  }, [targetSvId, isCopyMode]);
 
   const onBasicInfoChange = (field, value) => {
     setSurveyData((prev) => ({ ...prev, [field]: value }));
@@ -667,6 +587,10 @@ const SurveyCreate = () => {
 
       if (result.result) {
         alert(isEditMode ? "설문이 수정되었습니다." : "설문이 저장되었습니다.");
+
+        if (surveyActions.setCopySurveyId) {
+          dispatch(surveyActions.setCopySurveyId(null));
+        }
 
         navigate(-1);
       } else {
