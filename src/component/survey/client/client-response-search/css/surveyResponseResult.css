@@ -333,3 +333,35 @@
 .print-button:hover {
   background-color: #f3f4f6;
 }
+
+.result-option.selected,
+.result-option.selected:hover {
+  background-color: #1677e8;
+  color: #ffffff;
+  border-color: #1677e8;
+  font-weight: 700;
+}
+
+.result-option.selected span {
+  background-color: transparent;
+  color: #ffffff;
+}
+
+.result-chip.selected,
+.result-chip.selected:hover {
+  background-color: #1677e8;
+  color: #ffffff;
+  border-color: #1677e8;
+  font-weight: 700;
+}
+
+.result-chip.selected span {
+  background-color: transparent;
+  color: #ffffff;
+}
+
+.result-chip.selected .result-check {
+  background-color: transparent;
+  color: #ffffff;
+  border-color: #ffffff;
+}
