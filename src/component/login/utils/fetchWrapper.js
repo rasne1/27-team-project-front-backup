@@ -1,3 +1,9 @@
+let onAuthErrorCallback = null;
+
+export const registerFetchInterceptor = (callback) => {
+  onAuthErrorCallback = callback;
+};
+
 export const fetchWrapper = {
   get: (url) => request("GET", url),
   post: (url, body) => request("POST", url, body),
@@ -26,6 +32,7 @@ async function request(method, url, body) {
     options.body = JSON.stringify(body);
   }
 
+  console.log("🚀 API 요청 발생:", url);
   const response = await fetch(url, options);
 
   if (!response.ok) {
@@ -35,9 +42,16 @@ async function request(method, url, body) {
   const responseDTO = await response.json();
 
   if (responseDTO && responseDTO.status && responseDTO.status !== 200) {
-    if (responseDTO.status === 401) {
-      sessionStorage.removeItem("accessToken");
+    if (responseDTO.status === 401 || responseDTO.status === 403) {
+      if (responseDTO.status === 401) {
+        sessionStorage.removeItem("accessToken");
+      }
+
+      if (onAuthErrorCallback) {
+        onAuthErrorCallback(responseDTO.status, responseDTO.result);
+      }
     }
+
     const error = new Error();
     error.response = responseDTO.result;
 
