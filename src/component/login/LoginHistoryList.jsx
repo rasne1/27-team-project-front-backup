@@ -24,8 +24,17 @@ const LoginHistoryList = () => {
   const companyNameRef = useRef();
   const loginDateRef = useRef();
 
+  const lastRequestRef = useRef({ page: null, size: null });
+
   const fetchLoginHistoryData = useCallback(async (page, size) => {
+    if (
+      lastRequestRef.current.page === page &&
+      lastRequestRef.current.size === size
+    ) {
+      return;
+    }
     setIsLoading(true);
+    lastRequestRef.current = { page, size };
     try {
       const currentIp = window.location.hostname;
 
@@ -38,13 +47,13 @@ const LoginHistoryList = () => {
       const queryString = `?currentPage=${page}&pageSize=${size}&userType=${userType}&keyword=${keyword}&result=${result}&companyName=${companyName}&loginDate=${loginDate}`;
 
       const data = await fetchWrapper.get(
-        `http://${currentIp}:8080/api/admin/login-history${queryString}`,
+        `http://${currentIp}:8080/api/login-history${queryString}`,
       );
 
       setHistoryList(data.list || []);
       setPaginationInfo(data.pagination || null);
     } catch (error) {
-      alert(error.message);
+      alert(error.response.message);
     } finally {
       setIsLoading(false);
     }
