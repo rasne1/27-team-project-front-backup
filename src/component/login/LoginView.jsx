@@ -48,7 +48,7 @@ export const LoginView = () => {
       dispatch(loginInfoActions.setToken(data.token));
       dispatch(loginPageActions.closeModal());
     } catch (error) {
-      console.error("로그인 실패:", error.message);
+      alert(error.response.result);
     }
   };
 

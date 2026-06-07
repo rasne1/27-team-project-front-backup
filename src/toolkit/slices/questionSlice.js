@@ -40,69 +40,79 @@ export const questionAction = questionSlice.actions;
 export const questionThunk = {
   write(title, content, envId, qnaName, qnaCompanyName, usrPkId, files) {
     return async (dispatcher) => {
-      const questionAddData = await fetchAddQuestion(
-        // TODO: jwt 기능 생길 시 사용
-        // sessionStorage.getItem("jwt")
-        title,
-        content,
-        envId,
-        qnaName,
-        qnaCompanyName,
-        usrPkId,
-        files,
-      );
-      if (questionAddData.error) {
-        //TODO: 에러 처리
+      try {
+        const questionAddData = await fetchAddQuestion(
+          title,
+          content,
+          envId,
+          qnaName,
+          qnaCompanyName,
+          usrPkId,
+          files,
+        );
+        return true;
+      } catch (error) {
+        const errorMessage =
+          error.response?.message || "문의 등록에 실패했습니다.";
+        alert(`${errorMessage}`);
+
         dispatcher(null);
+        return false;
       }
-      // else {
-      //   dispatcher(null);
-      // }
     };
   },
+
   detail(questionId) {
     return async (dispatcher) => {
-      const questionDetailData = await fetchOneQuestion(questionId);
-      if (questionDetailData.error) {
-        //TODO: 에러 처리
-        dispatcher(null);
-      } else {
+      try {
+        const questionDetailData = await fetchOneQuestion(questionId);
         dispatcher(questionAction.setQuestionDetail(questionDetailData));
+      } catch (error) {
+        const errorMessage =
+          error.response?.message || "데이터를 불러오는 데 실패했습니다.";
+        alert(`${errorMessage}`);
+        dispatcher(null);
       }
     };
   },
+
   userInfo() {
     return async (dispatcher) => {
-      const questionUserInfoData = await fetchUserInfo();
-
-      if (questionUserInfoData.error) {
-        //TODO: 에러 처리
-        dispatcher(null);
-      } else {
+      try {
+        const questionUserInfoData = await fetchUserInfo();
         dispatcher(questionAction.setQuestionUserInfo(questionUserInfoData));
+      } catch (error) {
+        const errorMessage =
+          error.response?.message || "유저 정보를 불러오는 데 실패했습니다.";
+        alert(`${errorMessage}`);
+        dispatcher(null);
       }
     };
   },
+
   envList() {
     return async (dispatcher) => {
-      const envListData = await fetchEnvList();
-
-      if (envListData.error) {
-        //TODO: 에러 처리
-        dispatcher(null);
-      } else {
+      try {
+        const envListData = await fetchEnvList();
         dispatcher(questionAction.setEnvList(envListData));
+      } catch (error) {
+        const errorMessage =
+          error.response?.message || "환경 목록을 불러오는 데 실패했습니다.";
+        alert(`${errorMessage}`);
+        dispatcher(null);
       }
     };
   },
+
   userInqList() {
     return async (dispatcher) => {
-      const resultList = await fetchUserQuestionList();
-
-      if (resultList.error) {
-        alert("error");
-      } else {
+      try {
+        const resultList = await fetchUserQuestionList();
         dispatcher(questionAction.setUserInq(resultList));
+      } catch (error) {
+        const errorMessage =
+          error.response?.message || "문의 내역을 불러오는 데 실패했습니다.";
+        alert(`${errorMessage}`);
       }
     };
   },
