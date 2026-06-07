@@ -1,0 +1,68 @@
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 70vh;
+  font-family: inherit;
+}
+
+.errorCard {
+  text-align: center;
+  padding: 3rem 2rem;
+  max-width: 480px;
+  width: 100%;
+}
+
+.errorCode {
+  font-size: 6.5rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin: 0 0 1rem 0;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.textGroup {
+  margin-bottom: 2.5rem;
+}
+
+.title {
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0 0 0.75rem 0;
+  letter-spacing: -0.02em;
+}
+
+.description {
+  font-size: 0.95rem;
+  color: #64748b;
+  line-height: 1.6;
+  margin: 0;
+  word-break: keep-all;
+}
+
+.homeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #1e3a8a;
+  color: #ffffff;
+  padding: 0.75rem 1.75rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  border-radius: 6px;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    transform 0.1s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.homeBtn:hover {
+  background-color: #1d4ed8;
+}
+
+.homeBtn:active {
+  transform: scale(0.98);
+}

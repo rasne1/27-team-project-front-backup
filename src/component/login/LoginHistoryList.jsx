@@ -4,6 +4,8 @@ import { fetchWrapper } from "./utils/fetchWrapper";
 import { Input } from "../template/Input";
 import { GridTable } from "../template/GridTable";
 import { usePaginationSearchParams } from "../user-page/hook/usePaginationSearchParams";
+import { loginHistoryFetchExcelDownload } from "../../https/loginhistory/loginHistoryFetch";
+import { UserConfirmModal } from "../user-page/components/super-user/UserConfirmModal";
 
 const LoginHistoryList = () => {
   const {
@@ -17,6 +19,9 @@ const LoginHistoryList = () => {
   const [historyList, setHistoryList] = useState([]);
   const [paginationInfo, setPaginationInfo] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [modalInfo, setModalInfo] = useState(null);
+  const [reason, setReason] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const userTypeRef = useRef();
   const loginResultRef = useRef();
@@ -88,6 +93,41 @@ const LoginHistoryList = () => {
       </span>
     ),
   }));
+
+  const onDownloadHandler = async () => {
+    setModalInfo({ title: "사유" });
+  };
+
+  const onCancelHandler = async () => {
+    setReason("");
+    setErrorMessage("");
+    setModalInfo(null);
+  };
+
+  const excelDownloadButtonClickHandler = async () => {
+    if (!reason?.trim()) {
+      setErrorMessage("다운로드 사유를 입력해주세요.");
+      return;
+    }
+
+    try {
+      const appliedSearchKeyword = {
+        userType: userTypeRef.current?.value || "ALL",
+        result: loginResultRef.current?.value || "ALL",
+        keyword: keywordRef.current?.value || "",
+        companyName: companyNameRef.current?.value || "",
+        loginDate: loginDateRef.current?.value || "",
+      };
+
+      await loginHistoryFetchExcelDownload(appliedSearchKeyword, reason);
+    } catch (e) {
+      alert("엑셀 다운로드에 실패했습니다.");
+    }
+
+    setReason("");
+    setErrorMessage("");
+    setModalInfo(null);
+  };
 
   return (
     <div className={style.layout}>
@@ -190,11 +230,24 @@ const LoginHistoryList = () => {
 
       <div className={style.footer}>
         <div>
-          <button className={`submit-btn ${style.footerBtn}`}>
+          <button
+            type="button"
+            className={`submit-btn ${style.footerBtn}`}
+            onClick={onDownloadHandler}
+          >
             Excel 다운로드
           </button>
         </div>
       </div>
+      {modalInfo && (
+        <UserConfirmModal
+          onOkHandler={() => excelDownloadButtonClickHandler()}
+          onCancelHandler={() => onCancelHandler()}
+          reason={reason}
+          setReason={setReason}
+          errorMessage={errorMessage}
+        />
+      )}
     </div>
   );
 };
