@@ -32,7 +32,6 @@ async function request(method, url, body) {
     options.body = JSON.stringify(body);
   }
 
-  console.log("🚀 API 요청 발생:", url);
   const response = await fetch(url, options);
 
   if (!response.ok) {
