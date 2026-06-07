@@ -5,6 +5,7 @@ import { Input } from "../template/Input";
 import { GridTable } from "../template/GridTable";
 import { usePaginationSearchParams } from "../user-page/hook/usePaginationSearchParams";
 import { loginHistoryFetchExcelDownload } from "../../https/loginhistory/loginHistoryFetch";
+import { UserConfirmModal } from "../user-page/components/super-user/UserConfirmModal";
 
 const LoginHistoryList = () => {
   const {
@@ -18,6 +19,9 @@ const LoginHistoryList = () => {
   const [historyList, setHistoryList] = useState([]);
   const [paginationInfo, setPaginationInfo] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [modalInfo, setModalInfo] = useState(null);
+  const [reason, setReason] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const userTypeRef = useRef();
   const loginResultRef = useRef();
@@ -90,19 +94,24 @@ const LoginHistoryList = () => {
     ),
   }));
 
-  const handleExcelDownload = async () => {
-    // 1. 사내 보안 감사 규정에 맞게 다운로드 사유를 prompt 팝업으로 수집
-    const reason = prompt("엑셀 다운로드 사유를 입력해주세요. (보안 감사용)");
+  const onDownloadHandler = async () => {
+    setModalInfo({ title: "사유" });
+  };
 
-    // 사유를 입력 안 하거나 취소를 누르면 차단
-    if (!reason || reason.trim() === "") {
-      alert("사유를 입력하셔야 다운로드가 가능합니다.");
+  const onCancelHandler = async () => {
+    setReason("");
+    setErrorMessage("");
+    setModalInfo(null);
+  };
+
+  const excelDownloadButtonClickHandler = async () => {
+    if (!reason?.trim()) {
+      setErrorMessage("다운로드 사유를 입력해주세요.");
       return;
     }
 
     try {
-      // 2. 현재 화면 검색창(Ref)에 입력되어 있는 최신 값들을 객체(Object)로 포장
-      const searchKeyword = {
+      const appliedSearchKeyword = {
         userType: userTypeRef.current?.value || "ALL",
         result: loginResultRef.current?.value || "ALL",
         keyword: keywordRef.current?.value || "",
@@ -110,10 +119,14 @@ const LoginHistoryList = () => {
         loginDate: loginDateRef.current?.value || "",
       };
 
-      await loginHistoryFetchExcelDownload(searchKeyword, reason);
-    } catch (error) {
-      alert(error.message || "엑셀 파일 다운로드 중 오류가 발생했습니다.");
+      await loginHistoryFetchExcelDownload(appliedSearchKeyword, reason);
+    } catch (e) {
+      alert("엑셀 다운로드에 실패했습니다.");
     }
+
+    setReason("");
+    setErrorMessage("");
+    setModalInfo(null);
   };
 
   return (
@@ -218,13 +231,23 @@ const LoginHistoryList = () => {
       <div className={style.footer}>
         <div>
           <button
+            type="button"
             className={`submit-btn ${style.footerBtn}`}
-            onClick={handleExcelDownload}
+            onClick={onDownloadHandler}
           >
             Excel 다운로드
           </button>
         </div>
       </div>
+      {modalInfo && (
+        <UserConfirmModal
+          onOkHandler={() => excelDownloadButtonClickHandler()}
+          onCancelHandler={() => onCancelHandler()}
+          reason={reason}
+          setReason={setReason}
+          errorMessage={errorMessage}
+        />
+      )}
     </div>
   );
 };
