@@ -16,7 +16,7 @@ const MemberSelectModal = ({ onConfirm, onCancel }) => {
   const itemsPerPage = 10;
 
   useEffect(() => {
-    dispatch(surveyThunks.getAllUsers());
+    dispatch(surveyThunks.getAllUsers({ currentPage: 1, pageSize: 9999 }));
   }, [dispatch]);
 
   useEffect(() => {

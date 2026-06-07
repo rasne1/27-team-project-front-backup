@@ -19,7 +19,7 @@ export const FaqList = ({ keyword, selectCategory }) => {
   const dispatcher = useDispatch();
   useEffect(() => {
     dispatcher(faqThunks.refreshAllList());
-  }, []);
+  }, [pagination.currentPage]);
 
   const targetList = keyword.trim() ? allFaqList : faqList;
 
@@ -78,18 +78,47 @@ export const FaqList = ({ keyword, selectCategory }) => {
           );
         })
       )}
-      {!keyword.trim() && (
+      {!keyword.trim() && pages.length > 0 && (
         <div className={styles.pagination}>
+          <button
+            disabled={pagination.currentPage <= 5}
+            onClick={() => {
+              setOpenId(null);
+              dispatcher(
+                faqThunks.refresh(
+                  selectCategory,
+                  pagination.startPage - 10,
+                  10,
+                ),
+              );
+            }}
+          >
+            {"<"}
+          </button>
+
           {pages.map((page) => (
             <button
               key={page}
-              onClick={() =>
-                dispatcher(faqThunks.refresh(selectCategory, page, 10))
-              }
+              onClick={() => {
+                setOpenId(null);
+                dispatcher(faqThunks.refresh(selectCategory, page, 10));
+              }}
             >
               {page}
             </button>
           ))}
+
+          <button
+            disabled={pagination.currentPage + 5 > pagination.totalPages}
+            onClick={() => {
+              setOpenId(null);
+              dispatcher(
+                faqThunks.refresh(selectCategory, pagination.endPage + 10, 10),
+              );
+            }}
+          >
+            {">"}
+          </button>
         </div>
       )}
     </div>

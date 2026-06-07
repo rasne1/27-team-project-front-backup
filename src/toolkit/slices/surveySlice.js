@@ -16,6 +16,7 @@ import {
   fetchMemberSurveyList,
   fetchCancelSurveyTarget,
   fetchStartTargetSurvey,
+  fetchAllUsers,
   //   fetchSurveyCompareStat,
   //   fetchSurveyCompareRanking,
 } from "../../https/survey/surveyFetch";
@@ -122,8 +123,7 @@ export const surveyThunks = {
   getParticipantList(svId) {
     return async (dispatcher) => {
       const participantList = await fetchParticipantList(svId);
-      dispatcher(surveyActions.setParticipants(participantList));
-
+      dispatcher(surveyActions.setParticipants(participantList.result));
       if (participantList.errors) {
         alert(participantList.errors);
       }
@@ -132,8 +132,7 @@ export const surveyThunks = {
   getSurveyDetail(surveyId) {
     return async (dispatcher) => {
       const response = await fetchSurveyDetail(surveyId);
-      const surveyDetail = response.result;
-      dispatcher(surveyActions.setSurveyDetail(surveyDetail));
+      dispatcher(surveyActions.setSurveyDetail(response));
       if (response.errors) {
         alert(response.errors);
       }
@@ -164,19 +163,19 @@ export const surveyThunks = {
   getSurveyQuestions(svId) {
     return async (dispatcher) => {
       const questions = await fetchSurveyQuestions(svId);
-      dispatcher(surveyActions.setSurveyQuestions(questions));
+      dispatcher(surveyActions.setSurveyQuestions(questions.result));
     };
   },
   getSurveyStat(svId) {
     return async (dispatcher) => {
       const result = await fetchSurveyStat(svId);
-      dispatcher(surveyActions.setSurveyStat(result));
+      dispatcher(surveyActions.setSurveyStat(result.result));
     };
   },
   getSurveyTextAnswer(svid) {
     return async (dispatcher) => {
       const response = await fetchSurveyTextAnswer(svid);
-      dispatcher(surveyActions.setSurveyTextAnswer(response));
+      dispatcher(surveyActions.setSurveyTextAnswer(response.result));
     };
   },
 
@@ -269,9 +268,7 @@ export const surveyThunks = {
     return async (dispatcher) => {
       const response = await fetchMemberSurveyList(searchParams);
       dispatcher(
-        surveyActions.setMemberSurveyList(
-          response?.result ?? { result: [], count: 0 },
-        ),
+        surveyActions.setMemberSurveyList(response ?? { result: [], count: 0 }),
       );
     };
   },
@@ -281,21 +278,14 @@ export const surveyThunks = {
       return result;
     };
   },
-  getAllUsers(searchKeyword = {}) {
+
+  getAllUsers(params) {
     return async (dispatcher) => {
-      const response = await userFetch({
-        ...searchKeyword,
-        pageNo: 1,
-        listRows: 9999,
-        pageSize: 9999,
-      });
-      if (response.body) {
-        const users = response.body.users ?? response.body;
-        dispatcher(surveyActions.setAllUsers(users));
-      }
-      if (response.errors) {
-        alert(response.errors);
-      }
+      const response = await fetchAllUsers(params);
+      const users = Array.isArray(response)
+        ? response
+        : (response?.users ?? []);
+      dispatcher(surveyActions.setAllUsers(users));
     };
   },
   startTargetSurvey(svId, userIds) {
@@ -307,7 +297,7 @@ export const surveyThunks = {
         targetCount: userIds.length,
       };
       const result = await fetchStartTargetSurvey(svId, requestVO);
-      if (result?.result) {
+      if (result) {
         dispatcher(
           surveyActions.updateSurveyStatusById({ svId, svStatus: "2" }),
         );

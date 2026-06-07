@@ -1,3 +1,5 @@
+import NotFoundView from "../component/notfound/NotFoundView";
+
 // TODO 실제 있는 경로만 import하도록 리펙터링
 const modules = import.meta.glob("../component/**/*Main.jsx", { eager: true });
 
@@ -15,7 +17,7 @@ export const componentConvert = (value) => {
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join("") + "Main";
   const Component = componentMap[componentName];
-  return Component ? <Component /> : <div>없는 페이지</div>;
+  return Component ? <Component /> : <NotFoundView />;
 };
 
 export const generatePath = (value) => {
