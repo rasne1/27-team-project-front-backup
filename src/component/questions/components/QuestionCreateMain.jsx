@@ -13,6 +13,8 @@ function QuestionCreateMain() {
   const navigate = useNavigate();
 
   const questionDispatcher = useDispatch();
+  const entireState = useSelector((state) => state);
+  console.log("🌟 우리 프로젝트 전체 Redux 상태 🌟:", entireState);
 
   const token = sessionStorage.getItem("accessToken");
   if (!token) {
@@ -28,7 +30,7 @@ function QuestionCreateMain() {
     (state) => state.question.questionUserInfo,
   );
   const envList = useSelector((state) => state.question.envList);
-
+  console.log("👉 백엔드가 보낸 envList의 찐 정체:", envList);
   const [files, setFiles] = useState([]);
   const [isDragActive, setIsDragActive] = useState(false);
 
@@ -121,7 +123,7 @@ function QuestionCreateMain() {
               <option value="" disabled>
                 문의 유형 선택
               </option>
-              {envList.map((env) => (
+              {envList?.map((env) => (
                 <option key={env.envId} value={env.envId}>
                   {env.envName}
                 </option>
