@@ -66,8 +66,6 @@ function AnswerMain() {
     }
   };
 
-  console.log("AnswerMain - detailData:", detailData);
-  console.log(detailData?.qnaState);
   return (
     <div className="view-wrap">
       <div className="view-box">

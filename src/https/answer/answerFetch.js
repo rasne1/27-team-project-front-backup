@@ -22,7 +22,6 @@ export const fetchAddAnswer = async (qnaId, content, ansFiles, topAnsId) => {
     );
 
     const answerAddResult = await fetchResult.json();
-    console.log(answerAddResult);
 
     return answerAddResult;
   } catch (e) {

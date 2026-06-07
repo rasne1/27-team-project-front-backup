@@ -69,3 +69,40 @@ export const fetchUserQuestionList = async () => {
     `http://${window.location.hostname}:8080/api/question/inq`,
   );
 };
+
+export const deleteQuestion = async (qnaId) => {
+  return await fetchWrapper.post(
+    `http://${window.location.hostname}:8080/api/question/delete?qnaId=${qnaId}`,
+  );
+};
+
+export const downloadFile = async (filePath, fileName) => {
+  try {
+    const url = `http://${window.location.hostname}:8080/api/file/download?filePath=${encodeURIComponent(filePath)}&fileName=${encodeURIComponent(fileName)}`;
+
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        Authorization: sessionStorage.getItem("accessToken"),
+      },
+    });
+
+    if (!response.ok) {
+      if (response.status === 404) alert("파일을 찾을 수 없습니다.");
+      else alert("파일 다운로드 중 오류가 발생했습니다.");
+      return;
+    }
+
+    const blob = await response.blob();
+    const downloadUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(downloadUrl);
+  } catch (error) {
+    console.error("다운로드 에러:", error);
+  }
+};
