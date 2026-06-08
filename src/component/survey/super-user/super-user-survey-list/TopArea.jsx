@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import styles from "./css/superUserSurvey.module.css";
 
 const TopArea = ({ onSearch }) => {
   const navigate = useNavigate();
@@ -13,8 +14,6 @@ const TopArea = ({ onSearch }) => {
 
   const onCreateNewSurveyClickHandler = () => {
     const currentPath = location.pathname;
-
-    // 예: /menu-2/EV-20260514-000003
     navigate(`${currentPath}/surveyCreate`);
   };
 
@@ -32,63 +31,68 @@ const TopArea = ({ onSearch }) => {
   };
 
   return (
-    <div className="top-area">
-      <form className="search-area" onSubmit={onSearchSubmitHandler}>
-        <div className="filter-group">
-          <label>상태</label>
-          <select
-            name="svStatus"
-            value={searchKeyword.svStatus}
+    <div className={styles.topArea}>
+      <form className={styles.searchArea} onSubmit={onSearchSubmitHandler}>
+        <div className={styles.leftFilterControls}>
+          <div className={styles.filterGroup}>
+            <label>상태</label>
+            <select
+              name="svStatus"
+              value={searchKeyword.svStatus}
+              onChange={onSearchChangeHandler}
+            >
+              <option value="">전체</option>
+              <option value="1">작성중</option>
+              <option value="2">진행중</option>
+              <option value="3">완료</option>
+            </select>
+          </div>
+
+          <input
+            type="text"
+            placeholder="설문명 검색"
+            name="searchKeyword"
+            value={searchKeyword.searchKeyword}
             onChange={onSearchChangeHandler}
+            className={styles.searchInput}
+          />
+
+          <div className={styles.dateGroup}>
+            <label>기간</label>
+            <input
+              type="date"
+              name="startDate"
+              value={searchKeyword.startDate}
+              onChange={onSearchChangeHandler}
+            />
+            <span>~</span>
+            <input
+              type="date"
+              name="endDate"
+              value={searchKeyword.endDate}
+              onChange={onSearchChangeHandler}
+            />
+          </div>
+          <button type="submit" className={styles.searchBtn}>
+            검색
+          </button>
+        </div>
+
+        <div className={styles.buttonArea}>
+          <button
+            type="button"
+            className={styles.registerButton}
+            onClick={onCreateNewSurveyClickHandler}
           >
-            <option value="">전체</option>
-            <option value="1">작성중</option>
-            <option value="2">진행중</option>
-            <option value="3">완료</option>
-          </select>
+            새 설문 등록
+          </button>
+          <button type="button" className={styles.excelButton}>
+            엑셀 다운로드
+          </button>
         </div>
-
-        <input
-          type="text"
-          placeholder="설문명 검색"
-          name="searchKeyword"
-          value={searchKeyword.searchKeyword}
-          onChange={onSearchChangeHandler}
-        />
-
-        <div className="date-group">
-          <label>기간</label>
-          <input
-            type="date"
-            name="startDate"
-            value={searchKeyword.startDate}
-            onChange={onSearchChangeHandler}
-          />
-          <span>~</span>
-          <input
-            type="date"
-            name="endDate"
-            value={searchKeyword.endDate}
-            onChange={onSearchChangeHandler}
-          />
-        </div>
-
-        <button type="submit">검색</button>
       </form>
-
-      <div className="button-area">
-        <button
-          type="button"
-          className="register-button"
-          onClick={onCreateNewSurveyClickHandler}
-        >
-          새 설문 등록
-        </button>
-        <button type="button" className="excel-button">
-          엑셀 다운로드
-        </button>
-      </div>
     </div>
   );
 };
+
 export default TopArea;

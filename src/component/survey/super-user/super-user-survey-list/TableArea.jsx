@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -39,12 +39,26 @@ const TableArea = () => {
       dispatch(surveyThunks.updateSurveyStatus(svId, nextStatus));
     }
   };
-  const onMemberSelectClickHandler = (selectedIds) => {
+  const onMemberSelectClickHandler = (targetUsers) => {
+    const targetPayload = {
+      svId: targetSvId,
+      targetUsers: targetUsers,
+    };
+    dispatch(surveyThunks.registerSurveyTargets(targetPayload));
+    const pureUserIds = targetUsers.map((user) => user.usrId);
     dispatch(
-      surveyThunks.sendSurveyEmail({ svId: targetSvId, userIds: selectedIds }),
+      surveyThunks.sendSurveyEmail({
+        svId: targetSvId,
+        userIds: pureUserIds,
+      }),
     );
     dispatch(surveyThunks.updateSurveyStatus(targetSvId, "2"));
-
+    dispatch(
+      surveyActions.updateSurveyStatusById({
+        svId: targetSvId,
+        svStatus: "2",
+      }),
+    );
     setIsMemberModalOpen(false);
   };
 
@@ -67,130 +81,136 @@ const TableArea = () => {
     dispatch(surveyActions.selectSurvey(svId));
     navigate(`/survey-preview/${svId}`);
   };
+
   const onCopyClickHandler = (svId) => {
     dispatch(surveyActions.setCopySurveyId(svId));
     dispatch(surveyActions.selectSurvey(null));
-
     navigate(`/survey-list/${currentCategory}/surveyCreate`);
   };
 
   return (
-    <div className="table-area">
+    <div className={styles.tableArea}>
       <table>
+        <colgroup>
+          <col style={{ width: "3%" }} />
+          <col style={{ width: "15%" }} />
+          <col style={{ width: "5%" }} />
+          <col style={{ width: "6%" }} />
+          <col style={{ width: "5%" }} />
+          <col style={{ width: "8%" }} />
+          <col style={{ width: "11%" }} />
+          <col style={{ width: "8%" }} />
+          <col style={{ width: "4%" }} />
+          <col style={{ width: "6%" }} />
+          <col style={{ width: "5%" }} />
+          <col style={{ width: "5%" }} />
+          <col style={{ width: "5%" }} />
+          <col style={{ width: "5%" }} />
+          <col style={{ width: "5%" }} />
+        </colgroup>
+
         <thead>
           <tr>
-            <th rowSpan={2}>설문 번호</th>
-            <th rowSpan={2}>설문명</th>
-            <th rowSpan={2}>설문 문항수</th>
-            <th rowSpan={2}>예상 완료 시간</th>
-            <th rowSpan={2}>진행 여부</th>
-            <th colSpan={2}>참여율(%)</th>
-            <th colSpan={2} rowSpan={2}>
-              설문기간
-            </th>
-            <th rowSpan={2}>상태 변경</th>
-            <th rowSpan={2}>설문 복사</th>
-            <th rowSpan={2}>보고서 미리보기</th>
-            <th rowSpan={2}>답변 보기</th>
-            <th rowSpan={2}>등록일</th>
-            <th rowSpan={2}>등록자</th>
-            <th rowSpan={2}>수정일</th>
-            <th rowSpan={2}>수정자</th>
-          </tr>
-          <tr>
-            <th>전체 대상자 수</th>
-            <th>참여자 수</th>
+            <th>순번</th>
+            <th>설문명</th>
+            <th>설문 문항수</th>
+            <th>예상 완료 시간</th>
+            <th>진행 여부</th>
+            <th>참여율(%)</th>
+            <th>설문기간</th>
+            <th>상태 변경</th>
+            <th>설문 복사</th>
+            <th>보고서 미리보기</th>
+            <th>답변 보기</th>
+            <th>등록일</th>
+            <th>등록자</th>
+            <th>수정일</th>
+            <th>수정자</th>
           </tr>
         </thead>
 
         <tbody>
           {surveys.length === 0 ? (
             <tr>
-              <td colSpan={17} className="empty-row">
+              <td colSpan={15} className={styles.emptyRow}>
                 등록된 설문이 없습니다.
               </td>
             </tr>
           ) : (
             surveys.map((survey, index) => (
-              <Fragment key={survey.svId}>
-                <tr>
-                  <td rowSpan={2}>{pagination.startRow + index + 1}</td>
-                  <td
-                    rowSpan={2}
-                    className={styles.tdLink}
-                    onClick={() => onSurveyTitleClickHandler(survey.svId)}
-                  >
-                    {survey.svTitle}
-                  </td>
-                  <td rowSpan={2}>{survey.cntQstId ?? 0}</td>
-                  <td rowSpan={2}>{survey.svExpectedCompletionTime ?? "-"}</td>
-                  <td rowSpan={2}>{showStatus(survey.svStatus)}</td>
-                  <td colSpan={2}>{survey.svTrgtCount}</td>
-                  <td colSpan={2} rowSpan={2}>
-                    {survey.svStartDate} ~ {survey.svEndDate}
-                  </td>
-                  <td rowSpan={2}>
-                    {nextStatusMap[survey.svStatus] ? (
-                      <button
-                        className={styles.btnStatus}
-                        onClick={() =>
-                          onStatusChangeButtonClickHandler(
-                            survey.svId,
-                            survey.svStatus,
-                          )
-                        }
-                      >
-                        {nextLabelMap[survey.svStatus]}
-                      </button>
-                    ) : (
-                      "-"
-                    )}
-                  </td>
-                  <td
-                    rowSpan={2}
-                    className="td-link"
-                    onClick={() => onCopyClickHandler(survey.svId)}
-                  >
-                    복사
-                  </td>
-                  <td
-                    rowSpan={2}
-                    className={survey.svStatus === "3" ? styles.tdLink : ""}
-                    onClick={
-                      survey.svStatus === "3"
-                        ? () => onPreviewClickHandler(survey.svId)
-                        : undefined
-                    }
-                  >
-                    {survey.svStatus === "3" ? "미리보기" : "-"}
-                  </td>
-                  <td
-                    rowSpan={2}
-                    className={survey.svStatus === "3" ? styles.tdLink : ""}
-                    onClick={
-                      survey.svStatus === "3"
-                        ? () => onAnswerClickHandler(survey.svId)
-                        : undefined
-                    }
-                  >
-                    {survey.svStatus === "3" ? "답변보기" : "-"}
-                  </td>
-
-                  <td rowSpan={2}>{survey.svCrdtDate ?? "-"}</td>
-                  <td rowSpan={2}>{survey.svCreatorId ?? "-"}</td>
-                  <td rowSpan={2}>{survey.svMdfyDate ?? "-"}</td>
-                  <td rowSpan={2}>{survey.svEditorId ?? "-"}</td>
-                </tr>
-                <tr>
-                  <td>{survey.svTrgtCount}</td>
-                  <td
-                    className={styles.tdLink}
-                    onClick={() => onParticipantClickHandler(survey.svId)}
-                  >
-                    {survey.cntSbmtId ?? 0}
-                  </td>
-                </tr>
-              </Fragment>
+              <tr key={survey.svId}>
+                <td className={styles.textHighlight}>
+                  {pagination.startRow + index + 1}
+                </td>
+                <td
+                  className={styles.tdLink}
+                  onClick={() => onSurveyTitleClickHandler(survey.svId)}
+                >
+                  {survey.svTitle}
+                </td>
+                <td>{survey.cntQstId ?? 0}</td>
+                <td>{survey.svExpectedCompletionTime ?? "-"}</td>
+                <td>{showStatus(survey.svStatus)}</td>
+                <td
+                  className={styles.tdLink}
+                  onClick={() => onParticipantClickHandler(survey.svId)}
+                >
+                  {survey.svTrgtCount
+                    ? ((survey.cntSbmtId / survey.svTrgtCount) * 100).toFixed(1)
+                    : "0.0"}
+                  % ({survey.cntSbmtId ?? 0}명 / {survey.svTrgtCount ?? 0}명)
+                </td>
+                <td>
+                  {survey.svStartDate} ~ {survey.svEndDate}
+                </td>
+                <td>
+                  {nextStatusMap[survey.svStatus] ? (
+                    <button
+                      className={styles.btnStatus}
+                      onClick={() =>
+                        onStatusChangeButtonClickHandler(
+                          survey.svId,
+                          survey.svStatus,
+                        )
+                      }
+                    >
+                      {nextLabelMap[survey.svStatus]}
+                    </button>
+                  ) : (
+                    "-"
+                  )}
+                </td>
+                <td
+                  className={styles.tdLink}
+                  onClick={() => onCopyClickHandler(survey.svId)}
+                >
+                  복사
+                </td>
+                <td
+                  className={survey.svStatus === "3" ? styles.tdLink : ""}
+                  onClick={
+                    survey.svStatus === "3"
+                      ? () => onPreviewClickHandler(survey.svId)
+                      : undefined
+                  }
+                >
+                  {survey.svStatus === "3" ? "미리보기" : "-"}
+                </td>
+                <td
+                  className={survey.svStatus === "3" ? styles.tdLink : ""}
+                  onClick={
+                    survey.svStatus === "3"
+                      ? () => onAnswerClickHandler(survey.svId)
+                      : undefined
+                  }
+                >
+                  {survey.svStatus === "3" ? "답변보기" : "-"}
+                </td>
+                <td>{survey.svCrdtDate ?? "-"}</td>
+                <td>{survey.svCreatorId ?? "-"}</td>
+                <td>{survey.svMdfyDate ?? "-"}</td>
+                <td>{survey.svEditorId ?? "-"}</td>
+              </tr>
             ))
           )}
         </tbody>

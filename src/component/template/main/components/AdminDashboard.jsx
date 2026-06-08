@@ -6,11 +6,13 @@ import {
   adminSkillTrendFetch,
 } from "../../../../https/dashboard/adminDashboardFetch";
 import { useDispatch, useSelector } from "react-redux";
+import { surveyThunks } from "../../../../toolkit/slices/surveySlice";
 import { maskName } from "../../../../utils/maskUtils";
 import { Link } from "react-router-dom";
 import { faqThunks } from "../../../../toolkit/slices/faqSlice";
 
 export const AdminDashboard = () => {
+  const dispatch = useDispatch();
   const [aiReport, setAiReport] = useState(null);
   const [skillTrend, setSkillTrend] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -19,12 +21,16 @@ export const AdminDashboard = () => {
 
   const dispatcher = useDispatch();
 
+  const surveys = useSelector((store) => store.survey.surveys) ?? [];
+  const recentSurveys = surveys.slice(0, 3);
+
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
       const [reportRes, trendRes] = await Promise.all([
         adminAiReportFetch(),
         adminSkillTrendFetch(),
+        dispatch(surveyThunks.fetchSurveyList({ pageNo: 1, pageSize: 10 })),
       ]);
       setAiReport(reportRes);
       setSkillTrend(trendRes);
@@ -152,7 +158,33 @@ export const AdminDashboard = () => {
         <div className={style.infoSection}>
           <p className={style.infoSectionTitle}>진행 중인 설문 참여율</p>
           <hr className={style.infoSectionDivider} />
-          <div className={style.placeholder}>추후 구성 예정</div>
+          <div className={style.surveyRateList}>
+            {recentSurveys.length > 0 ? (
+              recentSurveys.map((survey) => {
+                const rate =
+                  survey.svTrgtCount === 0
+                    ? "0.0"
+                    : ((survey.cntSbmtId / survey.svTrgtCount) * 100).toFixed(
+                        1,
+                      );
+                return (
+                  <div
+                    key={survey.svId}
+                    className={`${style.pkgItem} ${style.surveyRateItem}`}
+                  >
+                    <div className={style.pkgContent}>
+                      <p className={style.pkgName}>
+                        {survey.svTitle}{" "}
+                        <span className={style.ratePercent}>{rate}%</span>
+                      </p>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <p className={style.emptyText}>등록된 설문 조사가 없습니다.</p>
+            )}
+          </div>
         </div>
 
         <div className={style.infoSection}>

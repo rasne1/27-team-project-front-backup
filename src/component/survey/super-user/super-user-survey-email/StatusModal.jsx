@@ -36,7 +36,7 @@ const StatusModal = ({
           <>
             <div className={styles.warningBox}>
               <span className={styles.warningIcon}>⚠</span>
-              <span>
+              <span className={styles.warningInfo}>
                 진행중으로 변경 시, 등록된 모든 회원에게 설문 참여 안내 이메일이
                 발송됩니다.
                 <br />
@@ -50,7 +50,7 @@ const StatusModal = ({
         {nextStatus === "완료" && (
           <div className={`${styles.warningBox} ${styles.infoBox}`}>
             <span className={styles.warningIcon}>ℹ</span>
-            <span>
+            <span className={styles.warningInfo}>
               완료 상태로 변경 시 설문 참여가 마감됩니다. 이후 설문을 다시
               진행하려면 새 설문을 등록해야 합니다.
             </span>
