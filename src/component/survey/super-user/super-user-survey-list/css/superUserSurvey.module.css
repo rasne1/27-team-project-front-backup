@@ -1,202 +1,259 @@
 .wrapper {
   width: 100%;
-  min-height: 100vh;
-  padding: 1.25rem 0.75rem;
+  max-width: 95%;
+  min-width: 1200px;
+  margin: 0 auto;
+  padding: 2.5rem 5rem;
   box-sizing: border-box;
-  background-color: #fff;
-  font-family: Arial, sans-serif;
-  color: #222;
+  background-color: #fff !important;
+  font-family: sans-serif;
 }
 
-/* 상단 전체 영역 */
-.top-area {
+.topArea {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 2rem;
+  align-items: flex-end;
+  margin-bottom: var(--space-lg);
+  width: 100%;
 }
 
-/* 검색 영역 */
-.search-area {
+/* 상단 검색바 카드화 */
+.searchArea {
   display: flex;
   align-items: center;
-  gap: 0.875rem;
-  margin-top: 3.125rem;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: var(--space-md);
+  border: 1px solid var(--color-gray-light-2);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg) var(--space-xl);
+  background-color: #fff !important;
+  box-shadow: var(--shadow-sm);
+  margin-top: var(--space-md);
+
+  width: 100%;
+  box-sizing: border-box;
 }
 
-.filter-group,
-.date-group {
+.filterGroup,
+.dateGroup,
+.searchArea input[type="text"],
+.searchArea button[type="submit"],
+.buttonArea {
+  flex-shrink: 0;
+}
+
+.filterGroup,
+.dateGroup {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: var(--space-md);
 }
 
-.filter-group label,
-.date-group label {
-  font-size: 0.875rem;
+.filterGroup label,
+.dateGroup label {
+  font-size: var(--font-sm);
+  font-weight: 500;
+  color: #374151;
+}
+
+.filterGroup select,
+.searchArea input[type="text"],
+.dateGroup input[type="date"] {
+  height: 2.25rem;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-gray-light-1);
+  border-radius: var(--radius-sm);
+  background-color: #fff !important;
+  font-size: var(--font-sm);
+  color: var(--color-gray-dark);
+  outline: none;
+}
+
+.filterGroup select {
+  width: 7rem;
+}
+.searchArea input[type="text"] {
+  width: 14rem;
+}
+.dateGroup input[type="date"] {
+  width: 10.5rem;
+}
+
+/* 오른쪽 등록/엑셀 버튼 구역 */
+.buttonArea {
+  display: flex;
+  gap: var(--space-sm);
+  margin-left: auto;
+}
+
+.registerButton {
+  height: 2.25rem;
+  padding: 0 var(--space-lg) !important;
+  background-color: var(--color-blue) !important;
+  border: 1px solid var(--color-blue) !important;
+  color: #fff !important;
+  font-size: var(--font-sm);
+  border-radius: var(--radius-sm) !important;
   font-weight: 500;
 }
 
-/* 상태 select */
-.filter-group select {
-  width: 5.5rem;
-  height: 2.125rem;
-  padding: 0 0.875rem;
-  border: 0.0625rem solid #d0d0d0;
-  border-radius: 0.5rem;
-  background-color: #fff;
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
-/* 설문명 검색 */
-.search-area input[type="text"] {
-  width: 14.5rem;
-  height: 2.125rem;
-  padding: 0 1rem;
-  border: 0.0625rem solid #d0d0d0;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  box-sizing: border-box;
-}
-
-.search-area input[type="text"]::placeholder {
-  color: #aaa;
-}
-
-/* 날짜 */
-.date-group input[type="date"] {
-  width: 9.375rem;
-  height: 2.125rem;
-  padding: 0 0.75rem;
-  border: 0.0625rem solid #d0d0d0;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  color: #777;
-  box-sizing: border-box;
-}
-
-.date-group span {
-  font-size: 0.875rem;
-  color: #333;
-}
-
-/* 버튼 영역 */
-.button-area {
-  display: flex;
-  gap: 0.875rem;
-  margin-right: 2.375rem;
-}
-
-.button-area button {
+.excelButton {
   height: 2.25rem;
-  padding: 0 1.375rem;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  cursor: pointer;
+  padding: 0 var(--space-lg) !important;
+  background-color: #fff !important;
+  border: 1px solid var(--color-gray-dark) !important;
+  color: var(--color-gray-dark) !important;
+  font-size: var(--font-sm);
+  border-radius: var(--radius-sm) !important;
+  font-weight: 500;
 }
 
-/* 새 설문 등록 버튼 */
-.register-button {
-  border: 0.0625rem solid #3f35f4;
-  background-color: #3f35f4;
-  color: #fff;
+.excelButton:hover {
+  background-color: var(--color-gray-light-3) !important;
 }
 
-/* 엑셀 다운로드 버튼 */
-.excel-button {
-  border: 0.0625rem solid #5bcf75;
-  background-color: #fff;
-  color: #18a944;
-}
-
-/* 테이블 영역 */
-.table-area {
+/* 설문 관리 테이블 영역 */
+.tableArea {
   width: 100%;
-  height: 31.75rem;
-  border: 0.0625rem solid #cfcfcf;
-  box-sizing: border-box;
+  overflow-x: auto;
+  margin-top: var(--space-xl);
+  margin-bottom: var(--space-xl);
 }
 
-/* 테이블 */
-.table-area table {
+.tableArea table {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
 }
 
-/* 테이블 헤더 */
-.table-area thead {
-  background-color: #eeeeee;
+.tableArea th {
+  height: 3.2rem;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: #1f2937;
+  text-align: center;
+  border-top: 1px solid var(--color-gray-light-2);
+  border-bottom: 1px solid var(--color-gray-light-2);
+  border-left: 1px solid #e5e7eb;
+  border-right: 1px solid #e5e7eb;
+  background-color: #f1f5f9 !important;
+
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow:
+    inset 0 1px 0 #e5e7eb,
+    inset 0 -1px 0 #e5e7eb;
 }
 
-.table-area th {
-  height: 2.625rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  text-align: center;
-  color: #222;
+.tableArea th:first-child {
+  border-left: none;
+}
+.tableArea th:last-child {
+  border-right: none;
 }
 
 /* 테이블 바디 */
-.table-area td {
-  height: 2.625rem;
-  font-size: 0.8125rem;
+.tableArea td {
+  height: 3.2rem;
+  padding: 0 4px;
+  font-size: var(--font-xs);
   text-align: center;
-  border-top: 0.0625rem solid #eee;
+  color: #4b5563;
+  border-bottom: 1px solid #f3f4f6;
+  border-left: 1px solid #f9fafb;
+  border-right: 1px solid #f9fafb;
+  background-color: #fff !important;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* 데이터 없을 때 */
-.empty-row {
-  height: 26.25rem !important;
-  color: #777;
-  font-size: 0.875rem;
+.tableArea tbody tr:nth-child(odd) td {
+  border-bottom: none;
+}
+.tableArea tbody tr:nth-child(even) td {
+  border-bottom: 1px solid #e5e7eb;
 }
 
-/* 페이지네이션 */
-.pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.875rem;
-  margin-top: 0.875rem;
+.tableArea tbody tr:hover td {
+  background-color: #f8fafc !important;
 }
 
-.pagination button {
-  border: none;
-  background: none;
-  font-size: 0.8125rem;
-  color: #222;
-  cursor: pointer;
-  padding: 0.25rem;
-}
-
-.pagination button.active {
-  color: red;
-}
-
-.pagination span {
-  font-size: 0.8125rem;
-  color: #222;
+.emptyRow {
+  height: 18rem !important;
+  color: var(--color-gray);
+  font-size: var(--font-base);
 }
 .tdLink {
   cursor: pointer;
-  text-decoration: none;
+  color: var(--color-blue-dark);
+  font-weight: 500;
 }
 
 .tdLink:hover {
-  color: #f00;
-  text-decoration: underline;
+  color: var(--color-blue);
+  text-decoration: underline !important;
+}
+
+.textHighlight {
+  font-weight: 500;
 }
 .btnStatus {
-  border: 1px solid #4a6cf7;
-  border-radius: 4px;
-  padding: 4px 10px;
-  font-size: 12px;
+  background-color: #fff !important;
+  border: 1px solid var(--color-blue);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  font-size: var(--font-xs);
+  color: var(--color-blue);
+  font-weight: 600;
   cursor: pointer;
-  white-space: nowrap;
+  transition: var(--transition-fast);
 }
 
 .btnStatus:hover {
-  opacity: 0.85;
+  background-color: var(--color-blue) !important;
+  color: #fff !important;
+}
+/* NavLink */
+.tabNav {
+  display: flex;
+  gap: 1.5rem;
+  border-bottom: 2px solid #f3f4f6;
+  margin-bottom: 1rem;
+  padding-left: 0.5rem;
+}
+
+.tabLink {
+  position: relative;
+  display: inline-block;
+  padding: 0.75rem 0.25rem;
+  font-size: var(--font-base, 1rem);
+  font-weight: 500;
+  color: #6b7280;
+  text-decoration: none !important;
+  transition: color 0.2s ease-in-out;
+  cursor: pointer;
+}
+
+.tabLink:hover {
+  color: #1f2937;
+}
+
+.activeTab {
+  color: var(--color-blue, #2563eb) !important;
+  font-weight: 700;
+}
+
+.activeTab::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--color-blue, #2563eb);
+  border-radius: 2px;
 }
