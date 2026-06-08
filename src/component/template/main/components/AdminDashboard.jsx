@@ -158,13 +158,11 @@ export const AdminDashboard = () => {
         <div className={style.infoSection}>
           <div className={style.inquiryLayout}>
             <p className={style.infoSectionTitle}>미응답 1:1 문의</p>
-            {unansweredAllQnaList.length > 5 && (
-              <div className={style.moreWrap}>
-                <Link to="/inq" className={style.moreLink}>
-                  더보기 +
-                </Link>
-              </div>
-            )}
+            <div className={style.moreWrap}>
+              <Link to="/inq" className={style.moreLink}>
+                더보기 +
+              </Link>
+            </div>
           </div>
           <hr className={style.infoSectionDivider} />
           <div className={style.placeholder}>
