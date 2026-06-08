@@ -50,12 +50,12 @@ export const BreadcrumbItems = () => {
   }
 
   if (pathname.startsWith("/surveys/")) {
-    menuLogicName = "surveyList";
+    menuLogicName = "survey-list";
     title = "설문 응답";
   }
 
   if (pathname === "/survey-cancel") {
-    menuLogicName = "surveyList";
+    menuLogicName = "survey-list";
     title = "설문 취소";
   }
 
