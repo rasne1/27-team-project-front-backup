@@ -5,6 +5,7 @@ export const GridTable = ({
   columns,
   data,
   paginationInfo,
+  totalCountUnit = "명",
   totalCountLabel = "관리자",
   onPageChange,
   onPageSizeChange,
@@ -32,6 +33,7 @@ export const GridTable = ({
             currentPage={paginationInfo.currentPage}
             pageSize={paginationInfo.pageSize}
             totalCountLabel={totalCountLabel}
+            totalCountUnit={totalCountUnit}
             onPageChange={onPageChange}
             onPageSizeChange={onPageSizeChange}
           />
@@ -73,11 +75,13 @@ export const GridTable = ({
                     return;
                   }
                   onRowClick?.(row, rowIndex);
-                }}>
+                }}
+              >
                 {selectable && (
                   <div
                     className={`${styles.bodyCell} ${styles.checkboxCell}`}
-                    onClick={(event) => event.stopPropagation()}>
+                    onClick={(event) => event.stopPropagation()}
+                  >
                     <label className={styles.checkboxLabel}>
                       <input
                         type="checkbox"
