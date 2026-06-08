@@ -105,6 +105,14 @@
   gap: 12px;
   margin-bottom: 40px;
 }
+.modalContainer {
+  width: 600px;
+  max-width: 90vw;
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-sizing: border-box;
+}
 
 .modalOverlay {
   position: fixed;
