@@ -70,7 +70,13 @@ export const DownloadHistory = () => {
 
     admId: history.admId,
     dhType: history.dhType,
-    dhReason: history.dhReason,
+    dhReason: (
+      <span
+        title={history.dhReason?.length > 20 ? history.dhReason : undefined}
+      >
+        {history.dhReason}
+      </span>
+    ),
     dhDownloadDate: history.dhDownloadDate,
   }));
 
@@ -140,6 +146,7 @@ export const DownloadHistory = () => {
           data={mappedHistoryList}
           paginationInfo={paginationInfo}
           totalCountLabel="다운로드 이력"
+          totalCountUnit="건"
           onPageChange={handlePageChange}
           onPageSizeChange={handlePageSizeChange}
         />

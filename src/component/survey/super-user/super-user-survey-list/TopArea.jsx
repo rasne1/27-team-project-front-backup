@@ -33,46 +33,51 @@ const TopArea = ({ onSearch }) => {
   return (
     <div className={styles.topArea}>
       <form className={styles.searchArea} onSubmit={onSearchSubmitHandler}>
-        <div className={styles.filterGroup}>
-          <label>상태</label>
-          <select
-            name="svStatus"
-            value={searchKeyword.svStatus}
+        <div className={styles.leftFilterControls}>
+          <div className={styles.filterGroup}>
+            <label>상태</label>
+            <select
+              name="svStatus"
+              value={searchKeyword.svStatus}
+              onChange={onSearchChangeHandler}
+            >
+              <option value="">전체</option>
+              <option value="1">작성중</option>
+              <option value="2">진행중</option>
+              <option value="3">완료</option>
+            </select>
+          </div>
+
+          <input
+            type="text"
+            placeholder="설문명 검색"
+            name="searchKeyword"
+            value={searchKeyword.searchKeyword}
             onChange={onSearchChangeHandler}
-          >
-            <option value="">전체</option>
-            <option value="1">작성중</option>
-            <option value="2">진행중</option>
-            <option value="3">완료</option>
-          </select>
+            className={styles.searchInput}
+          />
+
+          <div className={styles.dateGroup}>
+            <label>기간</label>
+            <input
+              type="date"
+              name="startDate"
+              value={searchKeyword.startDate}
+              onChange={onSearchChangeHandler}
+            />
+            <span>~</span>
+            <input
+              type="date"
+              name="endDate"
+              value={searchKeyword.endDate}
+              onChange={onSearchChangeHandler}
+            />
+          </div>
+          <button type="submit" className={styles.searchBtn}>
+            검색
+          </button>
         </div>
 
-        <input
-          type="text"
-          placeholder="설문명 검색"
-          name="searchKeyword"
-          value={searchKeyword.searchKeyword}
-          onChange={onSearchChangeHandler}
-        />
-
-        <div className={styles.dateGroup}>
-          <label>기간</label>
-          <input
-            type="date"
-            name="startDate"
-            value={searchKeyword.startDate}
-            onChange={onSearchChangeHandler}
-          />
-          <span>~</span>
-          <input
-            type="date"
-            name="endDate"
-            value={searchKeyword.endDate}
-            onChange={onSearchChangeHandler}
-          />
-        </div>
-
-        <button type="submit">검색</button>
         <div className={styles.buttonArea}>
           <button
             type="button"
