@@ -80,6 +80,7 @@ h2 > span {
   border: 0.0625rem solid #e5e7eb;
   padding: 1.25rem;
   margin-bottom: 1.25rem;
+  flex-direction: column;
 }
 
 .card > h2 {
@@ -108,9 +109,20 @@ h2 > span {
 }
 
 /* 테이블 hover */
-tbody > tr:hover {
+.table tbody tr:hover {
   background-color: #f8fbff;
   cursor: pointer;
+}
+
+.tableWrapper {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 31.25rem;
+  margin-top: 1.25rem;
+}
+
+.tableWrapper table {
+  margin-top: 0;
 }
 
 /* 선택 row */

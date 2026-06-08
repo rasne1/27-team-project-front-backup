@@ -11,7 +11,8 @@ const scoreMap = {
 const SurveyPreviewFieldAndResult1 = ({
   sectionStat,
   questions,
-  compareData,
+  compareData1,
+  compareData2,
 }) => {
   const calculateAverage = (questionTitle) => {
     const targetRows = (sectionStat ?? []).filter(
@@ -31,9 +32,7 @@ const SurveyPreviewFieldAndResult1 = ({
       if (!score) {
         return;
       }
-
       const count = Number(row.answCount ?? 0);
-
       totalScore += score * count;
       totalCount += count;
     });
@@ -41,7 +40,6 @@ const SurveyPreviewFieldAndResult1 = ({
     if (totalCount === 0) {
       return "-";
     }
-
     return (totalScore / totalCount).toFixed(2);
   };
 
@@ -55,6 +53,15 @@ const SurveyPreviewFieldAndResult1 = ({
     }
 
     return "";
+  };
+
+  const getGap = (current, compareValue) => {
+    const cur = Number(current);
+    const cmp = Number(compareValue);
+    if (Number.isNaN(cur) || Number.isNaN(cmp)) {
+      return null;
+    }
+    return cur - cmp;
   };
 
   return (
@@ -80,14 +87,14 @@ const SurveyPreviewFieldAndResult1 = ({
           ))}
         </tr>
 
-        {compareData && (
+        {compareData1 && (
           <>
             <tr>
-              <td>{compareData.previousYear}년 전체</td>
+              <td>{compareData1.previousYear}년 전체</td>
 
               {questions?.map((question) => (
                 <td key={question.qstContent}>
-                  {compareData?.[question.qstContent] ?? "-"}
+                  {compareData1?.[question.qstContent] ?? "-"}
                 </td>
               ))}
             </tr>
@@ -96,15 +103,36 @@ const SurveyPreviewFieldAndResult1 = ({
               <td>GAP</td>
 
               {questions?.map((question) => {
-                const current = Number(calculateAverage(question.qstContent));
-
-                const compare = Number(compareData?.[question.qstContent]);
-
-                const gap =
-                  Number.isNaN(current) || Number.isNaN(compare)
-                    ? null
-                    : current - compare;
-
+                const gap = getGap(
+                  calculateAverage(question.qstContent),
+                  compareData1[question.qstContent],
+                );
+                return (
+                  <td key={question.qstContent} className={getGapStyle(gap)}>
+                    {gap === null ? "-" : gap.toFixed(2)}
+                  </td>
+                );
+              })}
+            </tr>
+          </>
+        )}
+        {compareData2 && (
+          <>
+            <tr>
+              <td>{compareData2.previousYear}년 전체</td>
+              {questions?.map((question) => (
+                <td key={question.qstContent}>
+                  {compareData2[question.qstContent] ?? "-"}
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <td>GAP</td>
+              {questions?.map((question) => {
+                const gap = getGap(
+                  calculateAverage(question.qstContent),
+                  compareData2[question.qstContent],
+                );
                 return (
                   <td key={question.qstContent} className={getGapStyle(gap)}>
                     {gap === null ? "-" : gap.toFixed(2)}

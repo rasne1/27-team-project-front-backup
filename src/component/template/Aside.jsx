@@ -10,6 +10,17 @@ import rightarrowImg from "./image/rightarrow.png";
 export const Aside = () => {
   const asideToggle = useSelector((state) => state.ui.asideToggle);
   const menuEnv = useSelector((state) => state.ui.menu);
+
+  const accessToken = sessionStorage.getItem("accessToken");
+
+  const tokenPayload = accessToken
+    ? JSON.parse(atob(accessToken.split(".")[1]))
+    : null;
+
+  const isUserOnly = tokenPayload?.userType === "USER";
+
+  const userMenuIds = ["010101", "010201", "010203", "010204", "010501"];
+
   const dispatch = useDispatch();
 
   const [openMenus, setOpenMenus] = useState({});
@@ -20,26 +31,42 @@ export const Aside = () => {
 
   const toggleSubMenu = (e, id) => {
     e.preventDefault();
+
     setOpenMenus((prev) => ({
       ...prev,
       [id]: !prev[id],
     }));
   };
 
+  const filteredMenuEnv = isUserOnly
+    ? menuEnv.filter(
+        (menu) =>
+          menu.envId === "010000" ||
+          menu.envId === "010100" ||
+          menu.envId === "010200" ||
+          menu.envId === "010500" ||
+          userMenuIds.includes(menu.envId),
+      )
+    : menuEnv;
+
   const asideMenuAdder = () => {
-    const rootEnvId = menuEnv.find(
+    const rootEnvId = filteredMenuEnv.find(
       (item) => item.envParentId === "" || item.envParentId === null,
     );
+
     if (!rootEnvId) {
       return null;
     }
 
-    const mainMenus = menuEnv.filter(
+    const mainMenus = filteredMenuEnv.filter(
       (item) => item.envParentId === rootEnvId.envId,
     );
 
     return mainMenus.map((main) => {
-      const subMenus = menuEnv.filter((sub) => sub.envParentId === main.envId);
+      const subMenus = filteredMenuEnv.filter(
+        (sub) => sub.envParentId === main.envId,
+      );
+
       const hasSub = subMenus.length > 0;
       const isOpen = openMenus[main.envId];
 
@@ -60,7 +87,8 @@ export const Aside = () => {
               )
             ) : (
               <div className="arrow-spacer" />
-            )}{" "}
+            )}
+
             <span>{main.envName}</span>
           </Link>
 
@@ -89,6 +117,7 @@ export const Aside = () => {
         className={asideToggle ? "aside-active" : "aside-disable"}
         onClick={onCloseHandler}
       />
+
       <aside className={asideToggle ? "open" : ""}>
         <div className="aside-content">{asideMenuAdder()}</div>
       </aside>

@@ -17,10 +17,10 @@ import {
   fetchCancelSurveyTarget,
   fetchStartTargetSurvey,
   fetchAllUsers,
+  fetchSurveyCompareStat,
   createSurveyTargets,
-  //   fetchSurveyCompareStat,
-  //   fetchSurveyCompareRanking,
 } from "../../https/survey/surveyFetch";
+import { fetchWrapper } from "../../component/login/utils/fetchWrapper";
 import { userFetch } from "../../https/user/userFetch";
 
 export const surveySlice = createSlice({
@@ -48,8 +48,9 @@ export const surveySlice = createSlice({
     memberSurveyList: [],
     memberSurveyCount: 0,
     allUsers: [],
-    // surveyCompareStat: null, 나중에 작년 값 넣으면 주석 해제
-    // surveyCompareRanking: null,
+    surveyCompareStat1: [],
+    surveyCompareStat2: [],
+    allSurveys: [],
   },
   reducers: {
     addSurvey: (state, action) => {
@@ -109,12 +110,15 @@ export const surveySlice = createSlice({
     setAllUsers: (state, action) => {
       state.allUsers = action.payload;
     },
-    // setSelectedSurveyId: (state, action) => {
-    //   state.selectedSurveyId = action.payload;
-    // },
-    // setSurveyCompareRanking: (state, action) => {
-    //   state.surveyCompareRanking = action.payload;
-    // },
+    setSurveyCompareStat1: (state, action) => {
+      state.surveyCompareStat1 = action.payload;
+    },
+    setSurveyCompareStat2: (state, action) => {
+      state.surveyCompareStat2 = action.payload;
+    },
+    setAllSurveys: (state, action) => {
+      state.allSurveys = action.payload;
+    },
   },
 });
 
@@ -152,10 +156,12 @@ export const surveyThunks = {
   refresh(searchKeyword) {
     return async (dispatcher) => {
       const response = await surveyFetch(searchKeyword);
-
-      dispatcher(surveyActions.setSurveys(response.body.surveys));
+      dispatcher(
+        surveyActions.setSurveys(
+          response.body.surveys?.result ?? response.body.surveys ?? [],
+        ),
+      );
       dispatcher(surveyActions.setPagination(response.body.pagination));
-
       if (response.errors) {
         alert(response.errors);
       }
@@ -229,29 +235,18 @@ export const surveyThunks = {
     };
   },
 
-  // getSurveyCompareStat(svId) {
-  //   return async (dispatcher) => {
-  //     const response = await fetchSurveyCompareStat(svId);
-
-  //     dispatcher(
-  //       surveyActions.setSurveyCompareStat(
-  //         response.result ?? response,
-  //       ),
-  //     );
-  //   };
-  // },
-
-  // getSurveyCompareRanking(svId) {
-  //   return async (dispatcher) => {
-  //     const response = await fetchSurveyCompareRanking(svId);
-
-  //     dispatcher(
-  //       surveyActions.setSurveyCompareRanking(
-  //         response.result ?? response,
-  //       ),
-  //     );
-  //   };
-  // },
+  getSurveyCompareStat1(svId) {
+    return async (dispatcher) => {
+      const response = await fetchSurveyCompareStat(svId);
+      dispatcher(surveyActions.setSurveyCompareStat1(response.result ?? []));
+    };
+  },
+  getSurveyCompareStat2(svId) {
+    return async (dispatcher) => {
+      const response = await fetchSurveyCompareStat(svId);
+      dispatcher(surveyActions.setSurveyCompareStat2(response.result ?? []));
+    };
+  },
 
   saveSurvey(surveyData) {
     return async (dispatcher) => {
@@ -317,6 +312,15 @@ export const surveyThunks = {
         console.error(error);
         throw error;
       }
+    };
+  },
+
+  getAllSurveys() {
+    return async (dispatcher) => {
+      const response = await fetchWrapper.get(
+        `http://${window.location.hostname}:8080/api/surveys?currentPage=1&pageSize=999`,
+      );
+      dispatcher(surveyActions.setAllSurveys(response.result ?? []));
     };
   },
 

@@ -1,7 +1,16 @@
 import styles from "./css/surveyPreview.module.css";
 import PreviewSection from "./SurveyPreviewSection";
 
-const PreviewSectionList = ({ sections, surveyStat, surveyTextAnswer }) => {
+const PreviewSectionList = ({
+  sections,
+  surveyStat,
+  surveyTextAnswer,
+  surveyCompareStat1,
+  surveyCompareStat2,
+  comparesvId1,
+  comparesvId2,
+  surveys,
+}) => {
   return (
     <div className={styles.previewSectionList}>
       {sections.map((section, index) => (
@@ -11,6 +20,11 @@ const PreviewSectionList = ({ sections, surveyStat, surveyTextAnswer }) => {
           sectionIndex={index}
           surveyStat={surveyStat}
           surveyTextAnswer={surveyTextAnswer}
+          surveyCompareStat1={surveyCompareStat1}
+          surveyCompareStat2={surveyCompareStat2}
+          comparesvId1={comparesvId1}
+          comparesvId2={comparesvId2}
+          surveys={surveys}
         />
       ))}
     </div>

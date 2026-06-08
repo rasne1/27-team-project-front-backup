@@ -23,6 +23,12 @@ export const AdminLoginView = () => {
         `http://${currentIp}:8080/api/admin/login`,
         loginData,
       );
+
+      console.log(
+        "token payload =",
+        JSON.parse(atob(data.token.split(".")[1])),
+      );
+
       sessionStorage.setItem("accessToken", data.token);
 
       alert("로그인 성공!");
