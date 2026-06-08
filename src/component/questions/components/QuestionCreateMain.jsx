@@ -3,11 +3,14 @@ import UserInfo from "./UserInfo";
 import { useDispatch, useSelector } from "react-redux";
 import "../css/inquiry.css";
 import { questionThunk } from "../../../toolkit/slices/questionSlice";
+import { useNavigate } from "react-router-dom";
 
 function QuestionCreateMain() {
   const titleRef = useRef();
   const contentRef = useRef();
   const envIdRef = useRef();
+
+  const navigate = useNavigate();
 
   const questionDispatcher = useDispatch();
 
@@ -25,12 +28,9 @@ function QuestionCreateMain() {
     (state) => state.question.questionUserInfo,
   );
   const envList = useSelector((state) => state.question.envList);
-
-  // 1. 파일들은 '상태(state)'로 관리해야 목록 업데이트가 즉각 반영됩니다.
   const [files, setFiles] = useState([]);
   const [isDragActive, setIsDragActive] = useState(false);
 
-  // 파일 용량 포맷팅 함수 (기존 로직 유지)
   const formatBytes = (bytes) => {
     if (bytes === 0) return "0 Bytes";
     const k = 1024;
@@ -39,7 +39,6 @@ function QuestionCreateMain() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   };
 
-  // 파일 선택 및 드롭 핸들러
   const handleFileChange = (newFiles) => {
     const selectedFiles = Array.from(newFiles);
     setFiles((prev) => [...prev, ...selectedFiles]);
@@ -53,7 +52,6 @@ function QuestionCreateMain() {
     );
   };
 
-  // 드래그 이벤트 핸들러
   const onDragEnter = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -83,9 +81,10 @@ function QuestionCreateMain() {
     alert("취소되었습니다.");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    questionDispatcher(
+
+    const isSuccess = await questionDispatcher(
       questionThunk.write(
         titleRef.current.value,
         contentRef.current.value,
@@ -97,12 +96,15 @@ function QuestionCreateMain() {
       ),
     );
 
-    titleRef.current.value = "";
-    contentRef.current.value = "";
-    envIdRef.current.value = "";
-    setFiles([]);
+    if (isSuccess) {
+      titleRef.current.value = "";
+      contentRef.current.value = "";
+      envIdRef.current.value = "";
+      setFiles([]);
 
-    alert("문의가 등록되었습니다.");
+      alert("문의가 등록되었습니다.");
+      navigate(`/question/inq`);
+    }
   };
 
   return (
@@ -118,7 +120,7 @@ function QuestionCreateMain() {
               <option value="" disabled>
                 문의 유형 선택
               </option>
-              {envList.map((env) => (
+              {envList?.map((env) => (
                 <option key={env.envId} value={env.envId}>
                   {env.envName}
                 </option>

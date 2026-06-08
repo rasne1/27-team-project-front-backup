@@ -104,8 +104,9 @@ export const DownloadHistory = () => {
             ref={dhTypeRef}
           >
             <option value="">전체</option>
-            <option value="일반사용자">일반사용자</option>
-            <option value="관리자">관리자</option>
+            <option value="일반사용자">회원 목록</option>
+            <option value="관리자">관리자 목록</option>
+            <option value="로그인이력">로그인이력 목록</option>
           </Input>
 
           <Input

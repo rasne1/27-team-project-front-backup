@@ -1,6 +1,6 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { Layout } from "./Layout.jsx";
-import { Main } from "../component/template/Main.jsx";
+import { Main } from "../component/template/main/Main.jsx";
 import { useSelector } from "react-redux";
 import { SignUpView } from "../component/regist/SignUpView.jsx";
 import UserList from "../component/user-page/components/super-user/UserList.jsx";
@@ -28,6 +28,12 @@ import SurveyMain from "../component/survey/client/client-response-survey/Survey
 import SurveyListMain from "../component/survey/client/client-survey-list/SurveyListMain.jsx";
 import SurveyCancelMain from "../component/survey/client/client-response-cancel/SurveyCancelMain.jsx";
 import { DownloadHistory } from "../component/downloadHistory/page/DownloadHistory.jsx";
+import LoginHistoryList from "../component/login/LoginHistoryList.jsx";
+import { CourseMain } from "../component/course/CourseMain.jsx";
+import { CourseDetail } from "../component/course/components/CourseDetail.jsx";
+import { CourseCreate } from "../component/course/components/CourseCreate.jsx";
+import NotFoundView from "../component/notfound/NotFoundView.jsx";
+import { UserInquiryTable } from "../component/userInquiry/UserInquiryTable.jsx";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -151,10 +157,34 @@ export const RouterAppProvider = () => {
           element: <ChangePasswordView />,
         },
         {
+          path: "/question/inq",
+          element: <UserInquiryTable />,
+        },
+        {
           path: "excel",
           element: <DownloadHistory />,
         },
+        {
+          path: "login-history",
+          element: <LoginHistoryList />,
+        },
+        {
+          path: "course",
+          element: <CourseMain />,
+        },
+        {
+          path: "course/:courseId",
+          element: <CourseDetail />,
+        },
+        {
+          path: "course/create",
+          element: <CourseCreate />,
+        },
         ...routes,
+        {
+          path: "*",
+          element: <NotFoundView />,
+        },
       ],
     },
   ]);

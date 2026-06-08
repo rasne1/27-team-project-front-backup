@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-
 import styles from "../faq/css/Faq.module.css";
-
 import { faqThunks } from "../../toolkit/slices/faqSlice";
-import { Input } from "../template/Input";
 import { MessageInput } from "../template/MessageInput";
+import { FaqConfirmModal } from "./FaqConfirmModal";
 
 export const FaqWrite = ({
   setEditFaq,
@@ -15,6 +13,8 @@ export const FaqWrite = ({
   setIsOpen,
   setSelectCategory,
 }) => {
+  const [modalInfo, setModalInfo] = useState(null);
+
   const [question, setQuestion] = useState("");
 
   const [answer, setAnswer] = useState("");
@@ -90,7 +90,7 @@ export const FaqWrite = ({
 
     setAnswer("");
 
-    await dispatcher(faqThunks.faqAdminList(envId));
+    await dispatcher(faqThunks.refreshAdmin(selectCategory, 1, 10));
 
     setEditFaq(null);
 
@@ -112,6 +112,17 @@ export const FaqWrite = ({
     setAnswerError("");
   };
 
+  const onAllfaqDeleteByCategoryId = () => {
+    setModalInfo({
+      title: "질문 전체 삭제",
+      content: "해당분야의 질문을 전체 삭제 하시겠습니까?",
+      onOkHandler: async () => {
+        dispatcher(faqThunks.deleteAllFaq(selectCategory));
+        setModalInfo(null);
+      },
+    });
+  };
+
   return (
     <div className={styles.faqWrite}>
       <div className={styles.faqWriteButtonBox}>
@@ -120,6 +131,12 @@ export const FaqWrite = ({
           onClick={() => setIsOpen(true)}
         >
           작성
+        </button>
+        <button
+          className={`cancel-btn ${styles.deleteAllButton}`}
+          onClick={() => onAllfaqDeleteByCategoryId(true)}
+        >
+          전체 삭제
         </button>
       </div>
 
@@ -162,6 +179,14 @@ export const FaqWrite = ({
             </button>
           </div>
         </div>
+      )}
+      {modalInfo && (
+        <FaqConfirmModal
+          title={modalInfo.title}
+          content={modalInfo.content}
+          onOkHandler={modalInfo.onOkHandler}
+          onCancelHandler={() => setModalInfo(false)}
+        />
       )}
     </div>
   );

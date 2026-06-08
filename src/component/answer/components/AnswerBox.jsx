@@ -1,3 +1,4 @@
+import { downloadFile } from "../../../https/question/questionFetch";
 import "../css/inquiryview.css";
 
 export default function AnswerBox({ detailData, answerList }) {
@@ -17,8 +18,9 @@ export default function AnswerBox({ detailData, answerList }) {
 
   function AnswerItem({ answer }) {
     // 코드에서 usrRole 비교해서 className 지정할 생각
-    const isAdminReply = answer.ansName.includes("관리자");
-
+    const isAdminReply = answer.writeRole.includes("ADMIN");
+    const answerFiles =
+      answer.fileList?.filter((file) => file.fileId !== "NONE") || [];
     return (
       <div className="timeline-item">
         <div className="timeline-node"></div>
@@ -31,6 +33,29 @@ export default function AnswerBox({ detailData, answerList }) {
             </div>
           </div>
           <div className="msg-body">{answer.ansContent}</div>
+          {answerFiles.length > 0 && (
+            <div className="user-attached-box">
+              <span className="file-section-title">
+                첨부파일 ({answerFiles.length}개)
+              </span>
+              <ul className="file-download-list">
+                {answerFiles.map((file) => (
+                  <li key={file.fileId}>
+                    <button
+                      type="button"
+                      className="file-download-link"
+                      onClick={() => downloadFile(file.filePath, file.fileName)}
+                    >
+                      {file.fileName}{" "}
+                      <span className="file-size-text">
+                        ({formatBytes(file.fileSize)})
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -54,15 +79,16 @@ export default function AnswerBox({ detailData, answerList }) {
               <ul className="file-download-list">
                 {validFiles.map((file) => (
                   <li key={file.fileId}>
-                    <a
+                    <button
+                      type="button"
                       className="file-download-link"
-                      href={`http://${window.location.hostname}:8080/api/file/download/${file.fileGroupId}/${file.fileId}`}
+                      onClick={() => downloadFile(file.filePath, file.fileName)}
                     >
                       {file.fileName}{" "}
                       <span className="file-size-text">
                         ({formatBytes(file.fileSize)})
                       </span>
-                    </a>
+                    </button>
                   </li>
                 ))}
               </ul>

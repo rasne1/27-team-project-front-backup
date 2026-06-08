@@ -1,10 +1,13 @@
 import { ToolkitProvider } from "./toolkit/ToolkitProvider.jsx";
 import { RouterAppProvider } from "./router/RouterAppProvider.jsx";
+import { GlobalInterceptorProvider } from "./interceptor/GlobalInterceptorProvider.jsx";
 
 function App() {
   return (
     <ToolkitProvider>
-      <RouterAppProvider />
+      <GlobalInterceptorProvider>
+        <RouterAppProvider />
+      </GlobalInterceptorProvider>
     </ToolkitProvider>
   );
 }

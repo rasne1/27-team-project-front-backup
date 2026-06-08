@@ -99,6 +99,20 @@ export const InquiryTable = ({ currentPage, setCurrentPage, searchOption }) => {
         )}
       </table>
       <div className="pagination">
+        <button
+          disabled={pagination.currentPage <= 10}
+          onClick={() =>
+            dispatcher(
+              faqThunks.questionsList(
+                searchOption,
+                pagination.startPage - 10,
+                10,
+              ),
+            )
+          }
+        >
+          {"<"}
+        </button>
         {pages.map((page) => (
           <button
             key={page}
@@ -111,6 +125,20 @@ export const InquiryTable = ({ currentPage, setCurrentPage, searchOption }) => {
             {page}
           </button>
         ))}
+        <button
+          disabled={pagination.currentPage + 10 > pagination.totalPages}
+          onClick={() =>
+            dispatcher(
+              faqThunks.questionsList(
+                searchOption,
+                pagination.endPage + 10,
+                10,
+              ),
+            )
+          }
+        >
+          {">"}
+        </button>
       </div>
     </>
   );

@@ -194,9 +194,7 @@ const UserList = () => {
     }
     try {
       await userFetchExcelDownload(appliedSearchKeyword, reason);
-      alert("다운로드를 시작했습니다.");
     } catch (e) {
-      console.error("다운로드 오류", e);
       alert("엑셀 다운로드에 실패했습니다.");
     }
     setReason("");
