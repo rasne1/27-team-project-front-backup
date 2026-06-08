@@ -4,6 +4,7 @@ import {
   userAiReportFetch,
   userAiReportRefresh,
 } from "../../../../https/dashboard/userDashboardFetch";
+import UserDashboardSurvey from "./UserDashBoardSurvey";
 
 export const UserDashboard = () => {
   const [aiReport, setAiReport] = useState(null);
@@ -119,11 +120,7 @@ export const UserDashboard = () => {
       <div className={style.col}>
         <span className={style.colTitle}>나의 현황</span>
 
-        <div className={style.infoSection}>
-          <p className={style.infoSectionTitle}>참여 중인 설문</p>
-          <hr className={style.infoSectionDivider} />
-          <div className={style.placeholder}>추후 구성 예정</div>
-        </div>
+        <UserDashboardSurvey style={style} />
 
         <div className={style.infoSection}>
           <p className={style.infoSectionTitle}>나의 스킬 현황</p>
