@@ -312,7 +312,7 @@ export const surveyThunks = {
       try {
         const requestVO = { svId, targetUsers };
         const result = await createSurveyTargets(requestVO);
-        return result;
+        return result.result;
       } catch (error) {
         console.error(error);
         throw error;

@@ -139,7 +139,12 @@ const TableArea = () => {
                   <td rowSpan={2}>{survey.cntQstId ?? 0}</td>
                   <td rowSpan={2}>{survey.svExpectedCompletionTime ?? "-"}</td>
                   <td rowSpan={2}>{showStatus(survey.svStatus)}</td>
-                  <td colSpan={2}>{survey.svTrgtCount}</td>
+                  <td colSpan={2}>
+                    {survey.svTrgtCount
+                      ? (survey.cntSbmtId / survey.svTrgtCount) * 100
+                      : 0}
+                    (%)
+                  </td>
                   <td colSpan={2} rowSpan={2}>
                     {survey.svStartDate} ~ {survey.svEndDate}
                   </td>

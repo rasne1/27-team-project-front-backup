@@ -52,14 +52,12 @@ export const fetchSendSurveyEmail = async (
   userIds,
   sendToAll = false,
 ) => {
-  // 🎯 통신 직전 데이터 형태 보장 (객체 배열이 섞이는 것을 방지)
   const cleanIds = Array.isArray(userIds)
     ? userIds.map((id) => (typeof id === "object" ? id.usrId : id))
     : [];
-
   const response = await fetchWrapper.post(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/send-email?sendToAll=${sendToAll}`,
-    cleanIds, // 가공된 순수 문자열 배열만 전송
+    cleanIds,
   );
   return response;
 };
