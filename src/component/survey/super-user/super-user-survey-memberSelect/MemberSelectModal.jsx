@@ -91,12 +91,17 @@ const MemberSelectModal = ({ onConfirm, onCancel }) => {
       alert("참여할 회원을 선택해주세요.");
       return;
     }
-
     const ok = window.confirm(
       `선택한 ${selectedIds.length}명에게 이메일을 발송하고 진행중으로 변경하시겠습니까?`,
     );
     if (!ok) return;
-    onConfirm(selectedIds);
+    const targetUsers = allUsers
+      .filter((user) => selectedIds.includes(user.usrId))
+      .map((user) => ({
+        usrId: user.usrId,
+        usrPkId: user.usrPkId,
+      }));
+    onConfirm(targetUsers);
   };
 
   return (
