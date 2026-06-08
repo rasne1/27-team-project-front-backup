@@ -9,6 +9,7 @@ const ContentArea = ({
   onSearchClick,
   onKeywordKeyDown,
   onSurveyActionClick,
+  onSurveyTitleClick,
 }) => {
   return (
     <section className="content">
@@ -22,6 +23,7 @@ const ContentArea = ({
       <SurveyTableArea
         surveys={surveys}
         onSurveyActionClick={onSurveyActionClick}
+        onSurveyTitleClick={onSurveyTitleClick}
       />
 
       <InfoBox />

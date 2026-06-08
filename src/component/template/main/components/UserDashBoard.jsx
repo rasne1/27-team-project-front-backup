@@ -4,6 +4,7 @@ import {
   userAiReportFetch,
   userAiReportRefresh,
 } from "../../../../https/dashboard/userDashboardFetch";
+import UserDashboardSurvey from "./UserDashBoardSurvey";
 import { Calendar } from "./Calendar";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -55,7 +56,8 @@ export const UserDashboard = () => {
           <button
             className={style.refreshBtn}
             onClick={onClickRefresh}
-            disabled={refreshing || alreadyAnalyzed}>
+            disabled={refreshing || alreadyAnalyzed}
+          >
             {refreshing
               ? "분석 중..."
               : alreadyAnalyzed
@@ -125,11 +127,7 @@ export const UserDashboard = () => {
       <div className={style.col}>
         <span className={style.colTitle}>나의 현황</span>
 
-        <div className={style.infoSection}>
-          <p className={style.infoSectionTitle}>참여 중인 설문</p>
-          <hr className={style.infoSectionDivider} />
-          <div className={style.placeholder}>추후 구성 예정</div>
-        </div>
+        <UserDashboardSurvey style={style} />
 
         <div className={style.infoSection}>
           <p className={style.infoSectionTitle}>
