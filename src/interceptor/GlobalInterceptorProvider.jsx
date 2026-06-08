@@ -23,6 +23,7 @@ export const GlobalInterceptorProvider = ({ children }) => {
         } else if (status === 403) {
           const resolvedMessage = resultObj?.message || "접근 권한이 없습니다.";
           resultObj.message = resolvedMessage;
+          window.location.replace("/");
         }
 
         setTimeout(() => {
