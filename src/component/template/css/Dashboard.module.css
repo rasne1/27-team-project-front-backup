@@ -499,3 +499,20 @@
 .normalRow {
   color: rgb(0, 0, 0);
 }
+
+/* 동훈 */
+.surveyRateList {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.surveyRateItem {
+  margin-bottom: 12px;
+}
+
+.ratePercent {
+  color: #4f46e5;
+  font-weight: bold;
+  margin-left: 8px;
+}

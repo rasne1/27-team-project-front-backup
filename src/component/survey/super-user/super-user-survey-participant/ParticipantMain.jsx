@@ -146,7 +146,12 @@ const ParticipantMain = () => {
   return (
     <div className={styles.participantPage}>
       <h2>참여 회원 목록</h2>
-      <p>설문명 : {surveyDetail?.svTitle ?? "설문명"}</p>
+      <p className={styles.title}>
+        설문명 :{" "}
+        <span className={styles.svTitle}>
+          {surveyDetail?.svTitle ?? "설문명"}
+        </span>
+      </p>
 
       <ParticipantHeader
         search={search}
