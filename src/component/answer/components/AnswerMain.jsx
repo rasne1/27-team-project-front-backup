@@ -3,43 +3,26 @@ import AnswerDetail from "./AnswerDetail";
 import AnswerBox from "./AnswerBox";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { questionThunk } from "../../../toolkit/slices/questionSlice";
 import { answerThunk } from "../../../toolkit/slices/answerSlice";
 
 function AnswerMain() {
   const answerDispatcher = useDispatch();
   const { qnaId } = useParams();
+  const navigate = useNavigate();
 
   const contentRef = useRef(null);
   const [ansFiles, setAnsFiles] = useState([]);
-  const navigate = useNavigate();
+  const [isToggle, setToggle] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const detailData = useSelector((state) => state.question.questionDetail);
   const answerList = detailData ? detailData.answerList : [];
 
-  const [isToggle, setToggle] = useState(false);
-
   useEffect(() => {
-    const questionId = qnaId;
-    answerDispatcher(questionThunk.detail(questionId));
+    answerDispatcher(questionThunk.detail(qnaId));
   }, [answerDispatcher, qnaId]);
-
-  if (!detailData) {
-    return (
-      <div className={style.viewWrap}>
-        <div className={style.detailBox}>
-          문의 상세 정보를 불러오는 중입니다...
-        </div>
-      </div>
-    );
-  }
-
-  let topAnsId = null;
-  if (answerList && answerList.length > 0) {
-    const lastAnswerId = answerList[answerList.length - 1];
-    topAnsId = lastAnswerId.ansId;
-  }
 
   const handleFileChange = (e) => {
     if (e.target.files) {
@@ -59,31 +42,68 @@ function AnswerMain() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const content = contentRef.current.value;
+  const topAnsId =
+    answerList && answerList.length > 0
+      ? answerList[answerList.length - 1].ansId
+      : null;
 
-    if (!content) {
-      alert("답변 내용을 입력해주세요.");
-      return;
-    }
-    const resultCheck = await answerDispatcher(
-      answerThunk.write(qnaId, content, ansFiles, topAnsId),
-    );
+  // 💡 [수정] 조건문보다 위쪽으로 배치하여 항상 동일한 순서로 호출되도록 보장합니다.
+  const handleSubmit = useCallback(
+    async (e) => {
+      e.preventDefault();
+      if (isSubmitting) return;
 
-    if (resultCheck) {
-      contentRef.current.value = "";
-      setAnsFiles([]);
-      setToggle(false);
-      alert("답변이 등록되었습니다.");
-      if (detailData.nowRole.includes("USER")) {
-        navigate(`/question/inq`);
-      } else if (detailData.nowRole.includes("ADMIN")) {
-        navigate(`/inq`);
+      const content = contentRef.current?.value;
+      if (!content) {
+        alert("답변 내용을 입력해주세요.");
+        return;
       }
-      answerDispatcher(questionThunk.detail(qnaId));
-    }
-  };
+
+      setIsSubmitting(true);
+      try {
+        const resultCheck = await answerDispatcher(
+          answerThunk.write(qnaId, content, ansFiles, topAnsId),
+        );
+
+        if (resultCheck) {
+          if (contentRef.current) contentRef.current.value = "";
+          setAnsFiles([]);
+          setToggle(false);
+          alert("답변이 등록되었습니다.");
+          if (detailData?.nowRole?.includes("USER")) {
+            navigate(`/question/inq`);
+          } else if (detailData?.nowRole?.includes("ADMIN")) {
+            navigate(`/inq`);
+          }
+          answerDispatcher(questionThunk.detail(qnaId));
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [
+      isSubmitting,
+      qnaId,
+      ansFiles,
+      topAnsId,
+      answerDispatcher,
+      detailData,
+      navigate,
+    ],
+  );
+
+  // 💡 [수정] 모든 훅 선언이 완벽히 끝난 지점(최하단)에 데이터 검증 예외 처리를 둡니다.
+  if (!detailData) {
+    return (
+      <div className={style.viewWrap}>
+        <div className={style.detailBox}>
+          문의 상세 정보를 불러오는 중입니다...
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={style.viewWrap}>
@@ -101,6 +121,7 @@ function AnswerMain() {
                 placeholder="답변 내용을 입력해주세요"
                 rows="4"
                 ref={contentRef}
+                disabled={isSubmitting}
               />
               <div className={style.replyFooter}>
                 {ansFiles.length > 0 && (
@@ -115,6 +136,7 @@ function AnswerMain() {
                           type="button"
                           onClick={() => removeFile(index)}
                           className={style.viewBtnDel}
+                          disabled={isSubmitting}
                         >
                           취소
                         </button>
@@ -130,11 +152,16 @@ function AnswerMain() {
                       style={{ display: "none" }}
                       multiple
                       onChange={handleFileChange}
+                      disabled={isSubmitting}
                     />
                   </label>
                   <div className={style.btnGroup}>
-                    <button type="submit" className={style.btnSubmit}>
-                      답변 등록
+                    <button
+                      type="submit"
+                      className={style.btnSubmit}
+                      disabled={isSubmitting}
+                    >
+                      {isSubmitting ? "등록 중..." : "답변 등록"}
                     </button>
                   </div>
                 </div>
@@ -145,7 +172,7 @@ function AnswerMain() {
 
         {detailData?.qnaState === "Y" &&
           !isToggle &&
-          detailData?.nowRole.includes("USER") && (
+          detailData?.nowRole?.includes("USER") && (
             <div className={style.reQueryBtnRow}>
               <button
                 type="button"
@@ -165,6 +192,7 @@ function AnswerMain() {
                 placeholder="추가 문의 내용을 상세하게 적어주세요."
                 rows="4"
                 ref={contentRef}
+                disabled={isSubmitting}
               />
               <div className={style.replyFooter}>
                 {ansFiles.length > 0 && (
@@ -179,6 +207,7 @@ function AnswerMain() {
                           type="button"
                           onClick={() => removeFile(index)}
                           className={style.viewBtnDel}
+                          disabled={isSubmitting}
                         >
                           취소
                         </button>
@@ -194,6 +223,7 @@ function AnswerMain() {
                       style={{ display: "none" }}
                       multiple
                       onChange={handleFileChange}
+                      disabled={isSubmitting}
                     />
                   </label>
                   <div className={style.btnGroup}>
@@ -201,11 +231,16 @@ function AnswerMain() {
                       type="button"
                       className={style.btnCancel}
                       onClick={() => setToggle(false)}
+                      disabled={isSubmitting}
                     >
                       취소
                     </button>
-                    <button type="submit" className={style.btnSubmit}>
-                      재문의 등록
+                    <button
+                      type="submit"
+                      className={style.btnSubmit}
+                      disabled={isSubmitting}
+                    >
+                      {isSubmitting ? "등록 중..." : "재문의 등록"}
                     </button>
                   </div>
                 </div>
