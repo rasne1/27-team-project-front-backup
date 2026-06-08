@@ -1,3 +1,5 @@
+import { fetchWrapper } from "../../component/login/utils/fetchWrapper";
+
 export const userRegistFetch = async (
   usrId,
   usrEmail,
@@ -37,7 +39,7 @@ export const userRegistFetch = async (
 
 export const idDuplicateFetch = async (id) => {
   try {
-    const fetchResult = await fetch(
+    const fetchResult = await fetchWrapper.get(
       `http://${window.location.hostname}:8080/api/user/id/${id}`,
     );
     return await fetchResult.json();

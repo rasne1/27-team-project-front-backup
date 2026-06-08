@@ -4,6 +4,7 @@ import {
   userAiReportFetch,
   userAiReportRefresh,
 } from "../../../../https/dashboard/userDashboardFetch";
+import { Calendar } from "./Calendar";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { questionThunk } from "../../../../toolkit/slices/questionSlice";
@@ -54,8 +55,7 @@ export const UserDashboard = () => {
           <button
             className={style.refreshBtn}
             onClick={onClickRefresh}
-            disabled={refreshing || alreadyAnalyzed}
-          >
+            disabled={refreshing || alreadyAnalyzed}>
             {refreshing
               ? "분석 중..."
               : alreadyAnalyzed
@@ -157,6 +157,8 @@ export const UserDashboard = () => {
             )}
           </div>
         </div>
+
+        <Calendar />
       </div>
     </div>
   );
