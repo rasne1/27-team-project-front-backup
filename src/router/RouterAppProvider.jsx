@@ -29,6 +29,7 @@ import SurveyListMain from "../component/survey/client/client-survey-list/Survey
 import SurveyCancelMain from "../component/survey/client/client-response-cancel/SurveyCancelMain.jsx";
 import { DownloadHistory } from "../component/downloadHistory/page/DownloadHistory.jsx";
 import LoginHistoryList from "../component/login/LoginHistoryList.jsx";
+import NotFoundView from "../component/notfound/NotFoundView.jsx";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -160,6 +161,10 @@ export const RouterAppProvider = () => {
           element: <LoginHistoryList />,
         },
         ...routes,
+        {
+          path: "*",
+          element: <NotFoundView />,
+        },
       ],
     },
   ]);

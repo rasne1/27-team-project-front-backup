@@ -48,7 +48,7 @@ export const LoginView = () => {
       dispatch(loginInfoActions.setToken(data.token));
       dispatch(loginPageActions.closeModal());
     } catch (error) {
-      alert(error.response.result);
+      alert(error.response.message);
     }
   };
 
