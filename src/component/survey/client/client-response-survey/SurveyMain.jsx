@@ -255,7 +255,7 @@ const SurveyMain = () => {
     });
 
     alert("임시저장되었습니다. 이 브라우저에 저장됩니다.");
-    navigate("/surveyList");
+    navigate("/survey-list");
   };
 
   const onSubmitClickHandler = async () => {
