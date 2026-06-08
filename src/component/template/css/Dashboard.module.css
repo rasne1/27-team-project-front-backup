@@ -314,3 +314,60 @@
   width: 90px;
   flex-shrink: 0;
 }
+.inquiryLayout {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.inquiryTable {
+  width: 100%;
+  margin-top: 0;
+  border-collapse: collapse;
+  background-color: white;
+  table-layout: fixed;
+}
+
+.waitRow {
+  color: red;
+}
+
+.inquiryTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  cursor: default;
+}
+.moreWrap {
+  font-size: 12px;
+  display: inline;
+  padding-bottom: 8px;
+  text-align: center;
+}
+
+.inquiryLink {
+  cursor: pointer;
+}
+
+.inquiryLink:hover {
+  text-decoration: underline;
+}
+.moreLink:hover {
+  text-decoration: underline;
+}
+.inquiryTable td {
+  border: none;
+  padding: 12px 8px;
+}
+
+.inquiryTable tr {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.inquiryTable tr:last-child {
+  border-bottom: none;
+}
+.normalRow {
+  color: rgb(0, 0, 0);
+}

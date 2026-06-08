@@ -17,6 +17,7 @@ import {
   fetchCancelSurveyTarget,
   fetchStartTargetSurvey,
   fetchAllUsers,
+  createSurveyTargets,
   //   fetchSurveyCompareStat,
   //   fetchSurveyCompareRanking,
 } from "../../https/survey/surveyFetch";
@@ -304,6 +305,18 @@ export const surveyThunks = {
         dispatcher(surveyActions.updateSurveyDetailStatus("2"));
       }
       return result;
+    };
+  },
+  registerSurveyTargets({ svId, targetUsers }) {
+    return async (dispatcher) => {
+      try {
+        const requestVO = { svId, targetUsers };
+        const result = await createSurveyTargets(requestVO);
+        return result.result;
+      } catch (error) {
+        console.error(error);
+        throw error;
+      }
     };
   },
 
