@@ -6,10 +6,12 @@ import { generatePath } from "../../utils/routerUtils.jsx";
 import { Link } from "react-router-dom";
 import underarrowImg from "./image/underarrow.png";
 import rightarrowImg from "./image/rightarrow.png";
+import { loginPageActions } from "../../toolkit/slices/loginPageSlice.js";
 
 export const Aside = () => {
   const asideToggle = useSelector((state) => state.ui.asideToggle);
   const menuEnv = useSelector((state) => state.ui.menu);
+  const token = useSelector((state) => state.loginInfo.token);
   const dispatch = useDispatch();
 
   const [openMenus, setOpenMenus] = useState({});
@@ -24,6 +26,26 @@ export const Aside = () => {
       ...prev,
       [id]: !prev[id],
     }));
+  };
+
+  const onClickAdminLoginHandler = async () => {
+    dispatch(uiActions.changeAsideToggle());
+    try {
+      const currentIp = window.location.hostname;
+      const response = await fetch(
+        `http://${currentIp}:8080/api/admin/checkIp`,
+      );
+      const data = await response.json();
+
+      if (data.result.isAllowed) {
+        dispatch(loginPageActions.openModal("ADMIN"));
+      } else {
+        dispatch(loginPageActions.openModal("ADMIN_IP_ACCESS_FAIL"));
+      }
+    } catch (error) {
+      alert("IP 검증을 할 수 없습니다.", error.response.message);
+      dispatch(loginPageActions.closeModal());
+    }
   };
 
   const asideMenuAdder = () => {
@@ -91,6 +113,16 @@ export const Aside = () => {
       />
       <aside className={asideToggle ? "open" : ""}>
         <div className="aside-content">{asideMenuAdder()}</div>
+        {!token && (
+          <div className="admin-area">
+            <div className="admin-login" onClick={onClickAdminLoginHandler}>
+              관리자 로그인
+            </div>
+            <Link to="/admin-regist">
+              <div className="admin-login">관리자 가입</div>
+            </Link>
+          </div>
+        )}
       </aside>
     </>
   );

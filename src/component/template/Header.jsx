@@ -32,13 +32,32 @@ export const Header = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [isPasswordCheckModalOpen, setIsPasswordCheckModalOpen] = useState();
+
   useEffect(() => {
     const menuEnvironment = async () => {
       const fetchResult = await menuEnvironmentFetch("010000");
-      dispatch(uiActions.setMenu(fetchResult.result));
+      const menuData = fetchResult.result;
+
+      if (!token) {
+        const filteredMenu = menuData
+          .filter((menu) => menu.envRole == null)
+          .sort((a, b) => a.envOrder - b.envOrder);
+        dispatch(uiActions.setMenu(filteredMenu));
+      } else {
+        const payload = JSON.parse(atob(token.split(".")[1]));
+        const roles = payload.roles;
+
+        const filteredMenu = menuData
+          .filter(
+            (menu) => menu.envRole == null || roles.includes(menu.envRole),
+          )
+          .sort((a, b) => a.envOrder - b.envOrder);
+        dispatch(uiActions.setMenu(filteredMenu));
+      }
     };
+
     menuEnvironment();
-  }, []);
+  }, [token]);
 
   useEffect(() => {
     const savedToken = sessionStorage.getItem("accessToken");
@@ -85,25 +104,6 @@ export const Header = () => {
     dispatch(uiActions.changeAsideToggle());
   };
 
-  const onClickAdminLoginHandler = async () => {
-    try {
-      const currentIp = window.location.hostname;
-      const response = await fetch(
-        `http://${currentIp}:8080/api/admin/checkIp`,
-      );
-      const data = await response.json();
-
-      if (data.result.isAllowed) {
-        dispatch(loginPageActions.openModal("ADMIN"));
-      } else {
-        dispatch(loginPageActions.openModal("ADMIN_IP_ACCESS_FAIL"));
-      }
-    } catch (error) {
-      alert("IP 검증을 할 수 없습니다.", error.response.message);
-      dispatch(loginPageActions.closeModal());
-    }
-  };
-
   const onClickUserLoginHandler = (e) => {
     e.preventDefault();
     dispatch(loginPageActions.openModal("LOGIN"));
@@ -129,10 +129,12 @@ export const Header = () => {
     (item) => item.envParentId === null || item.envParentId === "",
   );
   const topMenu = rootItem
-    ? menuList.filter((item) => item.envParentId === rootItem.envId)
+    ? menuList.filter(
+        (item) =>
+          item.envParentId === rootItem.envId && item.envHeaderYn !== "N",
+      )
     : [];
 
-  // TODO 환경변수로 관리하도록 리펙토링
   return (
     <>
       <header>
@@ -149,12 +151,6 @@ export const Header = () => {
         <div className="user-info">
           {!token ? (
             <>
-              <span
-                className="cursor-pointer"
-                onClick={onClickAdminLoginHandler}
-              >
-                관리자 로그인
-              </span>
               <span
                 className="cursor-pointer"
                 onClick={onClickUserLoginHandler}

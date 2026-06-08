@@ -53,10 +53,9 @@ export const updateEnvironment = async (envId, environmentData) => {
 // 재현
 export const menuEnvironmentFetch = async (rootEnvId) => {
   try {
-    const fetchResult = await fetch(
+    return await fetchWrapper.get(
       `http://${window.location.hostname}:8080/api/environment/tree/${rootEnvId}`,
     );
-    return await fetchResult.json();
   } catch {
     return {
       message: "환경 변수 목록을 불러오지 못했습니다.",

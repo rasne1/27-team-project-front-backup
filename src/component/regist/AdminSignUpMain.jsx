@@ -8,7 +8,6 @@ export const AdminSignUpMain = () => {
 
   return (
     <div className={style.adminSignUpForm}>
-      <h1>관리자 회원가입</h1>
       <SignUpForm formProps={formProps} />
     </div>
   );
