@@ -16,10 +16,15 @@ export const surveyFetch = async (searchKeyword) => {
     const surveyList = await fetchWrapper.get(
       `http://${window.location.hostname}:8080/api/surveys?${queryString}`,
     );
+    const surveyResult = surveyList.result ?? {};
     return {
       body: {
-        surveys: surveyList.result ?? [],
-        pagination: surveyList.pagination ?? {},
+        surveys: surveyResult.result ?? [],
+        pagination: surveyList.pagination ?? {
+          currentPage: 1,
+          pageSize: 10,
+          startRow: 0,
+        },
       },
     };
   } catch (e) {
@@ -52,9 +57,12 @@ export const fetchSendSurveyEmail = async (
   userIds,
   sendToAll = false,
 ) => {
+  const cleanIds = Array.isArray(userIds)
+    ? userIds.map((id) => (typeof id === "object" ? id.usrId : id))
+    : [];
   const response = await fetchWrapper.post(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/send-email?sendToAll=${sendToAll}`,
-    userIds,
+    cleanIds,
   );
   return response;
 };
@@ -173,6 +181,13 @@ export const fetchAllUsers = async (params) => {
     : "";
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/user/list${queryString}`,
+  );
+  return response;
+};
+export const createSurveyTargets = async (targetData) => {
+  const response = await fetchWrapper.post(
+    `http://${window.location.hostname}:8080/api/survey/targetRegist`,
+    targetData,
   );
   return response;
 };

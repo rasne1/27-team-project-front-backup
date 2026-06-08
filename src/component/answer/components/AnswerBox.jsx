@@ -1,10 +1,11 @@
 import { downloadFile } from "../../../https/question/questionFetch";
-import "../css/inquiryview.css";
+import style from "../css/inquiryview.module.css";
 
 export default function AnswerBox({ detailData, answerList }) {
   if (!detailData) {
     return <></>;
   }
+
   const formatBytes = (bytes) => {
     if (bytes === 0) return "0 Bytes";
     const k = 1024;
@@ -17,37 +18,36 @@ export default function AnswerBox({ detailData, answerList }) {
     detailData.fileList?.filter((file) => file.fileId !== "NONE") || [];
 
   function AnswerItem({ answer }) {
-    // 코드에서 usrRole 비교해서 className 지정할 생각
     const isAdminReply = answer.writeRole.includes("ADMIN");
     const answerFiles =
       answer.fileList?.filter((file) => file.fileId !== "NONE") || [];
     return (
-      <div className="timeline-item">
-        <div className="timeline-node"></div>
+      <div className={style.timelineItem}>
+        <div className={style.timelineNode}></div>
 
-        <div className={`msg-box ${isAdminReply ? "admin" : ""}`}>
-          <div className="msg-header">
-            <div className="msg-info">
-              <span className="msg-author">{answer.ansName}</span>
-              <span className="msg-date">{answer.ansCreateDate}</span>
+        <div className={`${style.msgBox} ${isAdminReply ? style.admin : ""}`}>
+          <div className={style.msgHeader}>
+            <div className={style.msgInfo}>
+              <span className={style.msgAuthor}>{answer.ansName}</span>
+              <span className={style.msgDate}>{answer.ansCreateDate}</span>
             </div>
           </div>
-          <div className="msg-body">{answer.ansContent}</div>
+          <div className={style.msgBody}>{answer.ansContent}</div>
           {answerFiles.length > 0 && (
-            <div className="user-attached-box">
-              <span className="file-section-title">
+            <div className={style.userAttachedBox}>
+              <span className={style.fileSectionTitle}>
                 첨부파일 ({answerFiles.length}개)
               </span>
-              <ul className="file-download-list">
+              <ul className={style.fileDownloadList}>
                 {answerFiles.map((file) => (
                   <li key={file.fileId}>
                     <button
                       type="button"
-                      className="file-download-link"
+                      className={`${style.fileDownloadLink} ${style.btnDownloadItem}`}
                       onClick={() => downloadFile(file.filePath, file.fileName)}
                     >
                       {file.fileName}{" "}
-                      <span className="file-size-text">
+                      <span className={style.fileSizeText}>
                         ({formatBytes(file.fileSize)})
                       </span>
                     </button>
@@ -62,30 +62,30 @@ export default function AnswerBox({ detailData, answerList }) {
   }
 
   return (
-    <div className="timeline">
-      <div className="timeline-item">
-        <div className="timeline-node"></div>
-        <div className="msg-box">
-          <div className="msg-info">
-            <span className="msg-author">{detailData.qnaName}</span>
-            <span className="msg-date">{detailData.qnaCreateDate}</span>
+    <div className={style.timeline}>
+      <div className={style.timelineItem}>
+        <div className={style.timelineNode}></div>
+        <div className={style.msgBox}>
+          <div className={style.msgInfo}>
+            <span className={style.msgAuthor}>{detailData.qnaName}</span>
+            <span className={style.msgDate}>{detailData.qnaCreateDate}</span>
           </div>
-          <div className="msg-body">{detailData.qnaContent}</div>
+          <div className={style.msgBody}>{detailData.qnaContent}</div>
           {validFiles.length > 0 && (
-            <div className="user-attached-box">
-              <span className="file-section-title">
+            <div className={style.userAttachedBox}>
+              <span className={style.fileSectionTitle}>
                 첨부파일 ({validFiles.length}개)
               </span>
-              <ul className="file-download-list">
+              <ul className={style.fileDownloadList}>
                 {validFiles.map((file) => (
                   <li key={file.fileId}>
                     <button
                       type="button"
-                      className="file-download-link"
+                      className={`${style.fileDownloadLink} ${style.btnDownloadItem}`}
                       onClick={() => downloadFile(file.filePath, file.fileName)}
                     >
                       {file.fileName}{" "}
-                      <span className="file-size-text">
+                      <span className={style.fileSizeText}>
                         ({formatBytes(file.fileSize)})
                       </span>
                     </button>

@@ -298,7 +298,7 @@ const SurveyMain = () => {
         removeLocalDraft(loginUserId, svId);
 
         alert("설문이 제출되었습니다.");
-        navigate("/surveyList");
+        navigate("/survey-list");
       } else {
         alert("설문 제출에 실패했습니다.");
       }

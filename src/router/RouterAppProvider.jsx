@@ -138,11 +138,11 @@ export const RouterAppProvider = () => {
           element: <SurveyMain />,
         },
         {
-          path: "/surveyList",
+          path: "/survey-list",
           element: <SurveyListMain />,
         },
         {
-          path: "/surveyCancel",
+          path: "/survey-cancel",
           element: <SurveyCancelMain />,
         },
         {
