@@ -22,23 +22,30 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: nowrap;
-  gap: var(--space-md);
+  flex-wrap: wrap;
+  gap: 16px;
   border: 1px solid var(--color-gray-light-2);
   border-radius: var(--radius-lg);
-  padding: var(--space-lg) var(--space-xl);
+  padding: 16px 24px;
   background-color: #fff !important;
   box-shadow: var(--shadow-sm);
   margin-top: var(--space-md);
-
   width: 100%;
   box-sizing: border-box;
 }
 
+.leftFilterControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  flex: 1;
+}
+
 .filterGroup,
 .dateGroup,
-.searchArea input[type="text"],
-.searchArea button[type="submit"],
+.searchInput,
+.searchBtn,
 .buttonArea {
   flex-shrink: 0;
 }
@@ -47,7 +54,7 @@
 .dateGroup {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
+  gap: 8px;
 }
 
 .filterGroup label,
@@ -55,10 +62,11 @@
   font-size: var(--font-sm);
   font-weight: 500;
   color: #374151;
+  white-space: nowrap;
 }
 
 .filterGroup select,
-.searchArea input[type="text"],
+.searchInput,
 .dateGroup input[type="date"] {
   height: 2.25rem;
   padding: 0 var(--space-sm);
@@ -68,22 +76,41 @@
   font-size: var(--font-sm);
   color: var(--color-gray-dark);
   outline: none;
+  box-sizing: border-box;
 }
 
 .filterGroup select {
   width: 7rem;
 }
-.searchArea input[type="text"] {
+.searchInput {
   width: 14rem;
 }
 .dateGroup input[type="date"] {
   width: 10.5rem;
 }
 
+.searchBtn {
+  height: 2.25rem;
+  padding: 0 16px;
+  background-color: #fff !important;
+  border: 1px solid var(--color-blue) !important;
+  color: var(--color-blue, #2563eb) !important;
+  font-size: var(--font-sm);
+  border-radius: var(--radius-sm) !important;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.searchBtn:hover {
+  background-color: var(--color-blue) !important;
+  color: #fff !important;
+}
+
 /* 오른쪽 등록/엑셀 버튼 구역 */
 .buttonArea {
   display: flex;
-  gap: var(--space-sm);
+  gap: 8px;
   margin-left: auto;
 }
 
@@ -243,7 +270,7 @@
 }
 
 .activeTab {
-  color: var(--color-blue, #2563eb) !important;
+  color: var(--color-blue) !important;
   font-weight: 700;
 }
 
@@ -254,6 +281,53 @@
   left: 0;
   width: 100%;
   height: 2px;
-  background-color: var(--color-blue, #2563eb);
+  background-color: var(--color-blue);
   border-radius: 2px;
+}
+
+/* 페이지네이션 */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin-top: 32px;
+  margin-bottom: 16px;
+  width: 100%;
+}
+
+.btnPage {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background-color: #ffffff !important;
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btnPage:hover:not(:disabled) {
+  background-color: #f1f5f9 !important;
+  color: #1e293b;
+  border-color: #cbd5e1;
+}
+
+.btnPage:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.btnPage.active {
+  background-color: var(--color-blue,) !important;
+  color: #ffffff !important;
+  border-color: var(--color-blue,) !important;
+  font-weight: 600;
 }
