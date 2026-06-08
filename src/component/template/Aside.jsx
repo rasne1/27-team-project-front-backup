@@ -22,6 +22,7 @@ export const Aside = () => {
 
   const toggleSubMenu = (e, id) => {
     e.preventDefault();
+
     setOpenMenus((prev) => ({
       ...prev,
       [id]: !prev[id],
@@ -52,6 +53,7 @@ export const Aside = () => {
     const rootEnvId = menuEnv.find(
       (item) => item.envParentId === "" || item.envParentId === null,
     );
+
     if (!rootEnvId) {
       return null;
     }
@@ -62,6 +64,7 @@ export const Aside = () => {
 
     return mainMenus.map((main) => {
       const subMenus = menuEnv.filter((sub) => sub.envParentId === main.envId);
+
       const hasSub = subMenus.length > 0;
       const isOpen = openMenus[main.envId];
 
@@ -82,7 +85,8 @@ export const Aside = () => {
               )
             ) : (
               <div className="arrow-spacer" />
-            )}{" "}
+            )}
+
             <span>{main.envName}</span>
           </Link>
 
@@ -111,6 +115,7 @@ export const Aside = () => {
         className={asideToggle ? "aside-active" : "aside-disable"}
         onClick={onCloseHandler}
       />
+
       <aside className={asideToggle ? "open" : ""}>
         <div className="aside-content">{asideMenuAdder()}</div>
         {!token && (

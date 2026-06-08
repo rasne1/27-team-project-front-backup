@@ -92,6 +92,14 @@
   text-overflow: ellipsis;
 }
 
+.inquiryLink {
+  cursor: pointer;
+}
+
+.inquiryLink:hover {
+  text-decoration: underline;
+}
+
 .waitRow {
   color: red;
 }
@@ -103,7 +111,6 @@
 
 .inquiryTitle {
   text-align: left;
-  cursor: pointer;
 }
 
 .pagination {
@@ -116,4 +123,6 @@
   gap: 8px;
 
   margin-top: 20px;
+}
+.inquiryLink:hover {
 }

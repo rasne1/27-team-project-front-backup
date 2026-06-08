@@ -162,131 +162,132 @@ function ENVChild({
           </button>
         </div>
       </div>
-
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th>환경 변수 ID</th>
-            <th>환경 변수명</th>
-            <th>관리</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {childList.length === 0 ? (
+      <div className={styles.tableWrapper}>
+        <table className={styles.table}>
+          <thead>
             <tr>
-              <td colSpan="3" className={styles.emptyMessage}>
-                데이터가 없습니다.
-              </td>
+              <th>환경 변수 ID</th>
+              <th>환경 변수명</th>
+              <th>관리</th>
             </tr>
-          ) : (
-            childList.map((item) => (
-              <React.Fragment key={item.envId}>
-                <tr
-                  className={
-                    selectedChild === item.envId ? styles.activeRow : ""
-                  }
-                  onClick={() =>
-                    setSelectedChild(
-                      selectedChild === item.envId ? null : item.envId,
-                    )
-                  }
-                >
-                  <td>{item.envId}</td>
+          </thead>
 
-                  <td>
-                    {editingId === item.envId ? (
-                      <div className={styles.editForm}>
-                        <input
-                          type="text"
-                          value={editName}
-                          onChange={(e) => setEditName(e.target.value)}
-                        />
+          <tbody>
+            {childList.length === 0 ? (
+              <tr>
+                <td colSpan="3" className={styles.emptyMessage}>
+                  데이터가 없습니다.
+                </td>
+              </tr>
+            ) : (
+              childList.map((item) => (
+                <React.Fragment key={item.envId}>
+                  <tr
+                    className={
+                      selectedChild === item.envId ? styles.activeRow : ""
+                    }
+                    onClick={() =>
+                      setSelectedChild(
+                        selectedChild === item.envId ? null : item.envId,
+                      )
+                    }
+                  >
+                    <td>{item.envId}</td>
 
-                        <input
-                          type="text"
-                          placeholder="순서"
-                          value={editOrder}
-                          onChange={(e) => setEditOrder(e.target.value)}
-                        />
-
-                        <input
-                          type="text"
-                          placeholder="논리명"
-                          value={editLogicName}
-                          onChange={(e) => setEditLogicName(e.target.value)}
-                        />
-                      </div>
-                    ) : (
-                      item.envName
-                    )}
-                  </td>
-
-                  <td>
-                    <div className={styles.iconGroup}>
+                    <td>
                       {editingId === item.envId ? (
-                        <>
-                          <button
-                            className={styles.textBtn}
-                            onClick={(e) => {
-                              e.stopPropagation();
+                        <div className={styles.editForm}>
+                          <input
+                            type="text"
+                            value={editName}
+                            onChange={(e) => setEditName(e.target.value)}
+                          />
 
-                              saveEdit(item.envId);
-                            }}
-                          >
-                            저장
-                          </button>
+                          <input
+                            type="text"
+                            placeholder="순서"
+                            value={editOrder}
+                            onChange={(e) => setEditOrder(e.target.value)}
+                          />
 
-                          <button
-                            className={styles.textDeleteBtn}
-                            onClick={(e) => {
-                              e.stopPropagation();
-
-                              setEditingId(null);
-                              setEditName("");
-                              setEditOrder("");
-                              setEditLogicName("");
-                            }}
-                          >
-                            취소
-                          </button>
-                        </>
+                          <input
+                            type="text"
+                            placeholder="논리명"
+                            value={editLogicName}
+                            onChange={(e) => setEditLogicName(e.target.value)}
+                          />
+                        </div>
                       ) : (
-                        <>
-                          <button
-                            className={styles.textBtn}
-                            onClick={(e) => {
-                              e.stopPropagation();
-
-                              startEdit(item);
-                            }}
-                          >
-                            수정
-                          </button>
-                        </>
+                        item.envName
                       )}
-                    </div>
-                  </td>
-                </tr>
+                    </td>
 
-                {selectedChild === item.envId && editingId !== item.envId && (
-                  <tr className={styles.detailRow}>
-                    <td colSpan="3">
-                      <div className={styles.detailBox}>
-                        <p>논리명 : {item.envLogicName ?? "-"}</p>
-                        <p>등록자 : {item.usrCreateId}</p>
-                        <p>등록일 : {item.envCreateDate}</p>
-                        <p>수정자 : {item.usrModifyId ?? "-"}</p>
-                        <p>수정일 : {item.envModifyDate ?? "-"}</p>
+                    <td>
+                      <div className={styles.iconGroup}>
+                        {editingId === item.envId ? (
+                          <>
+                            <button
+                              className={styles.textBtn}
+                              onClick={(e) => {
+                                e.stopPropagation();
+
+                                saveEdit(item.envId);
+                              }}
+                            >
+                              저장
+                            </button>
+
+                            <button
+                              className={styles.textDeleteBtn}
+                              onClick={(e) => {
+                                e.stopPropagation();
+
+                                setEditingId(null);
+                                setEditName("");
+                                setEditOrder("");
+                                setEditLogicName("");
+                              }}
+                            >
+                              취소
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              className={styles.textBtn}
+                              onClick={(e) => {
+                                e.stopPropagation();
+
+                                startEdit(item);
+                              }}
+                            >
+                              수정
+                            </button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>
-                )}
-              </React.Fragment>
-            ))
-          )}
-        </tbody>
-      </table>
+
+                  {selectedChild === item.envId && editingId !== item.envId && (
+                    <tr className={styles.detailRow}>
+                      <td colSpan="3">
+                        <div className={styles.detailBox}>
+                          <p>논리명 : {item.envLogicName ?? "-"}</p>
+                          <p>등록자 : {item.usrCreateId}</p>
+                          <p>등록일 : {item.envCreateDate}</p>
+                          <p>수정자 : {item.usrModifyId ?? "-"}</p>
+                          <p>수정일 : {item.envModifyDate ?? "-"}</p>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

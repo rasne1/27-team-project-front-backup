@@ -1,10 +1,13 @@
-const QuestionCard = ({ currentQuestion, answers, onAnswerChange }) => {
+const QuestionCard = ({
+  currentQuestion,
+  answers,
+  onAnswerChange,
+  currentNumber,
+}) => {
   return (
     <section className="question-card">
       <div className="question-title-row">
-        <span className="question-number">
-          Q{currentQuestion.questionOrder}.
-        </span>
+        <span className="question-number">Q{currentNumber}.</span>
         <span className="question-content">{currentQuestion.content}</span>
       </div>
 

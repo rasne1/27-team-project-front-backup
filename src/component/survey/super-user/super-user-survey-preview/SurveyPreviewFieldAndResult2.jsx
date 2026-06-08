@@ -1,10 +1,6 @@
 import styles from "./css/surveyPreview.module.css";
 
-const SurveyPreviewFieldAndResult2 = ({
-  sectionStat,
-  questions,
-  compareRankingData,
-}) => {
+const SurveyPreviewFieldAndResult2 = ({ sectionStat, questions }) => {
   const rankingQuestion = (questions ?? []).find(
     (question) => String(question.envId) === "050300",
   );

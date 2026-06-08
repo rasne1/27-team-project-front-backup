@@ -1,5 +1,6 @@
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   surveyActions,
   surveyThunks,
@@ -16,6 +17,17 @@ const SurveySection = ({ surveyDetail, currentStatus }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { surveyQuestions } = useSelector((state) => state.survey);
+  const { svId: urlSvId } = useParams();
+
+  useEffect(() => {
+    const activeSvId = surveyDetail?.svId || urlSvId;
+    if (activeSvId) {
+      dispatch(surveyThunks.getSurveyQuestions(activeSvId));
+      if (!surveyDetail || String(surveyDetail.svId) !== String(activeSvId)) {
+        dispatch(surveyThunks.getSurveyDetail(activeSvId));
+      }
+    }
+  }, [dispatch, surveyDetail?.svId, urlSvId]);
 
   const isEditable = currentStatus === "작성중";
 
@@ -26,18 +38,19 @@ const SurveySection = ({ surveyDetail, currentStatus }) => {
   };
 
   const onEditButtonClickHandler = () => {
-    dispatch(surveyActions.selectSurvey(surveyDetail?.svId));
-
+    const activeSvId = surveyDetail?.svId || urlSvId;
+    dispatch(surveyActions.selectSurvey(activeSvId));
     const category = surveyCategoryMap[surveyDetail?.envId];
-
-    navigate(`/survey-list/${category}/surveyCreate/${surveyDetail.svId}`);
+    navigate(`/survey-list/${category}/surveyCreate/${activeSvId}`);
   };
   const onDeleteButtonClickHandler = () => {
+    const activeSvId = surveyDetail?.svId || urlSvId;
     const ok = window.confirm(
-      `"${surveyDetail?.svTitle}" 설문을 삭제하시겠습니까?`,
+      `${surveyDetail?.svTitle} 설문을 삭제하시겠습니까?`,
     );
     if (!ok) return;
-    dispatch(surveyThunks.deleteSurvey(surveyDetail?.svId));
+    alert("삭제되었습니다.");
+    dispatch(surveyThunks.deleteSurvey(activeSvId));
     navigate(-1);
   };
 
