@@ -32,6 +32,7 @@ import LoginHistoryList from "../component/login/LoginHistoryList.jsx";
 import { CourseMain } from "../component/course/CourseMain.jsx";
 import { CourseDetail } from "../component/course/components/CourseDetail.jsx";
 import { CourseCreate } from "../component/course/components/CourseCreate.jsx";
+import NotFoundView from "../component/notfound/NotFoundView.jsx";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -175,6 +176,10 @@ export const RouterAppProvider = () => {
           element: <CourseCreate />,
         },
         ...routes,
+        {
+          path: "*",
+          element: <NotFoundView />,
+        },
       ],
     },
   ]);
