@@ -156,7 +156,16 @@ export const AdminDashboard = () => {
         </div>
 
         <div className={style.infoSection}>
-          <p className={style.infoSectionTitle}>미응답 1:1 문의</p>
+          <div className={style.inquiryLayout}>
+            <p className={style.infoSectionTitle}>미응답 1:1 문의</p>
+            {unansweredAllQnaList.length > 5 && (
+              <div className={style.moreWrap}>
+                <Link to="/inq" className={style.moreLink}>
+                  더보기 +
+                </Link>
+              </div>
+            )}
+          </div>
           <hr className={style.infoSectionDivider} />
           <div className={style.placeholder}>
             {unansweredQnaList.length === 0 ? (
@@ -164,34 +173,16 @@ export const AdminDashboard = () => {
             ) : (
               <>
                 <table className={style.inquiryTable}>
-                  <thead>
-                    <tr>
-                      <th>순번</th>
-                      <th>문의 유형</th>
-                      <th>답변 상태</th>
-                      <th>
-                        답변 등록
-                        <br />
-                        대기일
-                      </th>
-                      <th>문의자</th>
-                      <th>질문 등록일</th>
-                      <th>문의 제목</th>
-                    </tr>
-                  </thead>
-
                   <tbody>
-                    {unansweredQnaList.map((inquiry, number) => (
+                    {unansweredQnaList.map((inquiry) => (
                       <tr
                         key={inquiry.qnaId}
                         className={
                           inquiry.qnaState === "N" && inquiry.calculatedDate > 3
                             ? style.waitRow
-                            : ""
+                            : style.normalRow
                         }
                       >
-                        <td>{number + 1}</td>
-
                         <td>{inquiry.qnaEnvName}</td>
 
                         <td>
@@ -202,8 +193,6 @@ export const AdminDashboard = () => {
 
                         <td>{maskName(inquiry.qnaName)}</td>
 
-                        <td>{inquiry.qnaCreateDateStr}</td>
-
                         <td className={style.inquiryTitle}>
                           <Link
                             to={`/answer/api/question/${inquiry.qnaId}`}
@@ -211,7 +200,7 @@ export const AdminDashboard = () => {
                               inquiry.qnaState === "N" &&
                               inquiry.calculatedDate > 3
                                 ? style.waitRow
-                                : ""
+                                : style.normalRow
                             }`}
                           >
                             {inquiry.qnaTitle}
@@ -221,13 +210,6 @@ export const AdminDashboard = () => {
                     ))}
                   </tbody>
                 </table>
-                {unansweredAllQnaList.length > 5 && (
-                  <div className={style.moreWrap}>
-                    <Link to="/inq" className={style.moreLink}>
-                      더보기
-                    </Link>
-                  </div>
-                )}
               </>
             )}
           </div>

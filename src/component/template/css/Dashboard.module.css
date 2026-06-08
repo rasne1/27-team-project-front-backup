@@ -255,12 +255,16 @@
 .btnSecondary:hover {
   background: #f9f9f9;
 }
+.inquiryLayout {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
 .inquiryTable {
   width: 100%;
-
+  margin-top: 0;
   border-collapse: collapse;
-
   background-color: white;
   table-layout: fixed;
 }
@@ -274,11 +278,17 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: left;
-  cursor: pointer;
+  cursor: default;
 }
 .moreWrap {
-  padding-top: 10px;
+  font-size: 12px;
+  display: inline;
+  padding-bottom: 8px;
   text-align: center;
+}
+
+.inquiryLink {
+  cursor: pointer;
 }
 
 .inquiryLink:hover {
@@ -286,4 +296,19 @@
 }
 .moreLink:hover {
   text-decoration: underline;
+}
+.inquiryTable td {
+  border: none;
+  padding: 12px 8px;
+}
+
+.inquiryTable tr {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.inquiryTable tr:last-child {
+  border-bottom: none;
+}
+.normalRow {
+  color: rgb(0, 0, 0);
 }
