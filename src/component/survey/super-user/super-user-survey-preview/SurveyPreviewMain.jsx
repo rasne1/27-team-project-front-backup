@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import { surveyThunks } from "../../../../toolkit/slices/surveySlice";
@@ -11,12 +11,18 @@ const SurveyPreviewMain = () => {
   const dispatch = useDispatch();
   const { svId } = useParams();
 
+  const [comparesvId1, setComparesvId1] = useState(null);
+  const [comparesvId2, setComparesvId2] = useState(null);
+
   const {
     surveyDetail,
     surveyQuestions,
     surveyStat,
     surveyTextAnswer,
     surveyPreviewParticipation,
+    allSurveys,
+    surveyCompareStat1,
+    surveyCompareStat2,
   } = useSelector((state) => state.survey);
 
   useEffect(() => {
@@ -25,18 +31,55 @@ const SurveyPreviewMain = () => {
     dispatch(surveyThunks.getSurveyPreviewStat(svId));
     dispatch(surveyThunks.getSurveyPreviewTextAnswer(svId));
     dispatch(surveyThunks.getSurveyPreviewParticipation(svId));
-    // dispatch(surveyThunks.getSurveyCompareStat(svId));
-    // dispatch(surveyThunks.getSurveyCompareRanking(svId));
+    dispatch(surveyThunks.getAllSurveys());
   }, [dispatch, svId]);
+
+  const autoMatchedIds = useMemo(() => {
+    if (!surveyDetail || !allSurveys?.length)
+      return { prev1: null, prev2: null };
+
+    const removeYear = (title) =>
+      (title ?? "").replace(/\d{4}년?\s*/g, "").trim();
+
+    const currentYear = new Date(surveyDetail.svStartDate).getFullYear();
+    const currentNormalized = removeYear(surveyDetail.svTitle);
+
+    const findByYear = (year) =>
+      allSurveys.find((sv) => {
+        if (sv.svId === svId) return false;
+        const svYear = new Date(sv.svStartDate).getFullYear();
+        return svYear === year && removeYear(sv.svTitle) === currentNormalized;
+      })?.svId ?? null;
+
+    return {
+      prev1: findByYear(currentYear - 1),
+      prev2: findByYear(currentYear - 2),
+    };
+  }, [surveyDetail, allSurveys, svId]);
+
+  useEffect(() => {
+    if (autoMatchedIds.prev1) setComparesvId1(autoMatchedIds.prev1);
+    if (autoMatchedIds.prev2) setComparesvId2(autoMatchedIds.prev2);
+  }, [autoMatchedIds]);
+
+  useEffect(() => {
+    if (comparesvId1) {
+      dispatch(surveyThunks.getSurveyCompareStat1(comparesvId1));
+    }
+  }, [comparesvId1, dispatch]);
+
+  useEffect(() => {
+    if (comparesvId2) {
+      dispatch(surveyThunks.getSurveyCompareStat2(comparesvId2));
+    }
+  }, [comparesvId2, dispatch]);
 
   const groupedSections = useMemo(() => {
     const grouped = {};
 
     (surveyQuestions ?? []).forEach((question, index) => {
       const partKey = question.ptTitle || `section-${index}`;
-
       const questionContent = question.qstContent || question.qofContent || "";
-
       const optionContent = question.optContent || "";
 
       if (!grouped[partKey]) {
@@ -77,16 +120,6 @@ const SurveyPreviewMain = () => {
     participationRate: 0,
   };
 
-  if (surveyDetail && surveyDetail.svState && surveyDetail.svState !== "완료") {
-    return (
-      <div className={styles.previewPage}>
-        <div className={styles.previewSectionArea}>
-          완료된 설문만 보고서 미리보기를 확인할 수 있습니다.
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className={styles.surveyPreviewWrapper}>
       <div className={styles.previewPage}>
@@ -94,11 +127,53 @@ const SurveyPreviewMain = () => {
 
         <PreviewParticipationTable participationData={participationData} />
 
+        <section className={styles.previewSectionArea}>
+          <div className={styles.previewSectionTitle}>비교 설문 선택</div>
+          <div className={styles.compareSelectArea}>
+            <label>작년 비교 설문: </label>
+            <select
+              value={comparesvId1 ?? ""}
+              onChange={(e) => setComparesvId1(e.target.value || null)}
+            >
+              <option value="">선택 안함</option>
+              {(allSurveys ?? [])
+                .filter((sv) => sv.svId !== svId)
+                .map((sv) => (
+                  <option key={sv.svId} value={sv.svId}>
+                    {sv.svTitle}
+                    {autoMatchedIds.prev1 === sv.svId ? " ✓ 자동매칭" : ""}
+                  </option>
+                ))}
+            </select>
+
+            <label>재작년 비교 설문: </label>
+            <select
+              value={comparesvId2 ?? ""}
+              onChange={(e) => setComparesvId2(e.target.value || null)}
+            >
+              <option value="">선택 안함</option>
+              {(allSurveys ?? [])
+                .filter((sv) => sv.svId !== svId)
+                .map((sv) => (
+                  <option key={sv.svId} value={sv.svId}>
+                    {sv.svTitle}
+                    {autoMatchedIds.prev2 === sv.svId ? " ✓ 자동매칭" : ""}
+                  </option>
+                ))}
+            </select>
+          </div>
+        </section>
+
         <PreviewSectionList
           key={svId}
           sections={groupedSections}
           surveyStat={surveyStat}
           surveyTextAnswer={surveyTextAnswer}
+          surveyCompareStat1={surveyCompareStat1}
+          surveyCompareStat2={surveyCompareStat2}
+          comparesvId1={comparesvId1}
+          comparesvId2={comparesvId2}
+          surveys={allSurveys}
         />
       </div>
     </div>

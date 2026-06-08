@@ -37,6 +37,7 @@ export const fetchSurveyDetail = async (surveyId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${surveyId}`,
   );
+
   return response;
 };
 
@@ -44,17 +45,12 @@ export const fetchParticipantList = async (svId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/participant`,
   );
-  return response?.result ?? [];
+  return response?.result?.result ?? [];
 };
 
-export const fetchSendSurveyEmail = async (
-  svId,
-  userIds,
-  sendToAll = false,
-) => {
+export const fetchSendSurveyEmail = async (svId, sendToAll) => {
   const response = await fetchWrapper.post(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/send-email?sendToAll=${sendToAll}`,
-    userIds,
   );
   return response;
 };
@@ -63,19 +59,19 @@ export const fetchSurveyQuestions = async (svId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/detail`,
   );
-  return response ?? [];
+  return response?.result ?? [];
 };
 export const fetchSurveyStat = async (svId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/stat`,
   );
-  return response ?? [];
+  return response?.result ?? [];
 };
 export const fetchSurveyTextAnswer = async (svId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/text-answer`,
   );
-  return response ?? [];
+  return response?.result ?? [];
 };
 export const fetchSaveSurvey = async (surveyData) => {
   const response = await fetchWrapper.post(
@@ -120,6 +116,19 @@ export const fetchSurveyPreviewParticipation = async (svId) => {
     return { result: {}, error: "Preview 참여율 조회 실패" };
   }
 };
+
+// Preview 비교 설문 척도형 통계 조회
+export const fetchSurveyCompareStat = async (svId) => {
+  try {
+    return await fetchWrapper.get(
+      `http://${window.location.hostname}:8080/api/survey-preview/${svId}/compare-stat`,
+    );
+  } catch (e) {
+    console.error(e);
+    return { result: [], error: "비교 통계 조회 실패" };
+  }
+};
+
 // status 상태 변경
 export const fetchUpdateSurveyStatus = async (svId, svStatus) => {
   const response = await fetchWrapper.patch(
@@ -141,7 +150,7 @@ export const fetchSurveyPreviewQuestions = async (svId) => {
     `http://${window.location.hostname}:8080/api/surveys/${svId}/edit-detail`,
   );
 
-  return response ?? [];
+  return response?.result ?? [];
 };
 
 export const fetchMemberSurveyList = async (searchParams) => {
@@ -173,6 +182,13 @@ export const fetchAllUsers = async (params) => {
     : "";
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/user/list${queryString}`,
+  );
+  return response;
+};
+export const createSurveyTargets = async (targetData) => {
+  const response = await fetchWrapper.post(
+    `http://${window.location.hostname}:8080/api/survey/targetRegist`,
+    targetData,
   );
   return response;
 };
