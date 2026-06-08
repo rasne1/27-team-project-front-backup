@@ -6,21 +6,12 @@ import { generatePath } from "../../utils/routerUtils.jsx";
 import { Link } from "react-router-dom";
 import underarrowImg from "./image/underarrow.png";
 import rightarrowImg from "./image/rightarrow.png";
+import { loginPageActions } from "../../toolkit/slices/loginPageSlice.js";
 
 export const Aside = () => {
   const asideToggle = useSelector((state) => state.ui.asideToggle);
   const menuEnv = useSelector((state) => state.ui.menu);
-
-  const accessToken = sessionStorage.getItem("accessToken");
-
-  const tokenPayload = accessToken
-    ? JSON.parse(atob(accessToken.split(".")[1]))
-    : null;
-
-  const isUserOnly = tokenPayload?.userType === "USER";
-
-  const userMenuIds = ["010101", "010201", "010203", "010204", "010501"];
-
+  const token = useSelector((state) => state.loginInfo.token);
   const dispatch = useDispatch();
 
   const [openMenus, setOpenMenus] = useState({});
@@ -38,19 +29,28 @@ export const Aside = () => {
     }));
   };
 
-  const filteredMenuEnv = isUserOnly
-    ? menuEnv.filter(
-        (menu) =>
-          menu.envId === "010000" ||
-          menu.envId === "010100" ||
-          menu.envId === "010200" ||
-          menu.envId === "010500" ||
-          userMenuIds.includes(menu.envId),
-      )
-    : menuEnv;
+  const onClickAdminLoginHandler = async () => {
+    dispatch(uiActions.changeAsideToggle());
+    try {
+      const currentIp = window.location.hostname;
+      const response = await fetch(
+        `http://${currentIp}:8080/api/admin/checkIp`,
+      );
+      const data = await response.json();
+
+      if (data.result.isAllowed) {
+        dispatch(loginPageActions.openModal("ADMIN"));
+      } else {
+        dispatch(loginPageActions.openModal("ADMIN_IP_ACCESS_FAIL"));
+      }
+    } catch (error) {
+      alert("IP 검증을 할 수 없습니다.", error.response.message);
+      dispatch(loginPageActions.closeModal());
+    }
+  };
 
   const asideMenuAdder = () => {
-    const rootEnvId = filteredMenuEnv.find(
+    const rootEnvId = menuEnv.find(
       (item) => item.envParentId === "" || item.envParentId === null,
     );
 
@@ -58,14 +58,12 @@ export const Aside = () => {
       return null;
     }
 
-    const mainMenus = filteredMenuEnv.filter(
+    const mainMenus = menuEnv.filter(
       (item) => item.envParentId === rootEnvId.envId,
     );
 
     return mainMenus.map((main) => {
-      const subMenus = filteredMenuEnv.filter(
-        (sub) => sub.envParentId === main.envId,
-      );
+      const subMenus = menuEnv.filter((sub) => sub.envParentId === main.envId);
 
       const hasSub = subMenus.length > 0;
       const isOpen = openMenus[main.envId];
@@ -120,6 +118,16 @@ export const Aside = () => {
 
       <aside className={asideToggle ? "open" : ""}>
         <div className="aside-content">{asideMenuAdder()}</div>
+        {!token && (
+          <div className="admin-area">
+            <div className="admin-login" onClick={onClickAdminLoginHandler}>
+              관리자 로그인
+            </div>
+            <Link to="/admin-regist">
+              <div className="admin-login">관리자 가입</div>
+            </Link>
+          </div>
+        )}
       </aside>
     </>
   );
