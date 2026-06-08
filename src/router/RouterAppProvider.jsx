@@ -35,6 +35,7 @@ import { CourseDetail } from "../component/course/components/CourseDetail.jsx";
 import { CourseCreate } from "../component/course/components/CourseCreate.jsx";
 import NotFoundView from "../component/notfound/NotFoundView.jsx";
 import { UserInquiryTable } from "../component/userInquiry/UserInquiryTable.jsx";
+import AdminApproval from "../component/regist/AdminApproval.jsx";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -184,6 +185,10 @@ export const RouterAppProvider = () => {
         {
           path: "course/create",
           element: <CourseCreate />,
+        },
+        {
+          path: "admin-regist-list",
+          element: <AdminApproval />,
         },
         ...routes,
         {
