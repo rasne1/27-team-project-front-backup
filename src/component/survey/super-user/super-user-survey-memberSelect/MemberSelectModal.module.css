@@ -4,7 +4,8 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -13,38 +14,219 @@
 
 .select {
   background-color: #ffffff;
-  padding: 30px;
-  border-radius: 12px;
-  width: 550px;
+  padding: 32px;
+  border-radius: 16px;
+  width: 500px;
   max-width: 90%;
   max-height: 85vh;
-  overflow-y: auto;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
 
+.modalTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 20px 0;
+}
+
+/* 검색창 영역 레이아웃 정렬 */
+.memberModalSearch {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  width: 100%;
+}
+
+.memberSearchInput {
+  flex: 1;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.memberSearchInput:focus {
+  border-color: var(--color-blue);
+}
+
+.btnSelectAll {
+  height: 40px;
+  padding: 0 16px;
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #475569;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.btnSelectAll:hover {
+  background-color: #e2e8f0;
+  color: #1e293b;
+}
+
+/* 선택 카운트 정보 */
+.memberSelectInfo {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-bottom: 10px;
+}
+
+.memberSelectInfo span {
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.memberSelectInfo strong {
+  color: var(--color-blue);
+  font-weight: 600;
+}
+
+/* 회원 리스트 스크롤 영역 */
 .memberList {
-  margin-top: 15px;
-  max-height: 350px;
+  max-height: 280px;
   overflow-y: auto;
-  border: 1px solid #e9e9e9;
-  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background-color: #f8fafc;
+  margin-bottom: 16px;
 }
 
 .memberItem {
   display: flex;
   align-items: center;
-  gap: 12px;
   padding: 12px 16px;
-  border-bottom: 1px solid #f5f5f5;
+  border-bottom: 1px solid #edf2f7;
   cursor: pointer;
-  width: 100%;
+  transition: background-color 0.15s;
+}
+
+.memberItem:last-child {
+  border-bottom: none;
 }
 
 .memberItem:hover {
-  background-color: #f8f9fa;
+  background-color: #edf2f7 !important;
 }
-.pagination {
+.memberItem * {
+  background-color: transparent !important;
+}
+
+.checkboxInput {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--color-blue);
+  margin-right: 12px;
+}
+
+.memberName {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #334155;
+}
+
+.memberCompany {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  margin-left: auto;
+}
+
+.memberEmpty {
   text-align: center;
-  padding: 10px;
-  gap: 3px;
+  padding: 40px 0;
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+/* 페이지네이션 스타일링 */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 24px;
+}
+
+.btnPage {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btnPage:hover:not(:disabled) {
+  background-color: #f1f5f9;
+  color: #1e293b;
+  border-color: #cbd5e1;
+}
+
+.btnPage:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btnPage.active {
+  background-color: var(--color-blue);
+  color: #ffffff;
+  border-color: var(--color-blue);
+}
+
+/* 모달 하단 제어 버튼 그룹 */
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.btnCancel,
+.btnConfirm {
+  height: 44px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btnCancel {
+  padding: 0 20px;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #64748b;
+}
+
+.btnCancel:hover {
+  background-color: #f1f5f9;
+  color: #334155;
+}
+
+.btnConfirm {
+  flex: 1;
+  padding: 0 24px;
+  background-color: var(--color-blue);
+  border: none;
+  color: #ffffff;
+}
+
+.btnConfirm:hover {
+  background-color: var(--color-blue);
 }

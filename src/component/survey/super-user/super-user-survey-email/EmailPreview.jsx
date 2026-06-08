@@ -14,7 +14,7 @@ const EmailPreview = () => {
           </div>
         </div>
         <div className={styles.emailRight}>
-          <p>
+          <p className={styles.emailInfo}>
             이메일 내 '설문 참여 링크'를 클릭하면 자동 로그인되어 바로 설문 참여
             페이지로 이동합니다.
           </p>

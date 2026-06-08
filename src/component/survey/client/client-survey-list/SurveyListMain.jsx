@@ -136,7 +136,7 @@ const SurveyListMain = () => {
         const surveyList = responseList.map(convertSurveyData);
 
         setSurveys(surveyList);
-        setPagination(json?.pagination);
+        setPagination(json?.pagination ?? pagination);
         setErrorMessage("");
       })
       .catch(() => {

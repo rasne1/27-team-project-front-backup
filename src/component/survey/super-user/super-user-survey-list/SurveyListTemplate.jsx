@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { surveyThunks } from "../../../../toolkit/slices/surveySlice";
 import { useDispatch, useSelector } from "react-redux";
 import { NavLink, Navigate } from "react-router-dom";
+import styles from "./css/superUserSurvey.module.css";
 
 import TopArea from "./TopArea";
 import TableArea from "./TableArea";
@@ -77,12 +78,34 @@ const SurveyListTemplate = ({ envId, envIds }) => {
   };
 
   return (
-    <div className="wrapper">
-      <nav>
-        <NavLink to="/survey-list/demand">수요조사</NavLink>
-        <NavLink to="/survey-list/prepost">사전사후</NavLink>
-        <NavLink to="/survey-list/satisfaction">만족도</NavLink>
+    <div className={styles.wrapper}>
+      <nav className={styles.tabNav}>
+        <NavLink
+          to="/survey-list/demand"
+          className={({ isActive }) =>
+            isActive ? `${styles.tabLink} ${styles.activeTab}` : styles.tabLink
+          }
+        >
+          수요조사
+        </NavLink>
+        <NavLink
+          to="/survey-list/prepost"
+          className={({ isActive }) =>
+            isActive ? `${styles.tabLink} ${styles.activeTab}` : styles.tabLink
+          }
+        >
+          사전사후
+        </NavLink>
+        <NavLink
+          to="/survey-list/satisfaction"
+          className={({ isActive }) =>
+            isActive ? `${styles.tabLink} ${styles.activeTab}` : styles.tabLink
+          }
+        >
+          만족도
+        </NavLink>
       </nav>
+
       <TopArea onSearch={onSearchHandler} envCondition={envCondition} />
       <TableArea />
       <Pagination pagination={pagination} onPageChange={onPageChangeHandler} />

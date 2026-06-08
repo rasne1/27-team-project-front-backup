@@ -6,12 +6,10 @@ import styles from "./MemberSelectModal.module.css";
 
 const MemberSelectModal = ({ onConfirm, onCancel }) => {
   const dispatch = useDispatch();
-
   const { allUsers } = useSelector((state) => state.survey);
 
   const [searchKeyword, setSearchKeyword] = useState("");
   const [selectedIds, setSelectedIds] = useState([]);
-
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -46,7 +44,6 @@ const MemberSelectModal = ({ onConfirm, onCancel }) => {
   const indexOfLastUser = currentPage * itemsPerPage;
   const indexOfFirstUser = indexOfLastUser - itemsPerPage;
   const currentUsers = filteredUsers.slice(indexOfFirstUser, indexOfLastUser);
-
   const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
 
   let startPage = 1;
@@ -76,7 +73,6 @@ const MemberSelectModal = ({ onConfirm, onCancel }) => {
 
   const onSelectAllClickHandler = () => {
     const allFilteredIds = filteredUsers.map((u) => u.usrId);
-
     if (isAllSelected) {
       setSelectedIds((prev) =>
         prev.filter((id) => !allFilteredIds.includes(id)),
@@ -107,29 +103,33 @@ const MemberSelectModal = ({ onConfirm, onCancel }) => {
   return (
     <div className={styles.overlay} onClick={onCancel}>
       <div className={styles.select} onClick={(e) => e.stopPropagation()}>
-        <h3 className="modal-title">참여 회원 선택</h3>
+        <h3 className={styles.modalTitle}>참여 회원 선택</h3>
 
-        <div className="member-modal-search">
+        <div className={styles.memberModalSearch}>
           <Input
             type="text"
             placeholder="이름, 회사명, 이메일 검색"
             value={searchKeyword}
             onChange={onSearchChangeHandler}
-            className="member-search-input"
+            className={styles.memberSearchInput}
           />
-          <button onClick={onSelectAllClickHandler}>
+          <button
+            type="button"
+            className={styles.btnSelectAll}
+            onClick={onSelectAllClickHandler}
+          >
             {isAllSelected ? "전체 해제" : "전체 선택"}
           </button>
         </div>
 
-        <div className="member-select-info">
-          전체 {filteredUsers.length}명 중{" "}
-          <strong>{selectedIds.length}명</strong> 선택
+        <div className={styles.memberSelectInfo}>
+          전체 <span>{filteredUsers.length}</span>명 중{" "}
+          <strong>{selectedIds.length}명</strong> 선택됨
         </div>
 
         <div className={styles.memberList}>
           {currentUsers.length === 0 ? (
-            <div className="member-empty">조회된 회원이 없습니다.</div>
+            <div className={styles.memberEmpty}>조회된 회원이 없습니다.</div>
           ) : (
             currentUsers.map((user) => (
               <label key={user.usrId} className={styles.memberItem}>
@@ -137,8 +137,14 @@ const MemberSelectModal = ({ onConfirm, onCancel }) => {
                   type="checkbox"
                   checked={selectedIds.includes(user.usrId)}
                   onChange={() => onCheckboxChangeHandler(user.usrId)}
+                  className={styles.checkboxInput}
                 />
-                <span className="member-name">{user.usrName}</span>
+                <span className={styles.memberName}>{user.usrName}</span>
+                {user.usrCompanyName && (
+                  <span className={styles.memberCompany}>
+                    {user.usrCompanyName}
+                  </span>
+                )}
               </label>
             ))
           )}
@@ -147,14 +153,14 @@ const MemberSelectModal = ({ onConfirm, onCancel }) => {
         {totalPages > 1 && (
           <div className={styles.pagination}>
             <button
-              className="btn-page"
+              className={styles.btnPage}
               onClick={() => setCurrentPage(1)}
               disabled={currentPage === 1}
             >
               &lt;&lt;
             </button>
             <button
-              className="btn-page"
+              className={styles.btnPage}
               onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
               disabled={currentPage === 1}
             >
@@ -164,7 +170,7 @@ const MemberSelectModal = ({ onConfirm, onCancel }) => {
             {pageNumbers.map((num) => (
               <button
                 key={num}
-                className={`btn-page ${currentPage === num ? "active" : ""}`}
+                className={`${styles.btnPage} ${currentPage === num ? styles.active : ""}`}
                 onClick={() => setCurrentPage(num)}
               >
                 {num}
@@ -172,14 +178,14 @@ const MemberSelectModal = ({ onConfirm, onCancel }) => {
             ))}
 
             <button
-              className="btn-page"
+              className={styles.btnPage}
               onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
               disabled={currentPage === totalPages}
             >
               &gt;
             </button>
             <button
-              className="btn-page"
+              className={styles.btnPage}
               onClick={() => setCurrentPage(totalPages)}
               disabled={currentPage === totalPages}
             >
@@ -188,13 +194,16 @@ const MemberSelectModal = ({ onConfirm, onCancel }) => {
           </div>
         )}
 
-        <div className="modal-actions">
-          <button onClick={onCancel}>취소</button>
+        <div className={styles.modalActions}>
+          <button type="button" className={styles.btnCancel} onClick={onCancel}>
+            취소
+          </button>
           <button
-            className="btn btn-confirm"
+            type="button"
+            className={styles.btnConfirm}
             onClick={onConfirmButtonClickHandler}
           >
-            선택 완료 및 이메일 발송 ({selectedIds.length}명)
+            선택 완료 및 이메일 발송
           </button>
         </div>
       </div>
