@@ -1,0 +1,139 @@
+.tableContainer {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 0;
+}
+
+.tableHeaderArea {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 0 4px;
+}
+
+.totalCount {
+  font-size: 14px;
+  color: #222222;
+  font-weight: 600;
+}
+
+.inquiryTable {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #ffffff;
+  font-size: 14px;
+  text-align: center;
+  border: 1px solid #adcaff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(74, 134, 247, 0.04);
+}
+
+.inquiryTable th {
+  background-color: #f9fbfd;
+  color: #222222;
+  font-weight: 600;
+  padding: 16px 12px;
+  border-bottom: 1px solid #adcaff;
+}
+
+.inquiryTable td {
+  padding: 16px 12px;
+  color: #444444;
+  border-bottom: 1px solid #eef3ff;
+  vertical-align: middle;
+}
+
+.inquiryTable tbody tr:hover {
+  background-color: #f5f9ff;
+}
+
+.emptyRow {
+  color: #aaaaaa;
+  padding: 60px 0 !important;
+}
+
+.envNameCell {
+  color: #555555;
+}
+
+.qnaLink {
+  color: #4a86f7;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.qnaLink:hover {
+  text-decoration: underline;
+}
+
+.qnaTextTitle {
+  color: #333333;
+  font-weight: 500;
+}
+
+.statusBadge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.statusComplete {
+  background-color: #e6fcf5;
+  color: #0ca678;
+}
+
+.statusWait {
+  background-color: #f1f3f5;
+  color: #868e96;
+}
+
+.deleteBtn {
+  background: #ffffff;
+  border: 1px solid #dee2e6;
+  color: #999999;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  transition: all 0.2s ease;
+}
+
+.deleteBtn:hover {
+  background-color: #fff5f5;
+  border-color: #ffc9c9;
+  color: #fa5252;
+}
+
+.disabledDash {
+  color: #cccccc;
+}
+
+.btnRow {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 2px;
+}
+
+.btnWrite {
+  display: inline-block;
+  background-color: #4a86f7;
+  color: #ffffff;
+  text-decoration: none;
+  padding: 10px 24px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(74, 134, 247, 0.2);
+  transition: all 0.2s ease;
+}
+
+.btnWrite:hover {
+  background-color: #3572e6;
+}

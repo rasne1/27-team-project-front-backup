@@ -39,12 +39,26 @@ const TableArea = () => {
       dispatch(surveyThunks.updateSurveyStatus(svId, nextStatus));
     }
   };
-  const onMemberSelectClickHandler = (selectedIds) => {
+  const onMemberSelectClickHandler = (targetUsers) => {
+    const targetPayload = {
+      svId: targetSvId,
+      targetUsers: targetUsers,
+    };
+    dispatch(surveyThunks.registerSurveyTargets(targetPayload));
+    const pureUserIds = targetUsers.map((user) => user.usrId);
     dispatch(
-      surveyThunks.sendSurveyEmail({ svId: targetSvId, userIds: selectedIds }),
+      surveyThunks.sendSurveyEmail({
+        svId: targetSvId,
+        userIds: pureUserIds,
+      }),
     );
     dispatch(surveyThunks.updateSurveyStatus(targetSvId, "2"));
-
+    dispatch(
+      surveyActions.updateSurveyStatusById({
+        svId: targetSvId,
+        svStatus: "2",
+      }),
+    );
     setIsMemberModalOpen(false);
   };
 
@@ -125,7 +139,12 @@ const TableArea = () => {
                   <td rowSpan={2}>{survey.cntQstId ?? 0}</td>
                   <td rowSpan={2}>{survey.svExpectedCompletionTime ?? "-"}</td>
                   <td rowSpan={2}>{showStatus(survey.svStatus)}</td>
-                  <td colSpan={2}>{survey.svTrgtCount}</td>
+                  <td colSpan={2}>
+                    {survey.svTrgtCount
+                      ? (survey.cntSbmtId / survey.svTrgtCount) * 100
+                      : 0}
+                    (%)
+                  </td>
                   <td colSpan={2} rowSpan={2}>
                     {survey.svStartDate} ~ {survey.svEndDate}
                   </td>

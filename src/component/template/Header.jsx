@@ -26,6 +26,8 @@ import PasswordCheck from "../user-page/components/user/component/PasswordCheck.
 export const Header = () => {
   const location = useLocation();
   const token = useSelector((state) => state.loginInfo.token);
+  const tokenPayload = token ? jwtDecode(token) : null;
+  const isUser = tokenPayload?.userType === "USER";
   const user = useSelector((state) => state.loginInfo.user);
   const asideToggle = useSelector((state) => state.ui.asideToggle);
   const menuList = useSelector((state) => state.ui.menu);
@@ -128,9 +130,15 @@ export const Header = () => {
   const rootItem = menuList.find(
     (item) => item.envParentId === null || item.envParentId === "",
   );
-  const topMenu = rootItem
+  let topMenu = rootItem
     ? menuList.filter((item) => item.envParentId === rootItem.envId)
     : [];
+
+  if (isUser) {
+    topMenu = topMenu.filter((menu) =>
+      ["010100", "010200", "010500"].includes(menu.envId),
+    );
+  }
 
   // TODO 환경변수로 관리하도록 리펙토링
   return (

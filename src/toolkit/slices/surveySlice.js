@@ -18,8 +18,7 @@ import {
   fetchStartTargetSurvey,
   fetchAllUsers,
   fetchSurveyCompareStat,
-  //   fetchSurveyCompareStat,
-  //   fetchSurveyCompareRanking,
+  createSurveyTargets,
 } from "../../https/survey/surveyFetch";
 import { fetchWrapper } from "../../component/login/utils/fetchWrapper";
 import { userFetch } from "../../https/user/userFetch";
@@ -301,6 +300,18 @@ export const surveyThunks = {
         dispatcher(surveyActions.updateSurveyDetailStatus("2"));
       }
       return result;
+    };
+  },
+  registerSurveyTargets({ svId, targetUsers }) {
+    return async (dispatcher) => {
+      try {
+        const requestVO = { svId, targetUsers };
+        const result = await createSurveyTargets(requestVO);
+        return result.result;
+      } catch (error) {
+        console.error(error);
+        throw error;
+      }
     };
   },
 
