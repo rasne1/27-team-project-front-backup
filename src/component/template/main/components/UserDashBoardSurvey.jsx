@@ -61,6 +61,37 @@ const UserDashboardSurvey = ({ style }) => {
     return "";
   };
 
+  const getDeadlineText = (endDate) => {
+    if (!endDate) return "";
+
+    // endDate: "2026-06-11"
+    const [year, month, day] = endDate.split("-").map(Number);
+
+    // 마감일을 로컬 날짜 기준으로 생성
+    const end = new Date(year, month - 1, day);
+
+    // 현재 날짜도 시간 제거
+    const today = new Date();
+    const current = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate(),
+    );
+
+    const diffTime = end.getTime() - current.getTime();
+    const diffDay = Math.round(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDay > 0) {
+      return `마감 ${diffDay}일 전`;
+    }
+
+    if (diffDay === 0) {
+      return "오늘 마감";
+    }
+
+    return `마감 ${Math.abs(diffDay)}일 지남`;
+  };
+
   return (
     <div className={style.infoSection}>
       <p className={style.infoSectionTitle}>참여 중인 설문</p>
@@ -82,7 +113,7 @@ const UserDashboardSurvey = ({ style }) => {
               </div>
 
               <p className={style.surveyPeriod}>
-                {survey.svStartDate} ~ {survey.svEndDate}
+                {getDeadlineText(survey.svEndDate)}
               </p>
 
               <span
