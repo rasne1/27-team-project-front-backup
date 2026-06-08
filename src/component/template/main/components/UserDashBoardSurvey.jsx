@@ -6,10 +6,7 @@ import {
   removeLocalDraft,
 } from "../../../../https/survey/surveyDraftStorage";
 import { cancelSurveyResponse } from "../../../../https/survey/surveyClientFetch";
-
-// 현재 프로젝트에서 실제로 동작하는 경로로 맞춰주세요.
-import SurveyCancelMain from "/src/component/survey/client/client-response-cancel/SurveyCancelMain.jsx";
-
+import SurveyCancelMain from "../../../survey/client/client-response-cancel/SurveyCancelMain.jsx";
 const parseJwt = (token) => {
   const base64Url = token.split(".")[1];
 
