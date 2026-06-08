@@ -83,7 +83,7 @@ const SurveyListTemplate = ({ envId, envIds }) => {
         <NavLink to="/survey-list/prepost">사전사후</NavLink>
         <NavLink to="/survey-list/satisfaction">만족도</NavLink>
       </nav>
-      <TopArea onSearch={onSearchHandler} />
+      <TopArea onSearch={onSearchHandler} envCondition={envCondition} />
       <TableArea />
       <Pagination pagination={pagination} onPageChange={onPageChangeHandler} />
     </div>

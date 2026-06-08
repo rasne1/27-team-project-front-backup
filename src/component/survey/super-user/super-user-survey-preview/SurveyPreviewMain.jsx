@@ -141,7 +141,7 @@ const SurveyPreviewMain = () => {
                 .map((sv) => (
                   <option key={sv.svId} value={sv.svId}>
                     {sv.svTitle}
-                    {autoMatchedIds.prev1 === sv.svId ? " ✓ 자동매칭" : ""}
+                    {autoMatchedIds.prev1 === sv.svId ? "자동매칭" : ""}
                   </option>
                 ))}
             </select>
@@ -157,7 +157,7 @@ const SurveyPreviewMain = () => {
                 .map((sv) => (
                   <option key={sv.svId} value={sv.svId}>
                     {sv.svTitle}
-                    {autoMatchedIds.prev2 === sv.svId ? " ✓ 자동매칭" : ""}
+                    {autoMatchedIds.prev2 === sv.svId ? "자동매칭" : ""}
                   </option>
                 ))}
             </select>

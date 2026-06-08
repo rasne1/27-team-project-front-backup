@@ -1,4 +1,5 @@
 import { fetchWrapper } from "../../component/login/utils/fetchWrapper";
+import { fetchBlob } from "../../utils/excelDownload";
 
 export const surveyFetch = async (searchKeyword) => {
   try {
@@ -19,7 +20,7 @@ export const surveyFetch = async (searchKeyword) => {
     const surveyResult = surveyList.result ?? {};
     return {
       body: {
-        surveys: surveyResult.result ?? [],
+        surveys: surveyResult.result ?? surveyList.result ?? [],
         pagination: surveyList.pagination ?? {
           currentPage: 1,
           pageSize: 10,
@@ -64,7 +65,6 @@ export const fetchSendSurveyEmail = async (
   const response = await fetchWrapper.post(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/send-email?sendToAll=${sendToAll}`,
     cleanIds,
->>>>>>> c095495f2d79ff4938158ea95587acbb2181b1e6
   );
   return response;
 };
@@ -73,19 +73,19 @@ export const fetchSurveyQuestions = async (svId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/detail`,
   );
-  return response?.result ?? [];
+  return response ?? [];
 };
 export const fetchSurveyStat = async (svId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/stat`,
   );
-  return response?.result ?? [];
+  return response ?? [];
 };
 export const fetchSurveyTextAnswer = async (svId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/text-answer`,
   );
-  return response?.result ?? [];
+  return response ?? [];
 };
 export const fetchSaveSurvey = async (surveyData) => {
   const response = await fetchWrapper.post(
@@ -164,7 +164,7 @@ export const fetchSurveyPreviewQuestions = async (svId) => {
     `http://${window.location.hostname}:8080/api/surveys/${svId}/edit-detail`,
   );
 
-  return response?.result ?? [];
+  return response ?? [];
 };
 
 export const fetchMemberSurveyList = async (searchParams) => {
@@ -205,4 +205,12 @@ export const createSurveyTargets = async (targetData) => {
     targetData,
   );
   return response;
+};
+
+/* 엑셀 다운 */
+export const fetchSurveyExcel = async (searchParams) => {
+  const queryString = new URLSearchParams(searchParams).toString();
+  return fetchBlob(
+    `http://${window.location.hostname}:8080/api/surveys/excel?${queryString}`,
+  );
 };
