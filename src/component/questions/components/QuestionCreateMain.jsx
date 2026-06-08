@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import UserInfo from "./UserInfo";
 import { useDispatch, useSelector } from "react-redux";
-import "../css/inquiry.css";
+import style from "../css/inquiry.module.css";
 import { questionThunk } from "../../../toolkit/slices/questionSlice";
 import { useNavigate } from "react-router-dom";
 
@@ -98,21 +98,21 @@ function QuestionCreateMain() {
   };
 
   return (
-    <div className="inquiry-wrap">
-      <div className="inquiry-box">
-        <h2 className="main-title">문의등록</h2>
+    <div className={style.inquiryWrap}>
+      <div className={style.inquiryBox}>
+        <h2 className={style.mainTitle}>문의등록</h2>
         <form onSubmit={handleSubmit}>
           <UserInfo userInfo={questionUserInfo} />
-          <h3 className="sec-title">문의 내용 입력</h3>
-          <div className="form-group">
-            <label className="form-label">질문 분야</label>
+          <h3 className={style.secTitle}>문의 내용 입력</h3>
+          <div className={style.formGroup}>
+            <label className={style.formLabel}>질문 분야</label>
             <select
               name="category"
               ref={envIdRef}
-              className="form-select"
+              className={style.formSelect}
               defaultValue=""
             >
-              <option value="" disabled>
+              <option value="" disabled style={{ color: "#9ca3af" }}>
                 질문 분야를 선택해주세요
               </option>
               {envList?.map((env) => (
@@ -122,35 +122,35 @@ function QuestionCreateMain() {
               ))}
             </select>
           </div>
-          <div className="form-group">
-            <label className="form-label">제목</label>
+          <div className={style.formGroup}>
+            <label className={style.formLabel}>제목</label>
             <input
               type="text"
               name="title"
               ref={titleRef}
               placeholder="문의 제목을 입력해주세요"
-              className="form-input"
+              className={style.formInput}
             />
           </div>
-          <div className="form-group">
-            <label className="form-label">내용</label>
+          <div className={style.formGroup}>
+            <label className={style.formLabel}>내용</label>
             <textarea
               name="content"
               ref={contentRef}
               placeholder="문의 내용을 입력해주세요"
-              className="form-textarea"
+              className={style.formTextarea}
               rows={5}
             />
           </div>
-          <div className="file-area">
+          <div className={style.fileArea}>
             <label
-              className={`drop-zone ${isDragActive ? "active" : ""}`}
+              className={`${style.dropZone} ${isDragActive ? style.active : ""}`}
               onDragEnter={onDragEnter}
               onDragOver={onDragEnter}
               onDragLeave={onDragLeave}
               onDrop={onDrop}
             >
-              <span className="drop-txt">
+              <span className={style.dropTxt}>
                 파일을 드래그하거나 클릭하여 업로드하세요.
               </span>
               <input
@@ -161,17 +161,17 @@ function QuestionCreateMain() {
               />
             </label>
             {files.length > 0 && (
-              <ul className="file-list">
+              <ul className={style.fileList}>
                 {files.map((file, index) => (
-                  <li key={index} className="file-item">
-                    <span className="file-name">{file.name}</span>
-                    <span className="file-size">
+                  <li key={index} className={style.fileItem}>
+                    <span className={style.fileName}>{file.name}</span>
+                    <span className={style.fileSize}>
                       ({formatBytes(file.size)})
                     </span>
                     <button
                       type="button"
                       onClick={() => removeFile(index)}
-                      className="btn-del"
+                      className={style.btnDel}
                     >
                       (취소)
                     </button>
@@ -180,15 +180,15 @@ function QuestionCreateMain() {
               </ul>
             )}
           </div>
-          <div className="btn-area">
+          <div className={style.btnArea}>
             <button
               type="button"
               onClick={cancelSubmit}
-              className="btn btn-cancel"
+              className={`${style.btn} ${style.btnCancel}`}
             >
               취소
             </button>
-            <button type="submit" className="btn btn-submit">
+            <button type="submit" className={`${style.btn} ${style.btnSubmit}`}>
               문의 등록
             </button>
           </div>

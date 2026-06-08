@@ -1,4 +1,4 @@
-import "../css/inquiryview.css";
+import style from "../css/inquiryview.module.css";
 import AnswerDetail from "./AnswerDetail";
 import AnswerBox from "./AnswerBox";
 import { useDispatch, useSelector } from "react-redux";
@@ -27,8 +27,10 @@ function AnswerMain() {
 
   if (!detailData) {
     return (
-      <div className="view-wrap">
-        <div className="detail-box">문의 상세 정보를 불러오는 중입니다...</div>
+      <div className={style.viewWrap}>
+        <div className={style.detailBox}>
+          문의 상세 정보를 불러오는 중입니다...
+        </div>
       </div>
     );
   }
@@ -84,35 +86,35 @@ function AnswerMain() {
   };
 
   return (
-    <div className="view-wrap">
-      <div className="view-box">
-        <h2 className="main-title">문의 답변 조회</h2>
+    <div className={style.viewWrap}>
+      <div className={style.viewBox}>
+        <h2 className={style.mainTitle}>문의 답변 조회</h2>
         <AnswerDetail />
         <AnswerBox detailData={detailData} answerList={answerList} />
 
         {detailData?.qnaState === "N" && (
-          <div className="reply-area">
-            <div className="reply-title">답변 작성</div>
-            <form className="reply-box" onSubmit={handleSubmit}>
+          <div className={style.replyArea}>
+            <div className={style.replyTitle}>답변 작성</div>
+            <form className={style.replyBox} onSubmit={handleSubmit}>
               <textarea
-                className="reply-textarea"
+                className={style.replyTextarea}
                 placeholder="답변 내용을 입력해주세요"
                 rows="4"
                 ref={contentRef}
               />
-              <div className="reply-footer">
+              <div className={style.replyFooter}>
                 {ansFiles.length > 0 && (
-                  <ul className="view-file-list">
+                  <ul className={style.viewFileList}>
                     {ansFiles.map((file, index) => (
-                      <li key={index} className="view-file-item">
-                        <span className="view-file-name">{file.name}</span>
-                        <span className="view-file-size">
+                      <li key={index} className={style.viewFileItem}>
+                        <span className={style.viewFileName}>{file.name}</span>
+                        <span className={style.viewFileSize}>
                           ({formatBytes(file.size)})
                         </span>
                         <button
                           type="button"
                           onClick={() => removeFile(index)}
-                          className="view-btn-del"
+                          className={style.viewBtnDel}
                         >
                           취소
                         </button>
@@ -120,8 +122,8 @@ function AnswerMain() {
                     ))}
                   </ul>
                 )}
-                <div className="reply-action-row">
-                  <label className="view-attach-label">
+                <div className={style.replyActionRow}>
+                  <label className={style.viewAttachLabel}>
                     + 파일 첨부
                     <input
                       type="file"
@@ -130,8 +132,8 @@ function AnswerMain() {
                       onChange={handleFileChange}
                     />
                   </label>
-                  <div className="btn-group">
-                    <button type="submit" className="btn-submit">
+                  <div className={style.btnGroup}>
+                    <button type="submit" className={style.btnSubmit}>
                       답변 등록
                     </button>
                   </div>
@@ -144,10 +146,10 @@ function AnswerMain() {
         {detailData?.qnaState === "Y" &&
           !isToggle &&
           detailData?.nowRole.includes("USER") && (
-            <div className="re-query-btn-row">
+            <div className={style.reQueryBtnRow}>
               <button
                 type="button"
-                className="btn-submit btn-large"
+                className={`${style.btnSubmit} ${style.btnLarge}`}
                 onClick={() => setToggle(true)}
               >
                 재문의
@@ -156,27 +158,27 @@ function AnswerMain() {
           )}
 
         {detailData?.qnaState === "Y" && isToggle && (
-          <div className="reply-area">
-            <form className="reply-box" onSubmit={handleSubmit}>
+          <div className={style.replyArea}>
+            <form className={style.replyBox} onSubmit={handleSubmit}>
               <textarea
-                className="reply-textarea"
+                className={style.replyTextarea}
                 placeholder="추가 문의 내용을 상세하게 적어주세요."
                 rows="4"
                 ref={contentRef}
               />
-              <div className="reply-footer">
+              <div className={style.replyFooter}>
                 {ansFiles.length > 0 && (
-                  <ul className="view-file-list">
+                  <ul className={style.viewFileList}>
                     {ansFiles.map((file, index) => (
-                      <li key={index} className="view-file-item">
-                        <span className="view-file-name">{file.name}</span>
-                        <span className="view-file-size">
+                      <li key={index} className={style.viewFileItem}>
+                        <span className={style.viewFileName}>{file.name}</span>
+                        <span className={style.viewFileSize}>
                           ({formatBytes(file.size)})
                         </span>
                         <button
                           type="button"
                           onClick={() => removeFile(index)}
-                          className="view-btn-del"
+                          className={style.viewBtnDel}
                         >
                           취소
                         </button>
@@ -184,8 +186,8 @@ function AnswerMain() {
                     ))}
                   </ul>
                 )}
-                <div className="reply-action-row">
-                  <label className="view-attach-label">
+                <div className={style.replyActionRow}>
+                  <label className={style.viewAttachLabel}>
                     + 파일 첨부
                     <input
                       type="file"
@@ -194,15 +196,15 @@ function AnswerMain() {
                       onChange={handleFileChange}
                     />
                   </label>
-                  <div className="btn-group">
+                  <div className={style.btnGroup}>
                     <button
                       type="button"
-                      className="btn-cancel"
+                      className={style.btnCancel}
                       onClick={() => setToggle(false)}
                     >
                       취소
                     </button>
-                    <button type="submit" className="btn-submit">
+                    <button type="submit" className={style.btnSubmit}>
                       재문의 등록
                     </button>
                   </div>
