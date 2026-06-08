@@ -22,3 +22,16 @@ export const userAiReportRefresh = async () => {
     throw error;
   }
 };
+
+export const userTargetSurveyFetch = async () => {
+  try {
+    const response = await fetchWrapper.get(
+      `http://${window.location.hostname}:8080/api/surveys/target`,
+    );
+
+    return response;
+  } catch (error) {
+    console.error("Failed to fetch target surveys:", error);
+    throw error;
+  }
+};
