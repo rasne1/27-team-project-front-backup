@@ -1,4 +1,5 @@
 import { fetchWrapper } from "../../component/login/utils/fetchWrapper";
+import { fetchBlob } from "../../utils/excelDownload";
 
 export const surveyFetch = async (searchKeyword) => {
   try {
@@ -16,10 +17,15 @@ export const surveyFetch = async (searchKeyword) => {
     const surveyList = await fetchWrapper.get(
       `http://${window.location.hostname}:8080/api/surveys?${queryString}`,
     );
+    const surveyResult = surveyList.result ?? {};
     return {
       body: {
-        surveys: surveyList.result ?? [],
-        pagination: surveyList.pagination ?? {},
+        surveys: surveyResult.result ?? surveyList.result ?? [],
+        pagination: surveyList.pagination ?? {
+          currentPage: 1,
+          pageSize: 10,
+          startRow: 0,
+        },
       },
     };
   } catch (e) {
@@ -37,6 +43,7 @@ export const fetchSurveyDetail = async (surveyId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${surveyId}`,
   );
+
   return response;
 };
 
@@ -44,7 +51,7 @@ export const fetchParticipantList = async (svId) => {
   const response = await fetchWrapper.get(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/participant`,
   );
-  return response?.result ?? [];
+  return response?.result?.result ?? [];
 };
 
 export const fetchSendSurveyEmail = async (
@@ -52,9 +59,12 @@ export const fetchSendSurveyEmail = async (
   userIds,
   sendToAll = false,
 ) => {
+  const cleanIds = Array.isArray(userIds)
+    ? userIds.map((id) => (typeof id === "object" ? id.usrId : id))
+    : [];
   const response = await fetchWrapper.post(
     `http://${window.location.hostname}:8080/api/surveys/${svId}/send-email?sendToAll=${sendToAll}`,
-    userIds,
+    cleanIds,
   );
   return response;
 };
@@ -120,6 +130,19 @@ export const fetchSurveyPreviewParticipation = async (svId) => {
     return { result: {}, error: "Preview 참여율 조회 실패" };
   }
 };
+
+// Preview 비교 설문 척도형 통계 조회
+export const fetchSurveyCompareStat = async (svId) => {
+  try {
+    return await fetchWrapper.get(
+      `http://${window.location.hostname}:8080/api/survey-preview/${svId}/compare-stat`,
+    );
+  } catch (e) {
+    console.error(e);
+    return { result: [], error: "비교 통계 조회 실패" };
+  }
+};
+
 // status 상태 변경
 export const fetchUpdateSurveyStatus = async (svId, svStatus) => {
   const response = await fetchWrapper.patch(
@@ -175,4 +198,19 @@ export const fetchAllUsers = async (params) => {
     `http://${window.location.hostname}:8080/api/user/list${queryString}`,
   );
   return response;
+};
+export const createSurveyTargets = async (targetData) => {
+  const response = await fetchWrapper.post(
+    `http://${window.location.hostname}:8080/api/survey/targetRegist`,
+    targetData,
+  );
+  return response;
+};
+
+/* 엑셀 다운 */
+export const fetchSurveyExcel = async (searchParams) => {
+  const queryString = new URLSearchParams(searchParams).toString();
+  return fetchBlob(
+    `http://${window.location.hostname}:8080/api/surveys/excel?${queryString}`,
+  );
 };

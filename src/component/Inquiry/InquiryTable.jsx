@@ -84,11 +84,11 @@ export const InquiryTable = ({ currentPage, setCurrentPage, searchOption }) => {
                 <td className={styles.inquiryTitle}>
                   <Link
                     to={`/answer/api/question/${inquiry.qnaId}`}
-                    className={
+                    className={`${styles.inquiryLink} ${
                       inquiry.qnaState === "N" && inquiry.calculatedDate > 3
                         ? styles.waitRow
                         : ""
-                    }
+                    }`}
                   >
                     {inquiry.qnaTitle}
                   </Link>

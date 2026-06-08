@@ -1,3 +1,5 @@
+import { fetchWrapper } from "../../component/login/utils/fetchWrapper";
+
 export const userRegistFetch = async (
   usrId,
   usrEmail,
@@ -37,10 +39,9 @@ export const userRegistFetch = async (
 
 export const idDuplicateFetch = async (id) => {
   try {
-    const fetchResult = await fetch(
+    return await fetchWrapper.get(
       `http://${window.location.hostname}:8080/api/user/id/${id}`,
     );
-    return await fetchResult.json();
   } catch {
     return {
       error: true,
@@ -51,10 +52,9 @@ export const idDuplicateFetch = async (id) => {
 
 export const emailDuplicateFetch = async (email) => {
   try {
-    const fetchResult = await fetch(
+    return await fetchWrapper.get(
       `http://${window.location.hostname}:8080/api/user/email/${email}`,
     );
-    return await fetchResult.json();
   } catch {
     return {
       error: true,
@@ -65,13 +65,9 @@ export const emailDuplicateFetch = async (email) => {
 
 export const emailAuthCodeSendFetch = async (email) => {
   try {
-    const fetchResult = await fetch(
+    return await fetchWrapper.post(
       `http://${window.location.hostname}:8080/api/email/auth/${email}`,
-      {
-        method: "POST",
-      },
     );
-    return await fetchResult.json();
   } catch {
     return {
       error: true,
@@ -82,17 +78,14 @@ export const emailAuthCodeSendFetch = async (email) => {
 
 export const emailAuthCodeCheckFetch = async (email, authCode) => {
   try {
-    const fetchResult = await fetch(
+    const emailAuthenticationVO = {
+      email,
+      authCode,
+    };
+    return await fetchWrapper.post(
       `http://${window.location.hostname}:8080/api/email/auth/check`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, authCode }),
-      },
+      emailAuthenticationVO,
     );
-    return await fetchResult.json();
   } catch {
     return {
       error: true,

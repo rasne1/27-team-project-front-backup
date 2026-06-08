@@ -104,17 +104,20 @@
   font-weight: 600;
   color: var(--color-gray-dark);
   margin-bottom: var(--space-sm);
+  background-color: transparent !important;
 }
 
 .scaleResultRow {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-md);
+  background-color: transparent !important;
 }
 
 .scaleResultLabel {
   font-size: var(--font-xs);
   color: var(--color-gray);
+  background-color: transparent !important;
 }
 
 .inputResultBox {
@@ -130,11 +133,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
+  background-color: transparent !important;
 }
 
 .optionResultItem {
   font-size: var(--font-xs);
   color: var(--color-gray-dark);
+  background-color: transparent !important;
 }
 
 .sectionEmpty {
@@ -306,6 +311,10 @@
 .warningIcon {
   flex-shrink: 0;
   font-size: var(--font-base);
+  background-color: transparent !important;
+}
+.warningInfo {
+  background-color: transparent !important;
 }
 
 /* ── 이메일 미리보기 ── */
@@ -364,7 +373,9 @@
   display: flex;
   align-items: center;
 }
-
+.emailInfo {
+  background-color: transparent !important;
+}
 .modalActions {
   display: flex;
   justify-content: flex-end;

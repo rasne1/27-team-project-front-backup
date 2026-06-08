@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import "./css/surveyCreate.css";
@@ -6,11 +6,13 @@ import SurveyBasicCard from "./SurveyBasicCard";
 import SurveyQuestionHeader from "./SurveyQuestionHeader";
 import SurveyList from "./SurveyList";
 import BottomButtonArea from "./BottomButtonArea";
-import { fetchWrapper } from "../../../login/utils/fetchWrapper";
 import {
-  surveyActions,
-  surveyThunks,
-} from "../../../../toolkit/slices/surveySlice";
+  createSurvey,
+  updateSurvey,
+  fetchSurveyInfo,
+  fetchSurveyEditDetail,
+} from "../../../../https/survey/surveyClientFetch.js";
+import { surveyActions } from "../../../../toolkit/slices/surveySlice";
 
 let tempIdSeq = 0;
 
@@ -26,6 +28,35 @@ const QUESTION_TYPE_ENV_ID = {
   척도형: "050100",
   입력형: "050200",
   선택형: "050300",
+};
+
+const parseJwt = (token) => {
+  const base64Url = token.split(".")[1];
+
+  if (!base64Url) {
+    return null;
+  }
+
+  const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+
+  const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+
+  return JSON.parse(new TextDecoder().decode(bytes));
+};
+
+const getLoginUserId = () => {
+  const token = sessionStorage.getItem("accessToken");
+
+  if (!token) {
+    return null;
+  }
+
+  try {
+    const payload = parseJwt(token);
+    return payload?.usrId || null;
+  } catch {
+    return null;
+  }
 };
 
 const getQuestionTypeEnvId = (questionType) => {
@@ -72,6 +103,8 @@ const SurveyCreate = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
+  const loginUserId = useMemo(() => getLoginUserId(), []);
+
   const { copySurveyId } = useSelector((state) => state.survey);
 
   const isEditMode = !!svId;
@@ -80,8 +113,8 @@ const SurveyCreate = () => {
 
   const targetSvId = isEditMode ? svId : isCopyMode ? copySurveyId : null;
 
-  const getSurveyEnvId = (category) => {
-    switch (category) {
+  const getSurveyEnvId = (surveyCategory) => {
+    switch (surveyCategory) {
       case "satisfaction":
         return "070300";
       case "demand":
@@ -96,15 +129,13 @@ const SurveyCreate = () => {
   const surveyEnvId = getSurveyEnvId(surveyCategory);
 
   const [surveyData, setSurveyData] = useState({
-    surveyInfo: {
-      title: "",
-      subtitle: "",
-      overview: "",
-      startDate: "",
-      endDate: "",
-      envId: "",
-      expectedCompletionTime: "",
-    },
+    title: "",
+    subtitle: "",
+    overview: "",
+    startDate: "",
+    endDate: "",
+    envId: "",
+    expectedCompletionTime: "",
     sections: [createDefaultSection()],
   });
   useEffect(() => {
@@ -121,16 +152,9 @@ const SurveyCreate = () => {
     }
 
     const loadSurvey = async () => {
-      const currentIp = window.location.hostname;
-
       try {
-        const surveyInfo = await fetchWrapper.get(
-          `http://${currentIp}:8080/api/surveys/${targetSvId}`,
-        );
-
-        const surveyDetail = await fetchWrapper.get(
-          `http://${currentIp}:8080/api/surveys/${targetSvId}/edit-detail`,
-        );
+        const surveyInfo = await fetchSurveyInfo(targetSvId);
+        const surveyDetail = await fetchSurveyEditDetail(targetSvId);
 
         const detailRows = surveyDetail.result ?? [];
 
@@ -142,7 +166,7 @@ const SurveyCreate = () => {
           if (!sectionMap.has(sectionKey)) {
             sectionMap.set(sectionKey, {
               id: createClientId(),
-              sectionName: row.ptTitle,
+              sectionName: row.ptTitle ?? "",
               questions: [],
             });
           }
@@ -163,7 +187,7 @@ const SurveyCreate = () => {
                   : row.envId === "050200"
                     ? "입력형"
                     : "선택형",
-              content: row.qstContent,
+              content: row.qstContent ?? "",
               scaleCount: "",
               scaleLabels: [],
               options: [],
@@ -175,7 +199,9 @@ const SurveyCreate = () => {
           if (row.optContent) {
             if (row.envId === "050100") {
               question.scaleLabels.push(row.optContent);
-            } else if (row.envId === "050300") {
+            }
+
+            if (row.envId === "050300") {
               question.options.push(row.optContent);
             }
           }
@@ -191,6 +217,8 @@ const SurveyCreate = () => {
           });
         });
 
+        // const info = surveyInfo.result ?? {};
+
         setSurveyData({
           title: isCopyMode
             ? `${surveyInfo.svTitle ?? ""} (복사본)`
@@ -204,8 +232,7 @@ const SurveyCreate = () => {
           sections,
         });
       } catch (error) {
-        console.error(error);
-        alert("설문 정보를 불러오지 못했습니다.");
+        alert(error.message || "설문 정보를 불러오지 못했습니다.");
       }
     };
 
@@ -523,9 +550,14 @@ const SurveyCreate = () => {
   };
 
   const onSaveSurveyHandler = async () => {
-    const currentIp = window.location.hostname;
-    if (!validateSurveyData()) return;
+    if (!loginUserId) {
+      alert("로그인 정보를 확인할 수 없습니다. 다시 로그인해주세요.");
+      return;
+    }
 
+    if (!validateSurveyData()) {
+      return;
+    }
     const requestBody = {
       surveyInfo: {
         svTitle: surveyData.title,
@@ -536,7 +568,7 @@ const SurveyCreate = () => {
         svEndDate: surveyData.endDate,
         svExpectedCompletionTime: Number(surveyData.expectedCompletionTime),
         envId: surveyEnvId,
-        usrCreateId: "youjin",
+        usrCreateId: loginUserId,
       },
 
       parts: surveyData.sections.map((sec, secIndex) => ({
@@ -570,21 +602,11 @@ const SurveyCreate = () => {
     };
 
     try {
-      let result;
+      const result = isEditMode
+        ? await updateSurvey(svId, requestBody)
+        : await createSurvey(requestBody);
 
-      if (isEditMode) {
-        result = await fetchWrapper.put(
-          `http://${currentIp}:8080/api/surveys/${svId}`,
-          requestBody,
-        );
-      } else {
-        result = await fetchWrapper.post(
-          `http://${currentIp}:8080/api/surveys/create`,
-          requestBody,
-        );
-      }
-
-      if (result.result) {
+      if (result === true || result?.result === true) {
         alert(isEditMode ? "설문이 수정되었습니다." : "설문이 저장되었습니다.");
 
         if (surveyActions.setCopySurveyId) {
@@ -599,11 +621,12 @@ const SurveyCreate = () => {
             : "설문 저장에 실패했습니다.",
         );
       }
-    } catch {
+    } catch (error) {
       alert(
-        isEditMode
-          ? "설문 수정 중 오류가 발생했습니다."
-          : "설문 저장 중 오류가 발생했습니다.",
+        error.message ||
+          (isEditMode
+            ? "설문 수정 중 오류가 발생했습니다."
+            : "설문 저장 중 오류가 발생했습니다."),
       );
     }
   };
@@ -615,6 +638,7 @@ const SurveyCreate = () => {
       <SurveyBasicCard
         surveyData={surveyData}
         onBasicInfoChange={onBasicInfoChange}
+        loginUserId={loginUserId}
       />
       <SurveyQuestionHeader
         onAddSection={onAddSection}

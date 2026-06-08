@@ -1,4 +1,8 @@
-const SurveyTableArea = ({ surveys, onSurveyActionClick }) => {
+const SurveyTableArea = ({
+  surveys,
+  onSurveyActionClick,
+  onSurveyTitleClick,
+}) => {
   const getStatusClassName = (status) => {
     switch (status) {
       case "미참여":
@@ -33,7 +37,19 @@ const SurveyTableArea = ({ surveys, onSurveyActionClick }) => {
         <tbody>
           {surveys.map((survey) => (
             <tr key={survey.trgtId || survey.svId}>
-              <td>{survey.title}</td>
+              <td>
+                {survey.status === "응답완료" ? (
+                  <button
+                    type="button"
+                    className="survey-title-link"
+                    onClick={() => onSurveyTitleClick(survey)}
+                  >
+                    {survey.title}
+                  </button>
+                ) : (
+                  <span>{survey.title}</span>
+                )}
+              </td>
               <td>{survey.period}</td>
 
               <td>
@@ -58,7 +74,9 @@ const SurveyTableArea = ({ surveys, onSurveyActionClick }) => {
                     {survey.action && (
                       <button
                         type="button"
-                        className="action-button"
+                        className={`action-button ${
+                          survey.action === "이어하기" ? "continue-button" : ""
+                        }`}
                         onClick={() =>
                           onSurveyActionClick(survey, survey.action)
                         }

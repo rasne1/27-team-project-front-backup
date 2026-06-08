@@ -19,11 +19,11 @@ export default function EnvironmentMain() {
   // 상위 그룹 조회
   const loadParentList = async () => {
     const result = await fetchParentList();
-    if (!Array.isArray(result.result)) {
+    if (!Array.isArray(result)) {
       setParentList([]);
       return;
     }
-    const sortedList = [...result.result];
+    const sortedList = [...result];
     sortedList.sort((a, b) => {
       const aOrder = a.envOrder ?? 9999;
       const bOrder = b.envOrder ?? 9999;
@@ -37,11 +37,11 @@ export default function EnvironmentMain() {
   // 하위 그룹 조회
   const loadChildList = async (parentId) => {
     const result = await fetchChildList(parentId);
-    if (!Array.isArray(result.result)) {
+    if (!Array.isArray(result)) {
       setChildList([]);
       return;
     }
-    const sortedList = [...result.result];
+    const sortedList = [...result];
     sortedList.sort((a, b) => {
       const aOrder = a.envOrder ?? 9999;
       const bOrder = b.envOrder ?? 9999;
@@ -52,11 +52,11 @@ export default function EnvironmentMain() {
   // 최하위 그룹 조회
   const loadGrandChildList = async (childId) => {
     const result = await fetchChildList(childId);
-    if (!Array.isArray(result.result)) {
+    if (!Array.isArray(result)) {
       setGrandChildList([]);
       return;
     }
-    const sortedList = [...result.result];
+    const sortedList = [...result];
     sortedList.sort((a, b) => {
       const aOrder = a.envOrder ?? 9999;
       const bOrder = b.envOrder ?? 9999;

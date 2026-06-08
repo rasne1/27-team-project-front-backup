@@ -4,39 +4,114 @@ import SurveyHeader from "./SurveyHeader";
 import SurveyProgressArea from "./SurveyProgressArea";
 import QuestionCard from "./QuestionCard";
 import ButtonArea from "./ButtonArea";
-import { useNavigate, useParams } from "react-router-dom";
-import { fetchWrapper } from "../../../login/utils/fetchWrapper";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import {
+  getLocalDraft,
+  removeLocalDraft,
+  saveLocalDraft,
+} from "../../../../https/survey/surveyDraftStorage.js";
+
+import {
+  fetchSurveyForm,
+  submitSurveyAnswers,
+} from "../../../../https/survey/surveyClientFetch.js";
+
+/*디코딩*/
+const parseJwt = (token) => {
+  const base64Url = token.split(".")[1];
+
+  if (!base64Url) {
+    return null;
+  }
+
+  const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+
+  const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+
+  return JSON.parse(new TextDecoder().decode(bytes));
+};
+
+const getLoginUserId = () => {
+  const token = sessionStorage.getItem("accessToken");
+
+  if (!token) {
+    return null;
+  }
+
+  try {
+    const payload = parseJwt(token);
+    return payload?.usrId || null;
+  } catch {
+    return null;
+  }
+};
 
 const SurveyMain = () => {
   const { svId } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const draftSource = searchParams.get("source");
+  const freshStart = searchParams.get("fresh");
+
   const [surveyData, setSurveyData] = useState(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [isDraftLoaded, setIsDraftLoaded] = useState(false);
+
+  const loginUserId = useMemo(() => getLoginUserId(), []);
 
   useEffect(() => {
     let ignore = false;
 
-    const fetchSurveyForm = async () => {
+    const loadSurveyForm = async () => {
       try {
-        const currentIp = window.location.hostname;
+        const surveyForm = await fetchSurveyForm(svId);
 
-        const json = await fetchWrapper.get(
-          `http://${currentIp}:8080/api/surveys/${svId}/form`,
-        );
-
-        if (!ignore) {
-          // console.log("설문 양식 조회 결과:", json);
-
-          setSurveyData(json.survey);
-          setCurrentQuestionIndex(0);
-          setErrorMessage("");
+        if (ignore) {
+          return;
         }
-      } catch (error) {
+
+        setSurveyData(surveyForm);
+        setErrorMessage("");
+
+        /**
+         * 처음부터 작성하기로 들어온 경우
+         * localStorage 백업 삭제 후 빈 답변으로 시작
+         */
+        if (freshStart === "true") {
+          removeLocalDraft(loginUserId, svId);
+          setAnswers({});
+          setCurrentQuestionIndex(0);
+          setIsDraftLoaded(true);
+          return;
+        }
+
+        /**
+         * 목록 팝업에서 "이어서 작성" 클릭 후 들어온 경우
+         * localStorage 백업 데이터 복원
+         * - 작성중 새로고침한 경우
+         */
+        const localDraft = getLocalDraft(loginUserId, svId);
+
+        if (localDraft) {
+          setAnswers(localDraft.answers || {});
+          setCurrentQuestionIndex(localDraft.currentQuestionIndex || 0);
+          setIsDraftLoaded(true);
+          return;
+        }
+
+        /**
+         * 일반 응답 시작
+         */
+        setAnswers({});
+        setCurrentQuestionIndex(0);
+        setIsDraftLoaded(true);
+      } catch (e) {
         if (!ignore) {
-          setErrorMessage("설문 정보를 불러오지 못했습니다.", error);
+          setErrorMessage(e.message || "설문 정보를 불러오지 못했습니다.");
         }
       } finally {
         if (!ignore) {
@@ -45,12 +120,12 @@ const SurveyMain = () => {
       }
     };
 
-    fetchSurveyForm();
+    loadSurveyForm();
 
     return () => {
       ignore = true;
     };
-  }, [svId]);
+  }, [svId, draftSource, freshStart, loginUserId]);
 
   const allQuestions = useMemo(() => {
     if (!surveyData?.sections) {
@@ -68,8 +143,9 @@ const SurveyMain = () => {
   const currentQuestion = allQuestions[currentQuestionIndex];
 
   const totalCount = allQuestions.length;
-  const currentNumber = currentQuestionIndex + 1;
-  const progressPercent = Math.round((currentNumber / totalCount) * 100);
+  const currentNumber = totalCount === 0 ? 0 : currentQuestionIndex + 1;
+  const progressPercent =
+    totalCount === 0 ? 0 : Math.round((currentNumber / totalCount) * 100);
 
   const QUESTION_TYPE_ENV_ID = {
     척도형: "050100",
@@ -77,34 +153,8 @@ const SurveyMain = () => {
     선택형: "050300",
   };
 
-  const onAnswerChangeHandler = (questionId, value) => {
-    setAnswers((prev) => ({
-      ...prev,
-      [questionId]: value,
-    }));
-
-    // 나중에 여기에서 자동 임시저장 API 호출 가능
-    // saveTemporaryAnswer(questionId, value);
-  };
-
-  const onPrevClickHandler = () => {
-    if (currentQuestionIndex === 0) {
-      return;
-    }
-
-    setCurrentQuestionIndex((prev) => prev - 1);
-  };
-
-  const onNextClickHandler = () => {
-    if (currentQuestionIndex >= totalCount - 1) {
-      return;
-    }
-
-    setCurrentQuestionIndex((prev) => prev + 1);
-  };
-
-  const onSubmitClickHandler = async () => {
-    const submitAnswers = allQuestions.map((question) => {
+  const makeRequestAnswers = () => {
+    return allQuestions.map((question) => {
       const answerValue = answers[question.questionId];
       const questionType = question.type?.trim();
       const envId = QUESTION_TYPE_ENV_ID[questionType];
@@ -143,7 +193,72 @@ const SurveyMain = () => {
         selectedOptions: [],
       };
     });
+  };
 
+  /**
+   * answers 또는 현재 문항 위치가 바뀔 때마다 localStorage에 자동 백업
+   */
+  useEffect(() => {
+    if (!isDraftLoaded) {
+      return;
+    }
+
+    if (!loginUserId || !svId) {
+      return;
+    }
+
+    if (!answers || Object.keys(answers).length === 0) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      saveLocalDraft({
+        userId: loginUserId,
+        surveyId: svId,
+        answers,
+        currentQuestionIndex,
+      });
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [answers, currentQuestionIndex, isDraftLoaded, loginUserId, svId]);
+
+  const onAnswerChangeHandler = (questionId, value) => {
+    setAnswers((prev) => ({
+      ...prev,
+      [questionId]: value,
+    }));
+  };
+
+  const onPrevClickHandler = () => {
+    if (currentQuestionIndex === 0) {
+      return;
+    }
+
+    setCurrentQuestionIndex((prev) => prev - 1);
+  };
+
+  const onNextClickHandler = () => {
+    if (currentQuestionIndex >= totalCount - 1) {
+      return;
+    }
+
+    setCurrentQuestionIndex((prev) => prev + 1);
+  };
+
+  const onTempSaveClickHandler = () => {
+    saveLocalDraft({
+      userId: loginUserId,
+      surveyId: svId,
+      answers,
+      currentQuestionIndex,
+    });
+
+    alert("임시저장되었습니다. 이 브라우저에 저장됩니다.");
+    navigate("/survey-list");
+  };
+
+  const onSubmitClickHandler = async () => {
     const requiredNotAnswered = allQuestions.some((question) => {
       if (question.requiredYn !== "Y") {
         return false;
@@ -173,29 +288,22 @@ const SurveyMain = () => {
 
     const requestBody = {
       svId: svId,
-      answers: submitAnswers,
+      answers: makeRequestAnswers(),
     };
 
     try {
-      const currentIp = window.location.hostname;
+      const result = await submitSurveyAnswers(requestBody);
 
-      // console.log("제출 requestBody:", requestBody);
-      const response = await fetchWrapper.post(
-        `http://${currentIp}:8080/api/surveys/answers/submit`,
-        requestBody,
-      );
+      if (result == true) {
+        removeLocalDraft(loginUserId, svId);
 
-      // console.log("설문 제출 결과:", response);
-
-      if (response.result) {
         alert("설문이 제출되었습니다.");
-        navigate("/surveyList");
+        navigate("/survey-list");
       } else {
         alert("설문 제출에 실패했습니다.");
       }
-    } catch {
-      // console.error("설문 제출 오류:", error);
-      alert("설문 제출 중 오류가 발생했습니다.");
+    } catch (e) {
+      alert(e.message || "설문 제출 중 오류가 발생했습니다.");
     }
   };
 
@@ -247,14 +355,16 @@ const SurveyMain = () => {
         totalCount={totalCount}
         progressPercent={progressPercent}
       />
+
       <QuestionCard
         currentQuestion={currentQuestion}
+        currentNumber={currentNumber}
         answers={answers}
         onAnswerChange={onAnswerChangeHandler}
       />
 
       <div className="save-notice">
-        각 응답은 선택/입력할 때마다 자동 임시 저장됩니다.
+        각 응답은 선택/입력할 때마다 이 브라우저에 자동 백업됩니다.
       </div>
 
       <ButtonArea
@@ -263,6 +373,7 @@ const SurveyMain = () => {
         onNextClick={onNextClickHandler}
         totalCount={totalCount}
         onSubmitClick={onSubmitClickHandler}
+        onTempSaveClick={onTempSaveClickHandler}
       />
     </div>
   );

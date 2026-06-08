@@ -18,28 +18,25 @@ const calculateAverage = (rows) => {
   rows.forEach((row) => {
     const score = scoreMap[row.optContent];
 
-    if (!score) {
-      return;
-    }
-
+    if (!score) return;
     const count = Number(row.answCount ?? 0);
-
     totalScore += score * count;
     totalCount += count;
   });
 
-  if (totalCount === 0) {
-    return "-";
-  }
-
+  if (totalCount === 0) return "-";
   return (totalScore / totalCount).toFixed(2);
 };
 
 const PreviewSection = ({
   section,
-  sectionIndex,
   surveyStat,
   surveyTextAnswer,
+  surveyCompareStat1,
+  surveyCompareStat2,
+  comparesvId1,
+  comparesvId2,
+  surveys,
 }) => {
   const sectionStat = (surveyStat ?? []).filter(
     (row) => row.ptTitle === section.title,
@@ -49,25 +46,73 @@ const PreviewSection = ({
     (row) => row.ptTitle === section.title,
   );
 
+  const scaleQuestions = section.questions.filter(
+    (q) => String(q.envId) === "050100",
+  );
+
+  const textQuestions = section.questions.filter(
+    (q) => String(q.envId) === "050200",
+  );
+
+  const selectQuestions = section.questions.filter(
+    (q) => String(q.envId) === "050300",
+  );
+
+  const compareData1 = (() => {
+    if (!comparesvId1 || !surveyCompareStat1?.length) return null;
+    const compareSurvey = (surveys ?? []).find(
+      (sv) => sv.svId === comparesvId1,
+    );
+    const year = compareSurvey
+      ? new Date(compareSurvey.svStartDate).getFullYear()
+      : "작년";
+
+    const sectionCompare = (surveyCompareStat1 ?? []).filter(
+      (row) => row.ptTitle === section.title,
+    );
+
+    const result = { previousYear: year };
+    scaleQuestions.forEach((q) => {
+      const rows = sectionCompare.filter(
+        (row) => row.qstContent === q.qstContent,
+      );
+      result[q.qstContent] = calculateAverage(rows);
+    });
+    return result;
+  })();
+
+  const compareData2 = (() => {
+    if (!comparesvId2 || !surveyCompareStat2?.length) return null;
+    const compareSurvey = (surveys ?? []).find(
+      (sv) => sv.svId === comparesvId2,
+    );
+    const year = compareSurvey
+      ? new Date(compareSurvey.svStartDate).getFullYear()
+      : "재작년";
+
+    const sectionCompare = (surveyCompareStat2 ?? []).filter(
+      (row) => row.ptTitle === section.title,
+    );
+
+    const result = { previousYear: year };
+    scaleQuestions.forEach((q) => {
+      const rows = sectionCompare.filter(
+        (row) => row.qstContent === q.qstContent,
+      );
+      result[q.qstContent] = calculateAverage(rows);
+    });
+    return result;
+  })();
+
   return (
     <section className={styles.previewSectionArea}>
-      <div
-        className={styles.previewSectionTitle}
-      >{`${section.title} 조사 결과`}</div>
+      <div className={styles.previewSectionTitle}>{section.title}</div>
 
       <SurveyPreviewFieldAndResult1
         sectionStat={sectionStat}
         questions={section.questions}
-        compareData={{
-          previousYear: 2025,
-
-          "제공된 시스템의 전반적인 반응 속도에 만족하십니까?": 4.67,
-
-          "UI/UX 디자인 및 화면 배치가 직관적이라고 생각하십니까?": 4.52,
-
-          "기능의 안내 문구나 에러 메시지는 이해하기 쉬우셨습니까?": 4.61,
-        }}
-        // compareData={surveyCompareStat}
+        compareData1={compareData1}
+        compareData2={compareData2}
       />
 
       <div className={styles.questionCardList}>
@@ -83,28 +128,10 @@ const PreviewSection = ({
               count: Number(row.answCount ?? 0),
             }));
 
-          const questionTextAnswers = textAnswers.filter(
-            (row) => row.qstContent === question.qstContent,
-          );
-
           const totalCount = questionStat.reduce(
             (acc, row) => acc + Number(row.answCount ?? 0),
             0,
           );
-
-          const isInputType = String(question.envId) === "050200";
-
-          const hasValidTextAnswer = questionTextAnswers.some(
-            (item) => item.answContent && item.answContent.trim() !== "",
-          );
-
-          const validQuestionStat = questionStat.filter(
-            (item) => item.optContent,
-          );
-
-          if (isInputType && !hasValidTextAnswer) {
-            return null;
-          }
 
           return (
             <div
@@ -127,18 +154,61 @@ const PreviewSection = ({
                 </div>
               </div>
 
-              {!isInputType && chartAnswers.length > 0 && (
+              {chartAnswers.length > 0 && (
                 <div className={styles.previewChartArea}>
                   <BarChart answers={chartAnswers} />
                 </div>
               )}
+            </div>
+          );
+        })}
 
-              {isInputType && (
-                <PreviewTextAnswerBox textAnswers={questionTextAnswers} />
+        {selectQuestions.map((question, index) => {
+          const questionStat = sectionStat.filter(
+            (row) => row.qstContent === question.qstContent,
+          );
+          const chartAnswers = questionStat
+            .filter((row) => row.optContent)
+            .map((row) => ({
+              label: row.optContent,
+              count: Number(row.answCount ?? 0),
+            }));
+          const totalCount = questionStat.reduce(
+            (acc, row) => acc + Number(row.answCount ?? 0),
+            0,
+          );
+
+          return (
+            <div
+              key={`${question.qstContent}-${index}`}
+              className={styles.questionCard}
+            >
+              <div className={styles.questionCardHeader}>
+                <div className={styles.questionTitle}>
+                  {scaleQuestions.length + index + 1}. {question.qstContent}
+                </div>
+                <div className={styles.questionMeta}>
+                  <span className={styles.questionBadge}>
+                    응답자 {totalCount}명
+                  </span>
+                </div>
+              </div>
+              {chartAnswers.length > 0 && (
+                <div className={styles.previewChartArea}>
+                  <BarChart answers={chartAnswers} />
+                </div>
               )}
             </div>
           );
         })}
+
+        {textQuestions.length > 0 && (
+          <PreviewTextAnswerBox
+            textAnswers={textAnswers.filter((row) =>
+              textQuestions.some((q) => q.qstContent === row.qstContent),
+            )}
+          />
+        )}
       </div>
     </section>
   );

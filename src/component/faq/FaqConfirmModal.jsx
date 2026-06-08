@@ -11,7 +11,7 @@ export const FaqConfirmModal = ({
       <div className={styles.modalOverlay}>
         <div className={styles.modalContainer}>
           <h3>{title}</h3>
-          <div>{content}</div>
+          <div>{typeof content === "object" ? content?.message : content}</div>
           {type === "error" ? (
             <button className="ok-btn" onClick={onCancelHandler}>
               확인

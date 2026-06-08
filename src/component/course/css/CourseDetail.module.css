@@ -1,0 +1,273 @@
+.layout {
+  max-width: 780px;
+  margin: 30px auto;
+  padding: 0 24px;
+}
+
+.loading {
+  text-align: center;
+  margin-top: 100px;
+  color: #999;
+  font-size: 14px;
+}
+
+.header {
+  margin-bottom: 32px;
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #111;
+  margin: 0 0 12px 0;
+  line-height: 1.3;
+}
+
+.description {
+  font-size: 15px;
+  color: #555;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.level {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #888;
+  margin-bottom: 12px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.titleRow .fieldGroup:first-child {
+  flex: 1;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.fieldLabel {
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+
+.textInput {
+  width: 100%;
+  height: 36px;
+  border: var(--border-base);
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 18px;
+  background-color: #fff;
+  box-sizing: border-box;
+  font-family: inherit;
+  margin-bottom: 10px;
+}
+
+.textInput:focus {
+  outline: none;
+  border-color: #111;
+}
+
+.levelSelect {
+  height: 36px;
+  padding: 0 10px;
+  border: var(--border-base);
+  border-radius: 8px;
+  font-size: 18px;
+  color: #333;
+  background-color: #fff;
+  cursor: pointer;
+  min-width: 110px;
+  box-sizing: border-box;
+  font-family: inherit;
+  appearance: auto;
+  margin-bottom: 10px;
+}
+
+.levelSelect:focus {
+  outline: none;
+  border-color: #111;
+}
+
+.descriptionTextarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: var(--border-base);
+  border-radius: 8px;
+  font-size: 18px;
+  color: #333;
+  line-height: 1.6;
+  resize: vertical;
+  font-family: inherit;
+  box-sizing: border-box;
+  background-color: #fff;
+  margin-bottom: 10px;
+}
+
+.descriptionTextarea:focus {
+  outline: none;
+  border-color: #111;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid #ebebeb;
+  margin: 32px 0;
+}
+
+.sectionTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #999;
+  letter-spacing: 0.07em;
+  margin: 0 0 20px 0;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.sectionHeader .sectionTitle {
+  margin-bottom: 0;
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 32px;
+}
+
+.infoItem {
+  display: flex;
+  flex-direction: column;
+}
+
+.infoItem > div {
+  margin-bottom: 0;
+}
+
+.label {
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+
+.value {
+  font-size: 18px;
+  color: #222;
+  font-weight: 500;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.skillList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skillTag {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  font-size: 13px;
+  color: #333;
+  font-weight: 500;
+  background-color: #fafafa;
+}
+
+.skillTagEdit {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px 6px 14px;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  font-size: 13px;
+  color: #333;
+  font-weight: 500;
+  background-color: #fafafa;
+  gap: 4px;
+}
+
+.skillRemove {
+  border: none;
+  background: none;
+  padding: 2px 4px;
+  margin-left: 2px;
+  font-size: 14px;
+  color: #aaa;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.skillRemove:hover {
+  color: #333;
+}
+
+.buttonGroup {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.selected {
+  background: #f5f5f5;
+  color: #111;
+}
+
+.selectedPreview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid #ebebeb;
+  margin-bottom: 16px;
+}
+
+.selectedTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid #ccc;
+  border-radius: 999px;
+  font-size: 12px;
+  color: #333;
+  background: #fff;
+}
+
+.removeTag {
+  background: none;
+  border: none;
+  font-size: 13px;
+  color: #aaa;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+.removeTag:hover {
+  color: #333;
+}
+
+.dateBadge {
+  margin-left: 8px;
+  font-size: 12px;
+  color: #aaa;
+  font-weight: 400;
+}
