@@ -4,6 +4,7 @@ import {
   userAiReportFetch,
   userAiReportRefresh,
 } from "../../../../https/dashboard/userDashboardFetch";
+import { Calendar } from "./Calendar";
 
 export const UserDashboard = () => {
   const [aiReport, setAiReport] = useState(null);
@@ -48,8 +49,7 @@ export const UserDashboard = () => {
           <button
             className={style.refreshBtn}
             onClick={onClickRefresh}
-            disabled={refreshing || alreadyAnalyzed}
-          >
+            disabled={refreshing || alreadyAnalyzed}>
             {refreshing
               ? "분석 중..."
               : alreadyAnalyzed
@@ -130,6 +130,8 @@ export const UserDashboard = () => {
           <hr className={style.infoSectionDivider} />
           <div className={style.placeholder}>추후 구성 예정</div>
         </div>
+
+        <Calendar />
       </div>
     </div>
   );

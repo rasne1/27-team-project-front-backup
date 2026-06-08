@@ -255,3 +255,131 @@
 .btnSecondary:hover {
   background: #f9f9f9;
 }
+
+.calendarSection {
+  width: 80%;
+  /* margin-left: auto; */
+  margin-right: auto;
+}
+
+.calendarTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.calendarSectionTitle {
+  margin: 0;
+}
+
+.calendarControl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.calendarNavBtn {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  color: #222;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.calendarTodayBtn {
+  width: auto;
+  height: 28px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  color: #222;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.calendarNavBtn:hover,
+.calendarTodayBtn:hover {
+  background: #f9f9f9;
+}
+
+.calendarMonth {
+  min-width: 82px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #222;
+  text-align: center;
+}
+
+.calendarGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.calendarGrid::before,
+.calendarGrid::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc((100% - 24px) / 7);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.calendarGrid::before {
+  left: 0;
+  background: rgba(255, 80, 80, 0.08);
+}
+
+.calendarGrid::after {
+  right: 0;
+  background: rgba(60, 120, 255, 0.08);
+}
+
+.calendarWeekDay,
+.calendarDay {
+  position: relative;
+  z-index: 1;
+  background-color: transparent;
+}
+
+.calendarWeekDay {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #aaa;
+  font-size: 11px;
+}
+
+.calendarDay {
+  height: 28px;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: #333;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.calendarDayMuted {
+  color: #ccc;
+}
+
+.calendarDayToday {
+  background: #222;
+  color: #fff;
+  font-weight: 500;
+}
