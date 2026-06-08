@@ -1,0 +1,442 @@
+.viewWrap {
+  min-height: 100vh;
+  background-color: #f8fafc;
+  padding: 2rem;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+}
+
+.viewBox {
+  width: 100%;
+  max-width: 800px;
+}
+
+.mainTitle {
+  font-size: 1.625rem;
+  font-weight: 800;
+  color: #111827;
+  margin-bottom: 2rem;
+  letter-spacing: -0.025em;
+}
+
+.detailBox {
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 2rem;
+  width: 80%;
+  background: transparent;
+}
+
+.detailRow {
+  font-size: 0.875rem;
+  color: #1f2937;
+  font-weight: 500;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.detailLabel {
+  display: inline-block;
+  width: 80px;
+  color: #4b5563;
+  font-weight: 500;
+  background: transparent;
+}
+
+.badgeWrapper {
+  background: transparent;
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: inline-block;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  border: none;
+  box-shadow: none;
+  background-image: none;
+}
+
+.badgeWait {
+  background-color: #f1f3f5;
+  color: #868e96;
+}
+
+.badgeDone {
+  background-color: #e6fcf5;
+  color: #0ca678;
+}
+
+.timeline {
+  position: relative;
+  margin-left: 0.75rem;
+  padding-left: 1.5rem;
+  border-left: 2px solid #e2e8f0;
+  margin-bottom: 2rem;
+  background: transparent;
+}
+
+.timelineItem {
+  position: relative;
+  margin-bottom: 1.5rem;
+  background: transparent;
+}
+
+.timelineItem:last-child {
+  margin-bottom: 0;
+}
+
+.timelineNode {
+  position: absolute;
+  left: -2.05rem;
+  top: 4px;
+  width: 0.9rem;
+  height: 0.9rem;
+  background-color: #cbd5e1;
+  border-radius: 50%;
+  border: 3px solid #f8fafc;
+  z-index: 2;
+}
+
+.msgBox {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+  display: block;
+}
+
+.msgBox.admin {
+  background-color: #f0f6ff;
+  border-color: #bfdbfe;
+}
+
+.msgHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.msgInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin-bottom: 0.75rem;
+}
+
+.msgAuthor {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #111827;
+  background: transparent;
+}
+
+.msgDate {
+  color: #94a3b8;
+  font-size: 0.75rem;
+  background: transparent;
+}
+
+.msgBody {
+  font-size: 0.875rem;
+  color: #334155;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  font-weight: 400;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.replyArea {
+  margin-top: 1.5rem;
+}
+
+.replyTitle {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 0.5rem;
+}
+
+.replyBox {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 1rem;
+  background-color: #ffffff;
+  transition: border-color 0.2s;
+  display: block;
+}
+
+.replyBox:focus-within {
+  border-color: #4a86f7;
+  box-shadow: 0 0 0 3px rgba(74, 134, 247, 0.1);
+}
+
+.replyTextarea {
+  width: 100%;
+  border: none;
+  font-size: 0.875rem;
+  outline: none;
+  resize: none;
+  box-sizing: border-box;
+  color: #1f2937;
+  min-height: 100px;
+  background: transparent;
+  padding: 0;
+}
+
+.replyFooter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  margin-top: 1rem;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 0.875rem;
+  gap: 12px;
+  background: transparent;
+}
+
+.replyActionRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  background: transparent;
+}
+
+.btnGroup {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+  background: transparent;
+}
+
+.btnSubmit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #4a86f7;
+  color: #ffffff;
+  border: none;
+  padding: 0 1.25rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  height: 38px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  transition: background-color 0.2s;
+}
+
+.btnSubmit:hover {
+  background-color: #3572e6;
+}
+
+.btnLarge {
+  padding: 0 1.75rem;
+  height: 42px;
+}
+
+.btnCancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  padding: 0 1.25rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  height: 38px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  transition: background-color 0.2s;
+}
+
+.btnCancel:hover {
+  background-color: #f8fafc;
+}
+
+.reQueryBtnRow {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  background: transparent;
+}
+
+.userAttachedBox {
+  margin-top: 12px;
+  padding: 1rem;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  display: block;
+}
+
+.fileSectionTitle {
+  font-weight: 600;
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+  color: #475569;
+  background: transparent;
+}
+
+.fileDownloadList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: transparent;
+}
+
+.fileDownloadList li {
+  background: transparent;
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.btnDownloadItem {
+  background: transparent;
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  text-align: left;
+}
+
+.fileDownloadLink {
+  text-decoration: none;
+  color: #4a86f7;
+  font-size: 0.875rem;
+  font-weight: 500;
+  background: transparent;
+}
+
+.fileDownloadLink:hover {
+  text-decoration: underline;
+}
+
+.fileSizeText {
+  color: #94a3b8;
+  font-size: 0.875rem;
+  margin-left: 4px;
+  background: transparent;
+}
+
+.viewFileList {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  background: transparent;
+}
+
+.viewFileItem {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  background-color: #f1f5f9;
+  border-radius: 6px;
+  border: none;
+  margin: 0;
+}
+
+.viewFileName {
+  font-size: 0.875rem;
+  color: #334155;
+  font-weight: 500;
+  background: transparent;
+  padding: 0;
+  border: none;
+}
+
+.viewFileSize {
+  font-size: 0.875rem;
+  color: #64748b;
+  margin-left: 4px;
+  background: transparent;
+  padding: 0;
+  border: none;
+}
+
+.viewBtnDel {
+  background: transparent;
+  border: none;
+  color: #ef4444;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  margin-left: auto;
+  padding: 0;
+}
+
+.viewBtnDel:hover {
+  text-decoration: underline;
+}
+
+.viewAttachLabel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border: 1px solid #4a86f7;
+  color: #4a86f7;
+  padding: 0 1rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  height: 38px;
+  box-sizing: border-box;
+  transition: background-color 0.2s;
+}
+
+.viewAttachLabel:hover {
+  background-color: #f0f6ff;
+}

@@ -16,10 +16,15 @@ export const surveyFetch = async (searchKeyword) => {
     const surveyList = await fetchWrapper.get(
       `http://${window.location.hostname}:8080/api/surveys?${queryString}`,
     );
+    const surveyResult = surveyList.result ?? {};
     return {
       body: {
-        surveys: surveyList.result ?? [],
-        pagination: surveyList.pagination ?? {},
+        surveys: surveyResult.result ?? [],
+        pagination: surveyList.pagination ?? {
+          currentPage: 1,
+          pageSize: 10,
+          startRow: 0,
+        },
       },
     };
   } catch (e) {
