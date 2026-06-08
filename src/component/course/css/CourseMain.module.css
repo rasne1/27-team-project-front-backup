@@ -1,0 +1,13 @@
+.rightBtnArea {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+
+.rightBtnArea > button {
+  padding: 8px 16px;
+  height: 36px;
+  margin: 0px;
+}
