@@ -53,11 +53,6 @@ export const fetchParticipantList = async (svId) => {
   return response?.result?.result ?? [];
 };
 
-<<<<<<< HEAD
-export const fetchSendSurveyEmail = async (svId, sendToAll) => {
-  const response = await fetchWrapper.post(
-    `http://${window.location.hostname}:8080/api/surveys/${svId}/send-email?sendToAll=${sendToAll}`,
-=======
 export const fetchSendSurveyEmail = async (
   svId,
   userIds,
