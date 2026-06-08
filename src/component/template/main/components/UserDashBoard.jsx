@@ -5,12 +5,17 @@ import {
   userAiReportRefresh,
 } from "../../../../https/dashboard/userDashboardFetch";
 import { Calendar } from "./Calendar";
+import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { questionThunk } from "../../../../toolkit/slices/questionSlice";
 
 export const UserDashboard = () => {
   const [aiReport, setAiReport] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [alreadyAnalyzed, setAlreadyAnalyzed] = useState(false);
+  const qnaList = useSelector((state) => state.question.questionUserInq) || [];
+  const questionDispatcher = useDispatch();
 
   const loadReport = useCallback(async () => {
     setLoading(true);
@@ -21,7 +26,8 @@ export const UserDashboard = () => {
 
   useEffect(() => {
     loadReport();
-  }, [loadReport]);
+    questionDispatcher(questionThunk.userInqList());
+  }, [loadReport, questionDispatcher]);
 
   const onClickRefresh = async () => {
     if (refreshing || alreadyAnalyzed) return;
@@ -126,9 +132,30 @@ export const UserDashboard = () => {
         </div>
 
         <div className={style.infoSection}>
-          <p className={style.infoSectionTitle}>나의 스킬 현황</p>
+          <p className={style.infoSectionTitle}>
+            최근 문의 내역
+            <Link to="/question/inq" className={style.viewAllLink}>
+              더보기 +
+            </Link>
+          </p>
           <hr className={style.infoSectionDivider} />
-          <div className={style.placeholder}>추후 구성 예정</div>
+          <div className={style.placeholder}>
+            {qnaList.length === 0 ? (
+              "문의 내역이 없습니다."
+            ) : (
+              <div className={style.inqContainer}>
+                {qnaList.slice(0, 3).map((inq) => (
+                  <div key={inq.qnaId} className={style.inqItem}>
+                    <span className={style.inqTitle}>{inq.qnaTitle}</span>
+                    <span className={style.inqStatus}>
+                      {inq.qnaState === "N" ? "답변 대기" : "답변 완료"}
+                    </span>
+                    <span className={style.inqDate}>{inq.qnaCreateDate}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         <Calendar />

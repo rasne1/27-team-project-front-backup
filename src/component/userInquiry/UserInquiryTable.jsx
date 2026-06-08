@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { questionThunk } from "../../toolkit/slices/questionSlice";
 import { deleteQuestion } from "../../https/question/questionFetch";
+import style from "./css/UserInquiryTable.module.css";
 
 export const UserInquiryTable = () => {
   const qnaList = useSelector((state) => state.question.questionUserInq) || [];
@@ -19,7 +20,7 @@ export const UserInquiryTable = () => {
     try {
       const response = await deleteQuestion(qnaId);
       alert(response.message || "정상적으로 삭제되었습니다.");
-      window.location.reload();
+      questionDispatcher(questionThunk.userInqList());
     } catch (error) {
       alert(error.message || "삭제할 수 없는 문의입니다.");
     }
@@ -30,8 +31,14 @@ export const UserInquiryTable = () => {
   }, [questionDispatcher]);
 
   return (
-    <>
-      <table>
+    <div className={style.tableContainer}>
+      <div className={style.tableHeaderArea}>
+        <div className={style.totalCount}>
+          총 {qnaList.length}건의 문의가 조회되었습니다.
+        </div>
+      </div>
+
+      <table className={style.inquiryTable}>
         <thead>
           <tr>
             <th>순번</th>
@@ -46,39 +53,52 @@ export const UserInquiryTable = () => {
         <tbody>
           {qnaList.length === 0 ? (
             <tr>
-              <td colSpan={7}>문의 내역이 없습니다.</td>
+              <td colSpan={7} className={style.emptyRow}>
+                등록된 문의 내역이 없습니다.
+              </td>
             </tr>
           ) : (
             qnaList.map((inquiry, number) => (
               <tr key={inquiry.qnaId}>
                 <td>{number + 1}</td>
-                <td>{inquiry.qnaEnvName}</td>
-
-                {inquiry.qnaState === "Y" ? (
-                  <td>
-                    <Link to={`/answer/api/question/${inquiry.qnaId}`}>
-                      {inquiry.qnaTitle}
-                    </Link>
-                  </td>
-                ) : (
-                  <td>{inquiry.qnaTitle}</td>
-                )}
+                <td className={style.envNameCell}>{inquiry.qnaEnvName}</td>
 
                 <td>
-                  <span>
+                  {inquiry.qnaState === "Y" ? (
+                    <Link
+                      to={`/answer/api/question/${inquiry.qnaId}`}
+                      className={style.qnaLink}
+                    >
+                      {inquiry.qnaTitle}
+                    </Link>
+                  ) : (
+                    <span className={style.qnaTextTitle}>
+                      {inquiry.qnaTitle}
+                    </span>
+                  )}
+                </td>
+
+                <td>
+                  <span
+                    className={`${style.statusBadge} ${inquiry.qnaState === "N" ? style.statusWait : style.statusComplete}`}
+                  >
                     {inquiry.qnaState === "N" ? "답변 대기" : "답변 완료"}
                   </span>
                 </td>
 
                 <td>{inquiry.qnaCreateDate}</td>
                 <td>{inquiry.qnaUpdateDate || "-"}</td>
+
                 <td>
                   {inquiry.answerCount === 0 ? (
-                    <button onClick={() => handleDelete(inquiry.qnaId)}>
+                    <button
+                      onClick={() => handleDelete(inquiry.qnaId)}
+                      className={style.deleteBtn}
+                    >
                       X
                     </button>
                   ) : (
-                    <></>
+                    <span className={style.disabledDash}>-</span>
                   )}
                 </td>
               </tr>
@@ -86,11 +106,12 @@ export const UserInquiryTable = () => {
           )}
         </tbody>
       </table>
-      <div style={{ marginTop: "20px", textAlign: "right" }}>
-        <Link to="/questions" className="btn-write">
+
+      <div className={style.btnRow}>
+        <Link to="/questions" className={style.btnWrite}>
           문의하기
         </Link>
       </div>
-    </>
+    </div>
   );
 };
