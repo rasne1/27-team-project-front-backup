@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import UserInfo from "./UserInfo";
 import { useDispatch, useSelector } from "react-redux";
 import style from "../css/inquiry.module.css";
@@ -13,6 +13,10 @@ function QuestionCreateMain() {
   const questionDispatcher = useDispatch();
   const token = sessionStorage.getItem("accessToken");
 
+  const [files, setFiles] = useState([]);
+  const [isDragActive, setIsDragActive] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   useEffect(() => {
     questionDispatcher(questionThunk.userInfo());
     questionDispatcher(questionThunk.envList());
@@ -22,8 +26,6 @@ function QuestionCreateMain() {
     (state) => state.question.questionUserInfo,
   );
   const envList = useSelector((state) => state.question.envList);
-  const [files, setFiles] = useState([]);
-  const [isDragActive, setIsDragActive] = useState(false);
 
   const formatBytes = (bytes) => {
     if (bytes === 0) return "0 Bytes";
@@ -63,39 +65,51 @@ function QuestionCreateMain() {
     }
   };
 
-  const cancelSubmit = () => {
+  const cancelSubmit = useCallback(() => {
+    if (isSubmitting) return;
     titleRef.current.value = "";
     contentRef.current.value = "";
     envIdRef.current.value = "";
     setFiles([]);
     alert("취소되었습니다.");
     navigate(`/question/inq`);
-  };
+  }, [isSubmitting, navigate]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = useCallback(
+    async (e) => {
+      e.preventDefault();
+      if (isSubmitting) return;
 
-    const isSuccess = await questionDispatcher(
-      questionThunk.write(
-        titleRef.current.value,
-        contentRef.current.value,
-        envIdRef.current.value,
-        questionUserInfo.usrName,
-        questionUserInfo.usrCompanyName,
-        questionUserInfo.usrPkId,
-        files,
-      ),
-    );
+      setIsSubmitting(true);
+      try {
+        const isSuccess = await questionDispatcher(
+          questionThunk.write(
+            titleRef.current.value,
+            contentRef.current.value,
+            envIdRef.current.value,
+            questionUserInfo.usrName,
+            questionUserInfo.usrCompanyName,
+            questionUserInfo.usrPkId,
+            files,
+          ),
+        );
 
-    if (isSuccess) {
-      titleRef.current.value = "";
-      contentRef.current.value = "";
-      envIdRef.current.value = "";
-      setFiles([]);
-      alert("문의가 등록되었습니다.");
-      navigate(`/question/inq`);
-    }
-  };
+        if (isSuccess) {
+          titleRef.current.value = "";
+          contentRef.current.value = "";
+          envIdRef.current.value = "";
+          setFiles([]);
+          alert("문의가 등록되었습니다.");
+          navigate(`/question/inq`);
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [isSubmitting, questionDispatcher, questionUserInfo, files, navigate],
+  );
 
   return (
     <div className={style.inquiryWrap}>
@@ -111,6 +125,7 @@ function QuestionCreateMain() {
               ref={envIdRef}
               className={style.formSelect}
               defaultValue=""
+              disabled={isSubmitting}
             >
               <option value="" disabled style={{ color: "#9ca3af" }}>
                 질문 분야를 선택해주세요
@@ -130,6 +145,7 @@ function QuestionCreateMain() {
               ref={titleRef}
               placeholder="문의 제목을 입력해주세요"
               className={style.formInput}
+              disabled={isSubmitting}
             />
           </div>
           <div className={style.formGroup}>
@@ -140,6 +156,7 @@ function QuestionCreateMain() {
               placeholder="문의 내용을 입력해주세요"
               className={style.formTextarea}
               rows={5}
+              disabled={isSubmitting}
             />
           </div>
           <div className={style.fileArea}>
@@ -151,13 +168,16 @@ function QuestionCreateMain() {
               onDrop={onDrop}
             >
               <span className={style.dropTxt}>
-                파일을 드래그하거나 클릭하여 업로드하세요.
+                {isSubmitting
+                  ? "등록 중입니다..."
+                  : "파일을 드래그하거나 클릭하여 업로드하세요."}
               </span>
               <input
                 type="file"
                 style={{ display: "none" }}
                 multiple
                 onChange={(e) => handleFileChange(e.target.files)}
+                disabled={isSubmitting}
               />
             </label>
             {files.length > 0 && (
@@ -172,6 +192,7 @@ function QuestionCreateMain() {
                       type="button"
                       onClick={() => removeFile(index)}
                       className={style.btnDel}
+                      disabled={isSubmitting}
                     >
                       (취소)
                     </button>
@@ -185,11 +206,16 @@ function QuestionCreateMain() {
               type="button"
               onClick={cancelSubmit}
               className={`${style.btn} ${style.btnCancel}`}
+              disabled={isSubmitting}
             >
               취소
             </button>
-            <button type="submit" className={`${style.btn} ${style.btnSubmit}`}>
-              문의 등록
+            <button
+              type="submit"
+              className={`${style.btn} ${style.btnSubmit}`}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "등록 중..." : "문의 등록"}
             </button>
           </div>
         </form>
