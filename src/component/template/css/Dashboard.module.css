@@ -255,3 +255,35 @@
 .btnSecondary:hover {
   background: #f9f9f9;
 }
+
+.inquiryTable {
+  width: 100%;
+
+  border-collapse: collapse;
+
+  background-color: white;
+  table-layout: fixed;
+}
+
+.waitRow {
+  color: red;
+}
+
+.inquiryTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  cursor: pointer;
+}
+.moreWrap {
+  padding-top: 10px;
+  text-align: center;
+}
+
+.inquiryLink:hover {
+  text-decoration: underline;
+}
+.moreLink:hover {
+  text-decoration: underline;
+}

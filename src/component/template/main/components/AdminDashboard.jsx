@@ -5,12 +5,19 @@ import {
   adminAiReportRefresh,
   adminSkillTrendFetch,
 } from "../../../../https/dashboard/adminDashboardFetch";
+import { useDispatch, useSelector } from "react-redux";
+import { maskName } from "../../../../utils/maskUtils";
+import { Link } from "react-router-dom";
+import { faqThunks } from "../../../../toolkit/slices/faqSlice";
 
 export const AdminDashboard = () => {
   const [aiReport, setAiReport] = useState(null);
   const [skillTrend, setSkillTrend] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const { qnaList } = useSelector((store) => store.faq);
+
+  const dispatcher = useDispatch();
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -30,6 +37,7 @@ export const AdminDashboard = () => {
 
   useEffect(() => {
     loadAll();
+    dispatcher(faqThunks.questionsList({ qnaState: "N" }, 1, 10));
   }, [loadAll]);
 
   const onClickRefresh = async () => {
@@ -47,6 +55,11 @@ export const AdminDashboard = () => {
 
   const top3Trend = skillTrend?.trendList?.slice(0, 3) ?? [];
 
+  const unansweredAllQnaList = qnaList.filter(
+    (inquiry) => inquiry.qnaState === "N",
+  );
+
+  const unansweredQnaList = unansweredAllQnaList.slice(0, 5);
   return (
     <div className={style.dashWrap}>
       <div className={style.col}>
@@ -145,7 +158,79 @@ export const AdminDashboard = () => {
         <div className={style.infoSection}>
           <p className={style.infoSectionTitle}>미응답 1:1 문의</p>
           <hr className={style.infoSectionDivider} />
-          <div className={style.placeholder}>추후 구성 예정</div>
+          <div className={style.placeholder}>
+            {unansweredQnaList.length === 0 ? (
+              <div>미답변 질문이 없습니다.</div>
+            ) : (
+              <>
+                <table className={style.inquiryTable}>
+                  <thead>
+                    <tr>
+                      <th>순번</th>
+                      <th>문의 유형</th>
+                      <th>답변 상태</th>
+                      <th>
+                        답변 등록
+                        <br />
+                        대기일
+                      </th>
+                      <th>문의자</th>
+                      <th>질문 등록일</th>
+                      <th>문의 제목</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {unansweredQnaList.map((inquiry, number) => (
+                      <tr
+                        key={inquiry.qnaId}
+                        className={
+                          inquiry.qnaState === "N" && inquiry.calculatedDate > 3
+                            ? style.waitRow
+                            : ""
+                        }
+                      >
+                        <td>{number + 1}</td>
+
+                        <td>{inquiry.qnaEnvName}</td>
+
+                        <td>
+                          {inquiry.qnaState === "N" ? "답변 대기" : "답변 완료"}
+                        </td>
+
+                        <td>{inquiry.calculatedDate}일</td>
+
+                        <td>{maskName(inquiry.qnaName)}</td>
+
+                        <td>{inquiry.qnaCreateDateStr}</td>
+
+                        <td className={style.inquiryTitle}>
+                          <Link
+                            to={`/answer/api/question/${inquiry.qnaId}`}
+                            className={`${style.inquiryLink} ${
+                              inquiry.qnaState === "N" &&
+                              inquiry.calculatedDate > 3
+                                ? style.waitRow
+                                : ""
+                            }`}
+                          >
+                            {inquiry.qnaTitle}
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {unansweredAllQnaList.length > 5 && (
+                  <div className={style.moreWrap}>
+                    <Link to="/inq" className={style.moreLink}>
+                      더보기
+                    </Link>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>
