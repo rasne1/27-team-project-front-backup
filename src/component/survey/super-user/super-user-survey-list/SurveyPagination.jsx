@@ -1,3 +1,5 @@
+import styles from "./css/superUserSurvey.module.css";
+
 const Pagination = ({ pagination, onPageChange }) => {
   const pages = Array.from(
     { length: pagination.endPage - pagination.startPage + 1 },
@@ -5,7 +7,7 @@ const Pagination = ({ pagination, onPageChange }) => {
   );
 
   return (
-    <div className="pagination">
+    <div className={styles.pagination}>
       <button
         type="button"
         disabled={!pagination.hasPrevPage}
@@ -38,4 +40,5 @@ const Pagination = ({ pagination, onPageChange }) => {
     </div>
   );
 };
+
 export default Pagination;

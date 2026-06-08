@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import styles from "./css/superUserSurvey.module.css";
 
 const TopArea = ({ onSearch }) => {
   const navigate = useNavigate();
@@ -13,8 +14,6 @@ const TopArea = ({ onSearch }) => {
 
   const onCreateNewSurveyClickHandler = () => {
     const currentPath = location.pathname;
-
-    // 예: /menu-2/EV-20260514-000003
     navigate(`${currentPath}/surveyCreate`);
   };
 
@@ -32,9 +31,9 @@ const TopArea = ({ onSearch }) => {
   };
 
   return (
-    <div className="top-area">
-      <form className="search-area" onSubmit={onSearchSubmitHandler}>
-        <div className="filter-group">
+    <div className={styles.topArea}>
+      <form className={styles.searchArea} onSubmit={onSearchSubmitHandler}>
+        <div className={styles.filterGroup}>
           <label>상태</label>
           <select
             name="svStatus"
@@ -56,7 +55,7 @@ const TopArea = ({ onSearch }) => {
           onChange={onSearchChangeHandler}
         />
 
-        <div className="date-group">
+        <div className={styles.dateGroup}>
           <label>기간</label>
           <input
             type="date"
@@ -74,21 +73,21 @@ const TopArea = ({ onSearch }) => {
         </div>
 
         <button type="submit">검색</button>
+        <div className={styles.buttonArea}>
+          <button
+            type="button"
+            className={styles.registerButton}
+            onClick={onCreateNewSurveyClickHandler}
+          >
+            새 설문 등록
+          </button>
+          <button type="button" className={styles.excelButton}>
+            엑셀 다운로드
+          </button>
+        </div>
       </form>
-
-      <div className="button-area">
-        <button
-          type="button"
-          className="register-button"
-          onClick={onCreateNewSurveyClickHandler}
-        >
-          새 설문 등록
-        </button>
-        <button type="button" className="excel-button">
-          엑셀 다운로드
-        </button>
-      </div>
     </div>
   );
 };
+
 export default TopArea;
