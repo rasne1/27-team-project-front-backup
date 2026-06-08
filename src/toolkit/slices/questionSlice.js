@@ -56,7 +56,6 @@ export const questionThunk = {
           error.response?.message || "문의 등록에 실패했습니다.";
         alert(`${errorMessage}`);
 
-        dispatcher(null);
         return false;
       }
     };
@@ -71,7 +70,7 @@ export const questionThunk = {
         const errorMessage =
           error.response?.message || "데이터를 불러오는 데 실패했습니다.";
         alert(`${errorMessage}`);
-        dispatcher(null);
+        dispatcher(questionAction.setQuestionDetail(null));
       }
     };
   },
@@ -85,7 +84,7 @@ export const questionThunk = {
         const errorMessage =
           error.response?.message || "유저 정보를 불러오는 데 실패했습니다.";
         alert(`${errorMessage}`);
-        dispatcher(null);
+        dispatcher(questionAction.setQuestionUserInfo(null));
       }
     };
   },
@@ -99,7 +98,7 @@ export const questionThunk = {
         const errorMessage =
           error.response?.message || "환경 목록을 불러오는 데 실패했습니다.";
         alert(`${errorMessage}`);
-        dispatcher(null);
+        dispatcher(questionAction.setEnvList([]));
       }
     };
   },

@@ -5,6 +5,7 @@ export default function AnswerBox({ detailData, answerList }) {
   if (!detailData) {
     return <></>;
   }
+
   const formatBytes = (bytes) => {
     if (bytes === 0) return "0 Bytes";
     const k = 1024;
@@ -17,7 +18,6 @@ export default function AnswerBox({ detailData, answerList }) {
     detailData.fileList?.filter((file) => file.fileId !== "NONE") || [];
 
   function AnswerItem({ answer }) {
-    // 코드에서 usrRole 비교해서 className 지정할 생각
     const isAdminReply = answer.writeRole.includes("ADMIN");
     const answerFiles =
       answer.fileList?.filter((file) => file.fileId !== "NONE") || [];
@@ -43,7 +43,7 @@ export default function AnswerBox({ detailData, answerList }) {
                   <li key={file.fileId}>
                     <button
                       type="button"
-                      className="file-download-link"
+                      className="file-download-link btn-download-item"
                       onClick={() => downloadFile(file.filePath, file.fileName)}
                     >
                       {file.fileName}{" "}
@@ -81,7 +81,7 @@ export default function AnswerBox({ detailData, answerList }) {
                   <li key={file.fileId}>
                     <button
                       type="button"
-                      className="file-download-link"
+                      className="file-download-link btn-download-item"
                       onClick={() => downloadFile(file.filePath, file.fileName)}
                     >
                       {file.fileName}{" "}
