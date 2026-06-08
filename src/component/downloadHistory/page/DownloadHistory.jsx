@@ -4,6 +4,7 @@ import { GridTable } from "../../template/GridTable";
 import style from "../css/HistoryList.module.css";
 import { usePaginationSearchParams } from "../../user-page/hook/usePaginationSearchParams";
 import { historyFetch } from "../../../https/downloadHistory/downloadHistoryFetch";
+import { FaqConfirmModal } from "../../faq/FaqConfirmModal";
 
 export const DownloadHistory = () => {
   const {
@@ -17,6 +18,7 @@ export const DownloadHistory = () => {
   const [historyList, setHistoryList] = useState([]);
   const [paginationInfo, setPaginationInfo] = useState();
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   const admIdRef = useRef();
   const dhTypeRef = useRef();
@@ -45,7 +47,7 @@ export const DownloadHistory = () => {
       setPaginationInfo(fetchResult.body.pagination || null);
 
       if (fetchResult.errors) {
-        alert(fetchResult.errors);
+        setError(fetchResult.errors);
       }
     } finally {
       setIsLoading(false);
@@ -82,6 +84,15 @@ export const DownloadHistory = () => {
 
   return (
     <div className={style.layout}>
+      {error && (
+        <FaqConfirmModal
+          title="오류"
+          content={error}
+          type="error"
+          onOkHandler={() => setError(null)}
+          onCancelHandler={() => setError(null)}
+        />
+      )}
       <h2>다운로드 이력 조회</h2>
 
       <div className={style.searchArea}>
