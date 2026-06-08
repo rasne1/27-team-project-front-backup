@@ -2,9 +2,13 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { Input } from "../../template/Input.jsx";
 import style from "./css/AdminList.module.css";
 import { GridTable } from "../../template/GridTable.jsx";
-import { adminSearchFetch } from "../../../https/user/adminFetch.js";
+import {
+  adminFetchExcelDownload,
+  adminSearchFetch,
+} from "../../../https/user/adminFetch.js";
 import { useNavigate } from "react-router-dom";
 import { usePaginationSearchParams } from "../hook/usePaginationSearchParams.js";
+import { UserConfirmModal } from "../components/super-user/UserConfirmModal.jsx";
 
 export const AdminList = () => {
   const navigate = useNavigate();
@@ -19,6 +23,9 @@ export const AdminList = () => {
   const [adminList, setAdminList] = useState([]);
   const [paginationInfo, setPaginationInfo] = useState();
   const [isLoading, setIsLoading] = useState(false);
+  const [modalInfo, setModalInfo] = useState(null);
+  const [reason, setReason] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const usrIdRef = useRef();
   const usrNameRef = useRef();
@@ -43,6 +50,7 @@ export const AdminList = () => {
 
     try {
       const fetchResult = await adminSearchFetch(searchRequestBody);
+
       if (fetchResult.message) {
         alert(fetchResult.message);
         return;
@@ -87,6 +95,39 @@ export const AdminList = () => {
     registDate: admin.admRegistDate ? admin.admRegistDate.split(" ")[0] : "-",
     modifyDate: admin.admModifyDate ? admin.admModifyDate.split(" ")[0] : "-",
   }));
+
+  const onDownloadHandler = async () => {
+    setModalInfo({ title: "사유" });
+  };
+
+  const onCancelHandler = async () => {
+    setReason("");
+    setErrorMessage("");
+    setModalInfo(null);
+  };
+
+  const excelDownloadButtonClickHandler = async () => {
+    if (!reason?.trim()) {
+      setErrorMessage("다운로드 사유를 입력해주세요.");
+      return;
+    }
+    try {
+      const appliedSearchKeyword = {
+        usrId: usrIdRef.current?.value || "",
+        usrName: usrNameRef.current?.value || "",
+        usrEmail: usrEmailRef.current?.value || "",
+        usrCompanyName: usrCompanyNameRef.current?.value || "",
+        startDate: startDateRef.current?.value || "",
+        endDate: endDateRef.current?.value || "",
+      };
+      await adminFetchExcelDownload(appliedSearchKeyword, reason);
+    } catch (e) {
+      alert("엑셀 다운로드에 실패했습니다.");
+    }
+    setReason("");
+    setErrorMessage("");
+    setModalInfo(null);
+  };
 
   return (
     <div className={style.layout}>
@@ -172,7 +213,12 @@ export const AdminList = () => {
       </div>
       <div className={style.footer}>
         <div>
-          <button className={`submit-btn ${style.footerBtn}`}>
+          <button
+            type="button"
+            className={`submit-btn ${style.footerBtn}`}
+            onClick={onDownloadHandler}
+            disabled={isLoading}
+          >
             Excel 다운로드
           </button>
         </div>
@@ -185,6 +231,15 @@ export const AdminList = () => {
           </button>
         </div>
       </div>
+      {modalInfo && (
+        <UserConfirmModal
+          onOkHandler={() => excelDownloadButtonClickHandler()}
+          onCancelHandler={() => onCancelHandler()}
+          reason={reason}
+          setReason={setReason}
+          errorMessage={errorMessage}
+        />
+      )}
     </div>
   );
 };

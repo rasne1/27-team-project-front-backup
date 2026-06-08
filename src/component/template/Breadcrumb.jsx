@@ -50,12 +50,12 @@ export const BreadcrumbItems = () => {
   }
 
   if (pathname.startsWith("/surveys/")) {
-    menuLogicName = "surveyList";
+    menuLogicName = "survey-list";
     title = "설문 응답";
   }
 
-  if (pathname === "/surveyCancel") {
-    menuLogicName = "surveyList";
+  if (pathname === "/survey-cancel") {
+    menuLogicName = "survey-list";
     title = "설문 취소";
   }
 
@@ -103,7 +103,7 @@ export const BreadcrumbItems = () => {
   }
 
   const linkMap = {
-    surveyList: "/surveyList",
+    surveyList: "/survey-list",
 
     "survey-list/demand": "/survey-list/demand",
     "survey-list/prepost": "/survey-list/prepost",
@@ -130,23 +130,20 @@ export const BreadcrumbItems = () => {
         alignItems: "center",
         gap: "0.5rem",
         padding: "1rem 1.5rem",
-      }}
-    >
+      }}>
       <Link
         to="/"
         style={{
           display: "flex",
           alignItems: "center",
           color: "#6b7280",
-        }}
-      >
+        }}>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           height="1.25rem"
           viewBox="0 -960 960 960"
           width="1.25rem"
-          fill="currentColor"
-        >
+          fill="currentColor">
           <path d="M240-200h120v-240h240v240h120v-360L480-740 240-560v360Zm-80 80v-480l320-240 320 240v480H520v-240h-80v240H160Zm320-350Z" />
         </svg>
       </Link>
@@ -165,15 +162,13 @@ export const BreadcrumbItems = () => {
               display: "flex",
               alignItems: "center",
               gap: "0.5rem",
-            }}
-          >
+            }}>
             <svg
               xmlns="http://www.w3.org/2000/svg"
               height="1rem"
               viewBox="0 -960 960 960"
               width="1rem"
-              fill="#9ca3af"
-            >
+              fill="#9ca3af">
               <path d="M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z" />
             </svg>
 

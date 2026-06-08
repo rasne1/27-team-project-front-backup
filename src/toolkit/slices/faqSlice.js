@@ -192,7 +192,6 @@ export const faqThunks = {
   categoryList(envParentId) {
     return async (dispatcher) => {
       const result = await fetchCategoryList(envParentId);
-      console.log(result);
       if (result.error) {
         dispatcher(faqActions.error(result.error));
         return;

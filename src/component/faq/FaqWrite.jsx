@@ -90,7 +90,7 @@ export const FaqWrite = ({
 
     setAnswer("");
 
-    await dispatcher(faqThunks.faqAdminList(envId));
+    await dispatcher(faqThunks.refreshAdmin(selectCategory, 1, 10));
 
     setEditFaq(null);
 

@@ -19,7 +19,7 @@ export const answerSlice = createSlice({
 export const answerAction = answerSlice.actions;
 
 export const answerThunk = {
-  write(questionId, content, files) {
+  write(questionId, content, files, topAnsId) {
     return async (dispatcher) => {
       const answerAddData = await fetchAddAnswer(
         // TODO: jwt 기능 생길 시 사용
@@ -27,6 +27,7 @@ export const answerThunk = {
         questionId,
         content,
         files,
+        topAnsId,
       );
       if (answerAddData.error || answerAddData.result === false) {
         alert(
