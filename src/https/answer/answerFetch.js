@@ -1,4 +1,4 @@
-export const fetchAddAnswer = async (qnaId, content, ansFiles) => {
+export const fetchAddAnswer = async (qnaId, content, ansFiles, topAnsId) => {
   const formData = new FormData();
   formData.append("qnaId", qnaId);
   formData.append("ansContent", content);
@@ -6,6 +6,9 @@ export const fetchAddAnswer = async (qnaId, content, ansFiles) => {
     formData.append("ansFiles", file);
   }
 
+  if (topAnsId && topAnsId !== null) {
+    formData.append("topAnsId", topAnsId);
+  }
   try {
     const fetchResult = await fetch(
       `http://${window.location.hostname}:8080/api/answer/write`,
@@ -19,6 +22,7 @@ export const fetchAddAnswer = async (qnaId, content, ansFiles) => {
     );
 
     const answerAddResult = await fetchResult.json();
+
     return answerAddResult;
   } catch (e) {
     return {

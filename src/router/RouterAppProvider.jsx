@@ -33,6 +33,7 @@ import { CourseMain } from "../component/course/CourseMain.jsx";
 import { CourseDetail } from "../component/course/components/CourseDetail.jsx";
 import { CourseCreate } from "../component/course/components/CourseCreate.jsx";
 import NotFoundView from "../component/notfound/NotFoundView.jsx";
+import { UserInquiryTable } from "../component/userInquiry/UserInquiryTable.jsx";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -154,6 +155,10 @@ export const RouterAppProvider = () => {
         {
           path: "/user/changePassword",
           element: <ChangePasswordView />,
+        },
+        {
+          path: "/question/inq",
+          element: <UserInquiryTable />,
         },
         {
           path: "excel",
