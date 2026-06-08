@@ -4,6 +4,7 @@ const ButtonArea = ({
   onNextClick,
   totalCount,
   onSubmitClick,
+  onTempSaveClick,
 }) => {
   return (
     <div className="button-area">
@@ -26,7 +27,11 @@ const ButtonArea = ({
       </button>
 
       <span></span>
-      <button type="button" className="btn save-button" onClick={onSubmitClick}>
+      <button
+        type="button"
+        className="btn save-button"
+        onClick={onTempSaveClick}
+      >
         임시 저장
       </button>
 
