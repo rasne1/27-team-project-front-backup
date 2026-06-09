@@ -192,9 +192,9 @@
 }
 
 .btnConfirm {
-  background-color: #f5a623;
-  border-color: #f5a623;
+  background-color: var(--color-blue);
   color: #fff;
+  border: none;
 }
 .btnDelete {
   border: 1px solid var(--color-red-dark);
