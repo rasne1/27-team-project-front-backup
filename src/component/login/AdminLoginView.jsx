@@ -24,11 +24,6 @@ export const AdminLoginView = () => {
         loginData,
       );
 
-      console.log(
-        "token payload =",
-        JSON.parse(atob(data.token.split(".")[1])),
-      );
-
       sessionStorage.setItem("accessToken", data.token);
 
       dispatch(loginInfoActions.setToken(data.token));

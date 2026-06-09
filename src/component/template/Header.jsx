@@ -107,6 +107,7 @@ export const Header = () => {
   const onClickUserLoginHandler = (e) => {
     e.preventDefault();
     dispatch(loginPageActions.openModal("LOGIN"));
+    if (asideToggle) dispatch(uiActions.changeAsideToggle());
   };
 
   const onClickUserLogoutHandler = () => {
@@ -125,6 +126,10 @@ export const Header = () => {
     setIsPasswordCheckModalOpen(false);
   };
 
+  const onClickHeaderMenuHandler = () => {
+    if (asideToggle) dispatch(uiActions.changeAsideToggle());
+  };
+
   const rootItem = menuList.find(
     (item) => item.envParentId === null || item.envParentId === "",
   );
@@ -139,11 +144,15 @@ export const Header = () => {
     <>
       <header>
         <div className="main-nav">
-          <Link to="/">
+          <Link to="/" onClick={onClickHeaderMenuHandler}>
             <img className="logo-img" src={logoImg} alt="logo 이미지" />
           </Link>
           {topMenu.map((menu) => (
-            <Link key={menu.envId} to={`/${generatePath(menu.envLogicName)}`}>
+            <Link
+              key={menu.envId}
+              to={`/${generatePath(menu.envLogicName)}`}
+              onClick={onClickHeaderMenuHandler}
+            >
               <div>{menu.envName}</div>
             </Link>
           ))}
@@ -157,7 +166,7 @@ export const Header = () => {
               >
                 로그인
               </span>
-              <Link to="/sign-up">
+              <Link to="/sign-up" onClick={onClickHeaderMenuHandler}>
                 <span>회원가입</span>
               </Link>
             </>

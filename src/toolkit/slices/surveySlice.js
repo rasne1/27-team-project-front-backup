@@ -150,7 +150,6 @@ export const surveyThunks = {
         alert(result.errors);
         return;
       }
-      console.log("이메일 발송 완료");
     };
   },
   refresh(searchKeyword) {
@@ -257,7 +256,6 @@ export const surveyThunks = {
       if (result.errors) {
         alert(result.errors);
       }
-      console.log("저장 완료:", result);
     };
   },
   getMemberSurveyList(searchParams) {
@@ -331,7 +329,6 @@ export const surveyThunks = {
   //     if (result.errors) {
   //       alert(result.errors);
   //     }
-  //     console.log("수정 완료:", result);
   //   };
   // },
 };

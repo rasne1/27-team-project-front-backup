@@ -24,7 +24,6 @@ const UserMyPage = () => {
       setIsLoading(true);
       try {
         const result = await userFetchMyInfo();
-        console.log("result", result);
         if (result.errors || !result.body) {
           alert(result.errors || "내 정보를 찾을 수 없습니다.");
           return;

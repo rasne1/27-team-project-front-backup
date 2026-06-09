@@ -72,22 +72,18 @@ export const Calendar = () => {
     <div className={`${style.infoSection} ${style.calendarSection}`}>
       <div className={style.calendarTitleRow}>
         <p
-          className={`${style.infoSectionTitle} ${style.calendarSectionTitle}`}>
+          className={`${style.infoSectionTitle} ${style.calendarSectionTitle}`}
+        >
           달력
         </p>
 
         <div className={style.calendarControl}>
           <button
             type="button"
-            className={`${style.calendarNavBtn} ${style.calendarTodayBtn}`}
-            onClick={goToday}>
-            오늘
-          </button>
-          <button
-            type="button"
             className={style.calendarNavBtn}
             onClick={() => moveMonth(-1)}
-            aria-label="이전 달">
+            aria-label="이전 달"
+          >
             ‹
           </button>
           <span className={style.calendarMonth}>{monthLabel}</span>
@@ -95,10 +91,18 @@ export const Calendar = () => {
             type="button"
             className={style.calendarNavBtn}
             onClick={() => moveMonth(1)}
-            aria-label="다음 달">
+            aria-label="다음 달"
+          >
             ›
           </button>
         </div>
+        <button
+          type="button"
+          className={`${style.calendarNavBtn} ${style.calendarTodayBtn}`}
+          onClick={goToday}
+        >
+          오늘
+        </button>
       </div>
 
       <hr className={style.infoSectionDivider} />
@@ -120,7 +124,8 @@ export const Calendar = () => {
             ]
               .filter(Boolean)
               .join(" ")}
-            aria-current={cell.isToday ? "date" : undefined}>
+            aria-current={cell.isToday ? "date" : undefined}
+          >
             {cell.day}
           </span>
         ))}
