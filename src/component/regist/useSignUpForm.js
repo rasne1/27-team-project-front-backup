@@ -344,7 +344,6 @@ export const useSignUpForm = (role) => {
       }
 
       navigate("/");
-      dispatch(loginPageActions.openModal());
     }
   };
 

@@ -26,6 +26,7 @@ import QuestionCreateMain from "../component/questions/components/QuestionCreate
 import ChangePasswordView from "../component/login/ChangePasswordView.jsx";
 import SurveyMain from "../component/survey/client/client-response-survey/SurveyMain.jsx";
 import SurveyListMain from "../component/survey/client/client-survey-list/SurveyListMain.jsx";
+import SurveyResponseResultMain from "../component/survey/client/client-response-search/SurveySearchMain.jsx";
 import SurveyCancelMain from "../component/survey/client/client-response-cancel/SurveyCancelMain.jsx";
 import { DownloadHistory } from "../component/downloadHistory/page/DownloadHistory.jsx";
 import LoginHistoryList from "../component/login/LoginHistoryList.jsx";
@@ -34,6 +35,7 @@ import { CourseDetail } from "../component/course/components/CourseDetail.jsx";
 import { CourseCreate } from "../component/course/components/CourseCreate.jsx";
 import NotFoundView from "../component/notfound/NotFoundView.jsx";
 import { UserInquiryTable } from "../component/userInquiry/UserInquiryTable.jsx";
+import AdminApproval from "../component/regist/AdminApproval.jsx";
 
 export const RouterAppProvider = () => {
   const menuEnv = useSelector((state) => state.ui.menu);
@@ -145,6 +147,10 @@ export const RouterAppProvider = () => {
           element: <SurveyCancelMain />,
         },
         {
+          path: "/surveys/:svId/result",
+          element: <SurveyResponseResultMain />,
+        },
+        {
           path: "answer",
           children: [{ path: "api/question/:qnaId", element: <AnswerMain /> }],
         },
@@ -179,6 +185,10 @@ export const RouterAppProvider = () => {
         {
           path: "course/create",
           element: <CourseCreate />,
+        },
+        {
+          path: "admin-regist-list",
+          element: <AdminApproval />,
         },
         ...routes,
         {
