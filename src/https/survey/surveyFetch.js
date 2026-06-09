@@ -143,6 +143,17 @@ export const fetchSurveyCompareStat = async (svId) => {
   }
 };
 
+export const fetchSurveyCompareTextAnswer = async (svId) => {
+  try {
+    return await fetchWrapper.get(
+      `http://${window.location.hostname}:8080/api/survey-preview/${svId}/compare-text-answer`,
+    );
+  } catch (e) {
+    console.error(e);
+    return { result: [], error: "비교 입력형 조회 실패" };
+  }
+};
+
 // status 상태 변경
 export const fetchUpdateSurveyStatus = async (svId, svStatus) => {
   const response = await fetchWrapper.patch(

@@ -109,7 +109,7 @@
 
 .previewChartArea {
   width: 100%;
-  height: 12rem;
+  height: 10rem;
   position: relative;
   padding: 0.5rem;
 }
@@ -156,10 +156,6 @@
   margin-top: 1.5rem;
 }
 
-/* .rankingTable {
-  margin-top: 1.5rem;
-} */
-
 .gapUp {
   color: #2563eb;
   font-weight: 700;
@@ -170,21 +166,12 @@
   font-weight: 700;
 }
 
-/* .upText {
-  color: #2563eb;
-  font-weight: 700;
-}
-
-.downText {
-  color: #dc2626;
-  font-weight: 700;
-} */
-
 .questionCardList {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 1rem;
   margin-top: 1.5rem;
+  align-items: start;
 }
 
 .questionCard {
