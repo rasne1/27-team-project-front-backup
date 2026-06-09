@@ -49,10 +49,10 @@ export const FindPasswordView = () => {
   return (
     <AuthLayout title="비밀번호 찾기">
       <form ref={formAreaRef} onSubmit={(e) => e.preventDefault()}>
-        <Input label="회사명" name="usrCompanyName" />
-        <Input label="회원명" name="usrName" />
-        <Input label="이메일" name="usrEmail" />
-        <Input label="아이디" name="usrId" />
+        <Input label="회사명" name="usrCompanyName" autocomplete="off" />
+        <Input label="회원명" name="usrName" autocomplete="off" />
+        <Input label="이메일" name="usrEmail" autocomplete="off" />
+        <Input label="아이디" name="usrId" autocomplete="off" />
         <div className={styles.buttonRow}>
           <button className={styles.loginBtn} onClick={onClickSubmitButton}>
             비밀번호 찾기
