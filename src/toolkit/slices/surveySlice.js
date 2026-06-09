@@ -128,7 +128,7 @@ export const surveyThunks = {
   getParticipantList(svId) {
     return async (dispatcher) => {
       const participantList = await fetchParticipantList(svId);
-      dispatcher(surveyActions.setParticipants(participantList.result));
+      dispatcher(surveyActions.setParticipants(participantList));
       if (participantList.errors) {
         alert(participantList.errors);
       }
