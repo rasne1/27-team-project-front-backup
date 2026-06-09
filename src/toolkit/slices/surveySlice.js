@@ -19,6 +19,7 @@ import {
   fetchAllUsers,
   fetchSurveyCompareStat,
   createSurveyTargets,
+  fetchSurveyCompareTextAnswer,
 } from "../../https/survey/surveyFetch";
 import { fetchWrapper } from "../../component/login/utils/fetchWrapper";
 import { userFetch } from "../../https/user/userFetch";
@@ -51,6 +52,8 @@ export const surveySlice = createSlice({
     surveyCompareStat1: [],
     surveyCompareStat2: [],
     allSurveys: [],
+    surveyCompareTextAnswer1: [],
+    surveyCompareTextAnswer2: [],
   },
   reducers: {
     addSurvey: (state, action) => {
@@ -118,6 +121,12 @@ export const surveySlice = createSlice({
     },
     setAllSurveys: (state, action) => {
       state.allSurveys = action.payload;
+    },
+    setSurveyCompareTextAnswer1: (state, action) => {
+      state.surveyCompareTextAnswer1 = action.payload;
+    },
+    setSurveyCompareTextAnswer2: (state, action) => {
+      state.surveyCompareTextAnswer2 = action.payload;
     },
   },
 });
@@ -237,13 +246,22 @@ export const surveyThunks = {
   getSurveyCompareStat1(svId) {
     return async (dispatcher) => {
       const response = await fetchSurveyCompareStat(svId);
-      dispatcher(surveyActions.setSurveyCompareStat1(response.result ?? []));
+      dispatcher(
+        surveyActions.setSurveyCompareStat1(
+          Array.isArray(response) ? response : (response.result ?? []),
+        ),
+      );
     };
   },
+
   getSurveyCompareStat2(svId) {
     return async (dispatcher) => {
       const response = await fetchSurveyCompareStat(svId);
-      dispatcher(surveyActions.setSurveyCompareStat2(response.result ?? []));
+      dispatcher(
+        surveyActions.setSurveyCompareStat2(
+          Array.isArray(response) ? response : (response.result ?? []),
+        ),
+      );
     };
   },
 
@@ -318,7 +336,27 @@ export const surveyThunks = {
       const response = await fetchWrapper.get(
         `http://${window.location.hostname}:8080/api/surveys?currentPage=1&pageSize=999`,
       );
-      dispatcher(surveyActions.setAllSurveys(response.result ?? []));
+      dispatcher(surveyActions.setAllSurveys(response.result?.result ?? []));
+    };
+  },
+  getSurveyCompareTextAnswer1(svId) {
+    return async (dispatcher) => {
+      const response = await fetchSurveyCompareTextAnswer(svId);
+      dispatcher(
+        surveyActions.setSurveyCompareTextAnswer1(
+          Array.isArray(response) ? response : (response.result ?? []),
+        ),
+      );
+    };
+  },
+  getSurveyCompareTextAnswer2(svId) {
+    return async (dispatcher) => {
+      const response = await fetchSurveyCompareTextAnswer(svId);
+      dispatcher(
+        surveyActions.setSurveyCompareTextAnswer2(
+          Array.isArray(response) ? response : (response.result ?? []),
+        ),
+      );
     };
   },
 

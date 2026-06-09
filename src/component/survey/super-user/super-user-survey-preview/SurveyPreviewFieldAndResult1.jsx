@@ -69,7 +69,6 @@ const SurveyPreviewFieldAndResult1 = ({
       <thead>
         <tr>
           <th>구분</th>
-
           {questions?.map((question, index) => (
             <th key={question.qstContent}>Q{index + 1}</th>
           ))}
@@ -78,8 +77,7 @@ const SurveyPreviewFieldAndResult1 = ({
 
       <tbody>
         <tr>
-          <td>훈련기관</td>
-
+          <td>현재</td>
           {questions?.map((question) => (
             <td key={question.qstContent}>
               {calculateAverage(question.qstContent)}
@@ -90,7 +88,7 @@ const SurveyPreviewFieldAndResult1 = ({
         {compareData1 && (
           <>
             <tr>
-              <td>{compareData1.previousYear}년 전체</td>
+              <td>{compareData1.previousYear}년</td>
 
               {questions?.map((question) => (
                 <td key={question.qstContent}>
@@ -119,7 +117,7 @@ const SurveyPreviewFieldAndResult1 = ({
         {compareData2 && (
           <>
             <tr>
-              <td>{compareData2.previousYear}년 전체</td>
+              <td>{compareData2.previousYear}년</td>
               {questions?.map((question) => (
                 <td key={question.qstContent}>
                   {compareData2[question.qstContent] ?? "-"}

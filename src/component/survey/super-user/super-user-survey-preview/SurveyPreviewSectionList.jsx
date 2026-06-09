@@ -7,9 +7,12 @@ const PreviewSectionList = ({
   surveyTextAnswer,
   surveyCompareStat1,
   surveyCompareStat2,
+  surveyCompareTextAnswer1,
+  surveyCompareTextAnswer2,
   comparesvId1,
   comparesvId2,
   surveys,
+  surveyDetail,
 }) => {
   return (
     <div className={styles.previewSectionList}>
@@ -22,9 +25,12 @@ const PreviewSectionList = ({
           surveyTextAnswer={surveyTextAnswer}
           surveyCompareStat1={surveyCompareStat1}
           surveyCompareStat2={surveyCompareStat2}
+          surveyCompareTextAnswer1={surveyCompareTextAnswer1}
+          surveyCompareTextAnswer2={surveyCompareTextAnswer2}
           comparesvId1={comparesvId1}
           comparesvId2={comparesvId2}
           surveys={surveys}
+          surveyDetail={surveyDetail}
         />
       ))}
     </div>
