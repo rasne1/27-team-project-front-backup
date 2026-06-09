@@ -47,7 +47,6 @@ function AnswerMain() {
       ? answerList[answerList.length - 1].ansId
       : null;
 
-  // 💡 [수정] 조건문보다 위쪽으로 배치하여 항상 동일한 순서로 호출되도록 보장합니다.
   const handleSubmit = useCallback(
     async (e) => {
       e.preventDefault();
@@ -94,7 +93,6 @@ function AnswerMain() {
     ],
   );
 
-  // 💡 [수정] 모든 훅 선언이 완벽히 끝난 지점(최하단)에 데이터 검증 예외 처리를 둡니다.
   if (!detailData) {
     return (
       <div className={style.viewWrap}>
