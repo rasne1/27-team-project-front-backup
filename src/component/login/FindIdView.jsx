@@ -31,7 +31,6 @@ export const FindIdView = () => {
         `http://${currentIp}:8080/api/user/findId`,
         findIdData,
       );
-      console.log(response);
 
       if (response.success) {
         dispatch(
