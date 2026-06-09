@@ -154,6 +154,7 @@ export const CourseMain = () => {
             "종료일",
             "등록일",
           ]}
+          totalCountUnit="개"
           data={mappedCourseList}
           paginationInfo={paginationInfo}
           totalCountLabel="강의"
