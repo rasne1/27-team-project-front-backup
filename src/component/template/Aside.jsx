@@ -119,13 +119,8 @@ export const Aside = () => {
       <aside className={asideToggle ? "open" : ""}>
         <div className="aside-content">{asideMenuAdder()}</div>
         {!token && (
-          <div className="admin-area">
-            <div className="admin-login" onClick={onClickAdminLoginHandler}>
-              관리자 로그인
-            </div>
-            <Link to="/admin-regist">
-              <div className="admin-login">관리자 가입</div>
-            </Link>
+          <div className="admin-login" onClick={onClickAdminLoginHandler}>
+            관리자 로그인
           </div>
         )}
       </aside>

@@ -22,7 +22,6 @@ const SurveySearchMain = () => {
     const loadSurveyResult = async () => {
       try {
         const response = await fetchSurveyResponseResult(svId);
-        console.log("응답 결과 조회 response:", response);
         if (ignore) {
           return;
         }
