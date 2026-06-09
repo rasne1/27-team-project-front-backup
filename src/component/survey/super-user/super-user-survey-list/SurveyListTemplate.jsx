@@ -106,7 +106,11 @@ const SurveyListTemplate = ({ envId, envIds }) => {
         </NavLink>
       </nav>
 
-      <TopArea onSearch={onSearchHandler} envCondition={envCondition} />
+      <TopArea
+        onSearch={onSearchHandler}
+        envCondition={envCondition}
+        pagination={pagination}
+      />
       <TableArea />
       <Pagination pagination={pagination} onPageChange={onPageChangeHandler} />
     </div>

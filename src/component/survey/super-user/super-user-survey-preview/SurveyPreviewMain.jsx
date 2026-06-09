@@ -23,6 +23,8 @@ const SurveyPreviewMain = () => {
     allSurveys,
     surveyCompareStat1,
     surveyCompareStat2,
+    surveyCompareTextAnswer1,
+    surveyCompareTextAnswer2,
   } = useSelector((state) => state.survey);
 
   useEffect(() => {
@@ -65,12 +67,14 @@ const SurveyPreviewMain = () => {
   useEffect(() => {
     if (comparesvId1) {
       dispatch(surveyThunks.getSurveyCompareStat1(comparesvId1));
+      dispatch(surveyThunks.getSurveyCompareTextAnswer1(comparesvId1));
     }
   }, [comparesvId1, dispatch]);
 
   useEffect(() => {
     if (comparesvId2) {
       dispatch(surveyThunks.getSurveyCompareStat2(comparesvId2));
+      dispatch(surveyThunks.getSurveyCompareTextAnswer2(comparesvId2));
     }
   }, [comparesvId2, dispatch]);
 
@@ -130,7 +134,7 @@ const SurveyPreviewMain = () => {
         <section className={styles.previewSectionArea}>
           <div className={styles.previewSectionTitle}>비교 설문 선택</div>
           <div className={styles.compareSelectArea}>
-            <label>작년 비교 설문: </label>
+            <label>비교 설문: </label>
             <select
               value={comparesvId1 ?? ""}
               onChange={(e) => setComparesvId1(e.target.value || null)}
@@ -141,12 +145,12 @@ const SurveyPreviewMain = () => {
                 .map((sv) => (
                   <option key={sv.svId} value={sv.svId}>
                     {sv.svTitle}
-                    {autoMatchedIds.prev1 === sv.svId ? "자동매칭" : ""}
+                    {autoMatchedIds.prev1 === sv.svId ? "" : ""}
                   </option>
                 ))}
             </select>
 
-            <label>재작년 비교 설문: </label>
+            <label>비교 설문: </label>
             <select
               value={comparesvId2 ?? ""}
               onChange={(e) => setComparesvId2(e.target.value || null)}
@@ -157,7 +161,7 @@ const SurveyPreviewMain = () => {
                 .map((sv) => (
                   <option key={sv.svId} value={sv.svId}>
                     {sv.svTitle}
-                    {autoMatchedIds.prev2 === sv.svId ? "자동매칭" : ""}
+                    {autoMatchedIds.prev2 === sv.svId ? "" : ""}
                   </option>
                 ))}
             </select>
@@ -171,6 +175,8 @@ const SurveyPreviewMain = () => {
           surveyTextAnswer={surveyTextAnswer}
           surveyCompareStat1={surveyCompareStat1}
           surveyCompareStat2={surveyCompareStat2}
+          surveyCompareTextAnswer1={surveyCompareTextAnswer1}
+          surveyCompareTextAnswer2={surveyCompareTextAnswer2}
           comparesvId1={comparesvId1}
           comparesvId2={comparesvId2}
           surveys={allSurveys}

@@ -17,7 +17,6 @@ const calculateAverage = (rows) => {
 
   rows.forEach((row) => {
     const score = scoreMap[row.optContent];
-
     if (!score) return;
     const count = Number(row.answCount ?? 0);
     totalScore += score * count;
@@ -34,6 +33,8 @@ const PreviewSection = ({
   surveyTextAnswer,
   surveyCompareStat1,
   surveyCompareStat2,
+  surveyCompareTextAnswer1,
+  surveyCompareTextAnswer2,
   comparesvId1,
   comparesvId2,
   surveys,
@@ -104,19 +105,27 @@ const PreviewSection = ({
     return result;
   })();
 
+  const compareTextAnswers1 = (surveyCompareTextAnswer1 ?? []).filter(
+    (row) => row.ptTitle === section.title,
+  );
+
+  const compareTextAnswers2 = (surveyCompareTextAnswer2 ?? []).filter(
+    (row) => row.ptTitle === section.title,
+  );
+
   return (
     <section className={styles.previewSectionArea}>
       <div className={styles.previewSectionTitle}>{section.title}</div>
 
       <SurveyPreviewFieldAndResult1
         sectionStat={sectionStat}
-        questions={section.questions}
+        questions={scaleQuestions}
         compareData1={compareData1}
         compareData2={compareData2}
       />
 
       <div className={styles.questionCardList}>
-        {section.questions.map((question, index) => {
+        {scaleQuestions.map((question, index) => {
           const questionStat = sectionStat.filter(
             (row) => row.qstContent === question.qstContent,
           );
@@ -142,18 +151,15 @@ const PreviewSection = ({
                 <div className={styles.questionTitle}>
                   {index + 1}. {question.qstContent}
                 </div>
-
                 <div className={styles.questionMeta}>
                   <span className={styles.questionBadge}>
                     응답자 {totalCount}명
                   </span>
-
                   <span className={styles.questionBadge}>
                     평균점수 {calculateAverage(questionStat)}점
                   </span>
                 </div>
               </div>
-
               {chartAnswers.length > 0 && (
                 <div className={styles.previewChartArea}>
                   <BarChart answers={chartAnswers} />
@@ -207,6 +213,20 @@ const PreviewSection = ({
             textAnswers={textAnswers.filter((row) =>
               textQuestions.some((q) => q.qstContent === row.qstContent),
             )}
+          />
+        )}
+
+        {comparesvId1 && compareTextAnswers1.length > 0 && (
+          <PreviewTextAnswerBox
+            textAnswers={compareTextAnswers1}
+            label="비교 설문 1 입력형 답변"
+          />
+        )}
+
+        {comparesvId2 && compareTextAnswers2.length > 0 && (
+          <PreviewTextAnswerBox
+            textAnswers={compareTextAnswers2}
+            label="비교 설문 2 입력형 답변"
           />
         )}
       </div>

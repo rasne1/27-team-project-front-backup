@@ -3,7 +3,7 @@ import { useState } from "react";
 import { fetchSurveyExcel } from "../../../../https/survey/surveyFetch";
 import styles from "./css/superUserSurvey.module.css";
 
-const TopArea = ({ onSearch, envCondition }) => {
+const TopArea = ({ onSearch, envCondition, pagination }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchKeyword, setSearchKeyword] = useState({
@@ -36,6 +36,8 @@ const TopArea = ({ onSearch, envCondition }) => {
       const blob = await fetchSurveyExcel({
         ...searchKeyword,
         ...envCondition,
+        currentPage: pagination.currentPage,
+        pageSize: pagination.pageSize,
       });
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");

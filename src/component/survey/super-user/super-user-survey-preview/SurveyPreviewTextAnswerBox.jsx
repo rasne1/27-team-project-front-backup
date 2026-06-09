@@ -1,8 +1,8 @@
 import styles from "./css/surveyPreview.module.css";
 
-const PreviewTextAnswerBox = ({ textAnswers }) => {
+const PreviewTextAnswerBox = ({ textAnswers, label }) => {
   const validAnswers = (textAnswers ?? []).filter(
-    (item) => item.answContent && item.answContent.trim() !== "",
+    (item) => item.answText && item.answText.trim() !== "",
   );
 
   if (validAnswers.length === 0) {
@@ -11,7 +11,9 @@ const PreviewTextAnswerBox = ({ textAnswers }) => {
 
   return (
     <div className={styles.previewAnswerBox}>
-      <div className={styles.previewAnswerTitle}>입력형 응답 결과</div>
+      <div className={styles.previewAnswerTitle}>
+        {label ?? "입력형 응답 결과"}
+      </div>
 
       <div className={styles.previewAnswerList}>
         {validAnswers.map((answer, index) => (
@@ -19,10 +21,7 @@ const PreviewTextAnswerBox = ({ textAnswers }) => {
             <div className={styles.previewAnswerQuestion}>
               {answer.qstContent}
             </div>
-
-            <div className={styles.previewAnswerContent}>
-              {answer.answContent}
-            </div>
+            <div className={styles.previewAnswerContent}>{answer.answText}</div>
           </div>
         ))}
       </div>

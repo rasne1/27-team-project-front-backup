@@ -7,6 +7,8 @@ const PreviewSectionList = ({
   surveyTextAnswer,
   surveyCompareStat1,
   surveyCompareStat2,
+  surveyCompareTextAnswer1,
+  surveyCompareTextAnswer2,
   comparesvId1,
   comparesvId2,
   surveys,
@@ -22,6 +24,8 @@ const PreviewSectionList = ({
           surveyTextAnswer={surveyTextAnswer}
           surveyCompareStat1={surveyCompareStat1}
           surveyCompareStat2={surveyCompareStat2}
+          surveyCompareTextAnswer1={surveyCompareTextAnswer1}
+          surveyCompareTextAnswer2={surveyCompareTextAnswer2}
           comparesvId1={comparesvId1}
           comparesvId2={comparesvId2}
           surveys={surveys}
