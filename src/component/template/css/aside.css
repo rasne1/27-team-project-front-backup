@@ -139,12 +139,6 @@ aside .aside-content .menu-group > a span {
   justify-content: space-between;
 }
 
-.admin-area {
-  display: flex;
-  justify-content: space-evenly;
-  font-size: 1rem;
-}
-
 .admin-login {
   text-align: center;
   padding: 16px 20px;

@@ -64,9 +64,9 @@ export const FindIdView = () => {
   return (
     <AuthLayout title="아이디 찾기">
       <form ref={formAreaRef} onSubmit={(e) => e.preventDefault()}>
-        <Input label="회사명" name="usrCompanyName" />
-        <Input label="회원명" name="usrName" />
-        <Input label="이메일" name="usrEmail" />
+        <Input label="회사명" name="usrCompanyName" autocomplete="off" />
+        <Input label="회원명" name="usrName" autocomplete="off" />
+        <Input label="이메일" name="usrEmail" autocomplete="off" />
         <div className={styles.buttonRow}>
           <button className={styles.loginBtn} onClick={onClickSubmitButton}>
             아이디 찾기

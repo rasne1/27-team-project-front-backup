@@ -83,9 +83,7 @@ const ChangePasswordView = () => {
 
   if (isValidating) {
     return (
-      <div style={{ textAlign: "center", marginTop: "100px" }}>
-        링크 유효성을 검증하고 있습니다...
-      </div>
+      <div className={styles.validate}>링크 유효성을 검증하고 있습니다...</div>
     );
   }
 
@@ -107,6 +105,7 @@ const ChangePasswordView = () => {
               name="newPassword"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              autocomplete="off"
               required
             />
 
@@ -116,6 +115,7 @@ const ChangePasswordView = () => {
               name="newPasswordCheck"
               value={passwordCheck}
               onChange={(e) => setPasswordCheck(e.target.value)}
+              autocomplete="off"
               required
             />
 

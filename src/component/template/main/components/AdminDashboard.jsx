@@ -30,8 +30,9 @@ export const AdminDashboard = () => {
       const [reportRes, trendRes] = await Promise.all([
         adminAiReportFetch(),
         adminSkillTrendFetch(),
-        dispatch(surveyThunks.fetchSurveyList({ pageNo: 1, pageSize: 10 })),
+        dispatch(surveyThunks.refresh({ pageNo: 1, pageSize: 10 })),
       ]);
+
       setAiReport(reportRes);
       setSkillTrend(trendRes);
     } catch (e) {
@@ -56,6 +57,7 @@ export const AdminDashboard = () => {
       console.error("AI 분석 실행 실패", e);
     } finally {
       setRefreshing(false);
+      window.location.reload();
     }
   };
 
