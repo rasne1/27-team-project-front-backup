@@ -336,7 +336,6 @@ export const surveyThunks = {
       const response = await fetchWrapper.get(
         `http://${window.location.hostname}:8080/api/surveys?currentPage=1&pageSize=999`,
       );
-      console.log("getAllSurveys response:", response);
       dispatcher(surveyActions.setAllSurveys(response.result?.result ?? []));
     };
   },
