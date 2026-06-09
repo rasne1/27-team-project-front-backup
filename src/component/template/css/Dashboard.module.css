@@ -327,19 +327,16 @@
 
 .statusReady {
   border: 1px solid #d1d5db;
-  background-color: #e5e7eb;
   color: #4b5563;
 }
 
 .statusDone {
   border: 1px solid #bbf7d0;
-  background-color: #dcfce7;
   color: #16a34a;
 }
 
 .statusCancel {
   border: 1px solid #fecaca;
-  background-color: #fee2e2;
   color: #dc2626;
 }
 
@@ -377,21 +374,23 @@
 }
 /*설문*/
 .calendarSection {
-  width: 80%;
+  width: 100%;
   /* margin-left: auto; */
-  margin-right: auto;
+  margin: auto;
 }
 
 .calendarTitleRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: center;
+  position: relative;
   margin-bottom: 8px;
 }
 
 .calendarSectionTitle {
   margin: 0;
+  position: absolute;
+  left: 0;
 }
 
 .calendarControl {
@@ -413,6 +412,8 @@
 }
 
 .calendarTodayBtn {
+  position: absolute;
+  right: 56px;
   width: auto;
   height: 28px;
   border: 1px solid #ddd;
@@ -439,6 +440,8 @@
 }
 
 .calendarGrid {
+  width: 80%;
+  margin: auto;
   position: relative;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));

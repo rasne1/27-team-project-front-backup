@@ -55,7 +55,6 @@ export const fetchTargetSurveyList = async ({
     `${getSurveyApiBaseUrl()}/target?${params.toString()}`,
   );
 
-  // console.log("fetchTargetSurveyList response:", response);
   return response;
 };
 

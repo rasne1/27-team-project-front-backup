@@ -98,6 +98,7 @@ export const UserMyPageEdit = ({
 
   const handleSave = async () => {
     const success = await skillListRef.current?.save();
+    onCancel();
     if (success === false) return;
     onComplete(null);
   };

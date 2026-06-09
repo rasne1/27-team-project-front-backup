@@ -144,9 +144,9 @@ const UserDashboardSurvey = ({ style }) => {
   };
 
   const getSurveyActionClass = (action) => {
-    if (action === "응답취소") return style.cancelBtn;
-    if (action === "이어하기") return style.continueBtn;
-    if (action === "응답하기") return style.answerBtn;
+    if (action === "응답취소") return "cancel-btn";
+    if (action === "이어하기") return "ok-btn";
+    if (action === "응답하기") return "ok-btn";
     return "";
   };
 

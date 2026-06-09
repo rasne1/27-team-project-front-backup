@@ -1,6 +1,19 @@
+import { useSelector } from "react-redux";
 import style from "../css/CourseDetail.module.css";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 export const CourseView = ({ course, onEdit }) => {
+  const token = useSelector((state) => state.loginInfo.token);
+  const [roles, setRoles] = useState();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (token) {
+      setRoles(JSON.parse(atob(token.split(".")[1])).roles);
+    }
+  }, [token]);
+
   return (
     <div className={style.layout}>
       <div className={style.header}>
@@ -69,8 +82,20 @@ export const CourseView = ({ course, onEdit }) => {
       <div className={style.divider} />
 
       <div className={style.buttonGroup}>
-        <button className="cancel-btn">삭제</button>
-        <button onClick={onEdit}>수정</button>
+        <button onClick={() => navigate(-1)}>목록으로</button>
+        {token &&
+          (roles?.includes("020100") || roles?.includes("020200") ? (
+            <>
+              <button className="cancel-btn">삭제</button>
+              <button onClick={onEdit} className="ok-btn">
+                수정
+              </button>
+            </>
+          ) : (
+            <>
+              <button>신청하기</button>
+            </>
+          ))}
       </div>
     </div>
   );
