@@ -1,5 +1,4 @@
 const Pagination = ({ pagination, onPageClick }) => {
-  // console.log("Pagination props:", pagination);
   return (
     <div className="pagination">
       {pagination.hasPrevPage && (
