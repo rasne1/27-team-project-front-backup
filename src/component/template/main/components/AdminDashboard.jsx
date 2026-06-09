@@ -30,7 +30,7 @@ export const AdminDashboard = () => {
       const [reportRes, trendRes] = await Promise.all([
         adminAiReportFetch(),
         adminSkillTrendFetch(),
-        dispatch(surveyThunks.fetchSurveyList({ pageNo: 1, pageSize: 10 })),
+        dispatch(surveyThunks.refresh({ pageNo: 1, pageSize: 10 })),
       ]);
       setAiReport(reportRes);
       setSkillTrend(trendRes);
