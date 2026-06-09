@@ -16,7 +16,6 @@ const AdminApproval = () => {
 
       setRegistList(result?.registList || result || []);
     } catch (error) {
-      console.error("목록 조회 중 찐빠 발생:", error);
       alert(
         error.response?.message || "가입 대기 목록을 불러오는 데 실패했습니다.",
       );
