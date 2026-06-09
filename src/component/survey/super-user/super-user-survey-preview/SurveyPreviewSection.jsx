@@ -38,6 +38,7 @@ const PreviewSection = ({
   comparesvId1,
   comparesvId2,
   surveys,
+  surveyDetail,
 }) => {
   const sectionStat = (surveyStat ?? []).filter(
     (row) => row.ptTitle === section.title,
@@ -112,7 +113,59 @@ const PreviewSection = ({
   const compareTextAnswers2 = (surveyCompareTextAnswer2 ?? []).filter(
     (row) => row.ptTitle === section.title,
   );
+  const currentYear = surveyDetail?.svStartDate
+    ? new Date(surveyDetail.svStartDate).getFullYear()
+    : "올해";
 
+  const compareYear1 = comparesvId1
+    ? new Date(
+        (surveys ?? []).find((sv) => sv.svId === comparesvId1)?.svStartDate,
+      ).getFullYear()
+    : null;
+
+  const compareYear2 = comparesvId2
+    ? new Date(
+        (surveys ?? []).find((sv) => sv.svId === comparesvId2)?.svStartDate,
+      ).getFullYear()
+    : null;
+
+  const buildDatasets = (currentAnswers, question) => {
+    const ds = [
+      { name: `${currentYear}`, color: "#3b82f6", answers: currentAnswers },
+    ];
+
+    if (comparesvId1 && surveyCompareStat1?.length) {
+      const sectionCompare1 = surveyCompareStat1.filter(
+        (r) => r.ptTitle === section.title,
+      );
+      const answers1 = sectionCompare1
+        .filter((r) => r.qstContent === question.qstContent && r.optContent)
+        .map((r) => ({ label: r.optContent, count: Number(r.answCount ?? 0) }));
+      if (answers1.length)
+        ds.push({
+          name: `${compareYear1}년`,
+          color: "#60a5fa",
+          answers: answers1,
+        });
+    }
+
+    if (comparesvId2 && surveyCompareStat2?.length) {
+      const sectionCompare2 = surveyCompareStat2.filter(
+        (r) => r.ptTitle === section.title,
+      );
+      const answers2 = sectionCompare2
+        .filter((r) => r.qstContent === question.qstContent && r.optContent)
+        .map((r) => ({ label: r.optContent, count: Number(r.answCount ?? 0) }));
+      if (answers2.length)
+        ds.push({
+          name: `${compareYear2}년`,
+          color: "#bfdbfe",
+          answers: answers2,
+        });
+    }
+
+    return ds;
+  };
   return (
     <section className={styles.previewSectionArea}>
       <div className={styles.previewSectionTitle}>{section.title}</div>
@@ -162,13 +215,12 @@ const PreviewSection = ({
               </div>
               {chartAnswers.length > 0 && (
                 <div className={styles.previewChartArea}>
-                  <BarChart answers={chartAnswers} />
+                  <BarChart datasets={buildDatasets(chartAnswers, question)} />
                 </div>
               )}
             </div>
           );
         })}
-
         {selectQuestions.map((question, index) => {
           const questionStat = sectionStat.filter(
             (row) => row.qstContent === question.qstContent,
@@ -201,35 +253,32 @@ const PreviewSection = ({
               </div>
               {chartAnswers.length > 0 && (
                 <div className={styles.previewChartArea}>
-                  <BarChart answers={chartAnswers} />
+                  <BarChart datasets={buildDatasets(chartAnswers, question)} />
                 </div>
               )}
             </div>
           );
         })}
-
-        {textQuestions.length > 0 && (
-          <PreviewTextAnswerBox
-            textAnswers={textAnswers.filter((row) =>
-              textQuestions.some((q) => q.qstContent === row.qstContent),
-            )}
-          />
-        )}
-
         {comparesvId1 && compareTextAnswers1.length > 0 && (
           <PreviewTextAnswerBox
             textAnswers={compareTextAnswers1}
             label="비교 설문 1 입력형 답변"
           />
         )}
-
         {comparesvId2 && compareTextAnswers2.length > 0 && (
           <PreviewTextAnswerBox
             textAnswers={compareTextAnswers2}
             label="비교 설문 2 입력형 답변"
           />
-        )}
+        )}{" "}
       </div>
+      {textQuestions.length > 0 && (
+        <PreviewTextAnswerBox
+          textAnswers={textAnswers.filter((row) =>
+            textQuestions.some((q) => q.qstContent === row.qstContent),
+          )}
+        />
+      )}
     </section>
   );
 };

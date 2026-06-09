@@ -180,6 +180,7 @@ const SurveyPreviewMain = () => {
           comparesvId1={comparesvId1}
           comparesvId2={comparesvId2}
           surveys={allSurveys}
+          surveyDetail={surveyDetail}
         />
       </div>
     </div>
