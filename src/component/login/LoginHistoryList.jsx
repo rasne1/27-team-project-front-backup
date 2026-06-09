@@ -158,6 +158,7 @@ const LoginHistoryList = () => {
             placeholder="시도 아이디를 입력하세요."
             ref={keywordRef}
             onEnter={handleSearch}
+            autocomplete="off"
           />
         </div>
 
@@ -168,6 +169,7 @@ const LoginHistoryList = () => {
             placeholder="회사명을 입력하세요."
             ref={companyNameRef}
             onEnter={handleSearch}
+            autocomplete="off"
           />
         </div>
 
@@ -177,6 +179,7 @@ const LoginHistoryList = () => {
             id="loginDate"
             type="date"
             ref={loginDateRef}
+            autocomplete="off"
           />
         </div>
 

@@ -54,8 +54,13 @@ export const LoginView = () => {
   return (
     <AuthLayout title="로그인">
       <form ref={formAreaRef} onSubmit={(e) => e.preventDefault()}>
-        <Input label="아이디" name="usrId" />
-        <Input label="비밀번호" name="usrPassword" type="password" />
+        <Input label="아이디" name="usrId" autocomplete="off" />
+        <Input
+          label="비밀번호"
+          name="usrPassword"
+          type="password"
+          autocomplete="off"
+        />
         <div className={styles.buttonRow}>
           <button className={styles.loginBtn} onClick={onClickSaveButton}>
             로그인
