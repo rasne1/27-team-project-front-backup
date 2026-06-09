@@ -31,28 +31,21 @@ export const FindIdView = () => {
         `http://${currentIp}:8080/api/user/findId`,
         findIdData,
       );
+      console.log(response);
 
-      if (!response.ok) {
-        dispatch(loginPageActions.changeView("NOT_FOUND_USER"));
-        return;
-      }
-
-      const data = await response.json();
-
-      if (data.success) {
+      if (response.success) {
         dispatch(
           loginPageActions.changeViewWithData({
             view: "FOUND_ID",
-            message: data.message,
-            data: data.maskedId,
+            message: response.message,
+            data: response.maskedId,
           }),
         );
       } else {
         dispatch(
           loginPageActions.changeViewWithData({
             view: "NOT_FOUND_USER",
-            message: data.message,
-            data: data.maskedId,
+            message: response.message,
           }),
         );
       }
