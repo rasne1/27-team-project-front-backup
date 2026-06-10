@@ -34,8 +34,8 @@ export const CourseMain = () => {
       pageSize: size,
       courseId: courseIdRef.current?.value || "",
       courseTitle: courseTitleRef.current?.value || "",
-      startDate: startDateRef.current?.value || "",
-      endDate: endDateRef.current?.value || "",
+      courseStartDate: startDateRef.current?.value || "",
+      courseEndDate: endDateRef.current?.value || "",
       createStartDate: createStartDateRef.current?.value || "",
       createEndDate: createEndDateRef.current?.value || "",
     };
@@ -44,6 +44,7 @@ export const CourseMain = () => {
 
     try {
       const fetchResult = await courseSearchFetch(searchRequestBody);
+
       if (fetchResult.message) {
         alert(fetchResult.message);
         return;
@@ -56,6 +57,12 @@ export const CourseMain = () => {
   }, []);
 
   useEffect(() => {
+    console.log(
+      "useEffect 호출됨 - currentPage:",
+      currentPage,
+      "pageSize:",
+      pageSize,
+    );
     fetchCourseData(currentPage, pageSize);
   }, [currentPage, pageSize, fetchCourseData]);
 
@@ -154,6 +161,7 @@ export const CourseMain = () => {
             "종료일",
             "등록일",
           ]}
+          totalCountUnit="개"
           data={mappedCourseList}
           paginationInfo={paginationInfo}
           totalCountLabel="강의"
