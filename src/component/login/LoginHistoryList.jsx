@@ -31,38 +31,43 @@ const LoginHistoryList = () => {
 
   const lastRequestRef = useRef({ page: null, size: null });
 
-  const fetchLoginHistoryData = useCallback(async (page, size) => {
-    if (
-      lastRequestRef.current.page === page &&
-      lastRequestRef.current.size === size
-    ) {
-      return;
-    }
-    setIsLoading(true);
-    lastRequestRef.current = { page, size };
-    try {
-      const currentIp = window.location.hostname;
+  const fetchLoginHistoryData = useCallback(
+    async (page, size, forceFetch = false) => {
+      if (!forceFetch) {
+        if (
+          lastRequestRef.current.page === page &&
+          lastRequestRef.current.size === size
+        ) {
+          return;
+        }
+      }
+      setIsLoading(true);
+      lastRequestRef.current = { page, size };
+      try {
+        const currentIp = window.location.hostname;
 
-      const userType = userTypeRef.current?.value || "ALL";
-      const result = loginResultRef.current?.value || "ALL";
-      const keyword = keywordRef.current?.value || "";
-      const companyName = companyNameRef.current?.value || "";
-      const loginDate = loginDateRef.current?.value || "";
+        const userType = userTypeRef.current?.value || "ALL";
+        const result = loginResultRef.current?.value || "ALL";
+        const keyword = keywordRef.current?.value || "";
+        const companyName = companyNameRef.current?.value || "";
+        const loginDate = loginDateRef.current?.value || "";
 
-      const queryString = `?currentPage=${page}&pageSize=${size}&userType=${userType}&keyword=${keyword}&result=${result}&companyName=${companyName}&loginDate=${loginDate}`;
+        const queryString = `?currentPage=${page}&pageSize=${size}&userType=${userType}&keyword=${keyword}&result=${result}&companyName=${companyName}&loginDate=${loginDate}`;
 
-      const data = await fetchWrapper.get(
-        `http://${currentIp}:8080/api/login-history${queryString}`,
-      );
+        const data = await fetchWrapper.get(
+          `http://${currentIp}:8080/api/login-history${queryString}`,
+        );
 
-      setHistoryList(data.list || []);
-      setPaginationInfo(data.pagination || null);
-    } catch (error) {
-      alert(error.response.message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+        setHistoryList(data.list || []);
+        setPaginationInfo(data.pagination || null);
+      } catch (error) {
+        alert(error.response.message);
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     fetchLoginHistoryData(currentPage, pageSize);
@@ -71,7 +76,7 @@ const LoginHistoryList = () => {
   const handleSearch = () => {
     if (isLoading) return;
     resetPage();
-    fetchLoginHistoryData(1, pageSize);
+    fetchLoginHistoryData(1, pageSize, true);
   };
 
   const mappedHistoryList = historyList.map((log) => ({
